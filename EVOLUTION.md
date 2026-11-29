@@ -3,6 +3,41 @@
 One entry per daily run, newest first: the date, the roadmap item, what changed, the gates' results, and whether it
 merged. A run that changed nothing still writes its entry, with the reason.
 
+## 2026-11-29, Dimensions has a page heading (roadmap item 1)
+
+- Item 1 asks to fix what the site checks found. node tools/site_check.mjs reports 31 pages and 0 findings on main
+  today, so this run swept again: the 28 published pages outside tools/ and _archive/ (labs/bh_animation_page.html
+  and its v1 left out, as before) in headless Chromium at 1280 px and 390 px over a local http server, with the
+  checks of 2026-11-28 and one more, the count of h1 headings on each page.
+- Found: labs/md_animation_page.html (Dimensions) had no h1 and no heading of any level, so a screen reader that
+  lists headings found none; its title "Dimensions" was a div. Not counted: the home page and labs/token-ekg.html
+  have three h1 each, one per route or panel, which is a structure choice for Luis rather than a missing name; the
+  console errors are the expected ones (labs probing for a local model, The Roaster's live request refused by CORS
+  from localhost, labs/claude-prep/ requesting seal.json).
+- Changed (labs/md_animation_page.html, one line; labs/assets/css/dimensions.css, three lines): the title is an h1
+  with the same class. Its rule sets margin 0 and weight 400, so it keeps the div's look: measured at 1280 px before
+  and after, a box of 280 by 16 px at (500, 16), font 12.48 px, weight 400, text "tesseract · Dimensions". Below 600
+  px the title was display:none, which also hid it from screen readers; it is now clipped to 1 px instead, so a
+  phone still shows no title and the heading stays in the accessibility tree. Headless Chromium finds 0 headings of
+  level 1 before and 1 after, at both widths.
+- Still open for later runs of item 1: labs/claude-prep/ has no meta description and requests seal.json, which
+  returns 404 (Luis decides; its source is not in this repository). Item 2: as on 2026-11-28, no tracked file
+  outside _archive/ references labs/weather/; Luis may strike or close it.
+- Checks: privacy_gate.py --selftest 18 of 18; node tools/site_check.mjs 31 pages, 0 findings; levels selftest 12
+  of 12, 32 labs, 0 errors; lab tests selftest passed and no test file is in the change's reach (dimensional_mania
+  has no tests yet); atlas, stories 87 of 87 and evolution selftests and checks pass (atlas and stories print
+  NOT_CHECKED for the private plans); anti-tells selftest 27 of 27, no new tells, and node tools/anti_tells.mjs scan
+  of the two changed files lists 6 tells before and after, none on a changed line; node tools/mutate.mjs
+  --changed-since origin/main skipped every list (no tool changed). No script changed, so there was no syntax check
+  to run. Render: labs/md_animation_page.html at 1280 px and 390 px in headless Chromium over a local http server, 0
+  console errors, the document scroll width equal to the screen width, and the screenshots match before and after
+  apart from the animation. Forbidden-name check: runs in the gates workflow on the pull request.
+- Gates on pull request #102: privacy passed (selftest and forbidden-name scan), site passed, GitGuardian passed, on
+  the first commit of the branch, with main unchanged since the branch was made. The run applies tools/ship_pr.mjs's
+  rules by hand over the GitHub API, as on 2026-11-28: both required checks and every other check must pass on the
+  head commit, and the branch contains main.
+- Merged: yes, squash, after the gates passed on the commit that recorded these results.
+
 ## 2026-11-28, Seed's rule fields have names (roadmap item 1)
 
 - Item 1 asks to fix what the site checks found. node tools/site_check.mjs reports 31 pages and 0 findings on main

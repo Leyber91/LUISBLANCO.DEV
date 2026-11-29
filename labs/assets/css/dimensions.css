@@ -40,8 +40,8 @@ button {
 .dx-back:hover { color: var(--text-bright); border-color: var(--line-bright); }
 
 .dx-title {
-  position: fixed; top: var(--s-4); left: 50%; transform: translateX(-50%); z-index: var(--z-header);
-  font-family: var(--font-display); font-size: var(--t-stamp); letter-spacing: .42em; text-transform: uppercase;
+  position: fixed; top: var(--s-4); left: 50%; transform: translateX(-50%); z-index: var(--z-header); margin: 0;
+  font-family: var(--font-display); font-size: var(--t-stamp); font-weight: 400; letter-spacing: .42em; text-transform: uppercase;
   color: var(--text-dim); pointer-events: none; text-align: center; white-space: nowrap;
 }
 .dx-title b { color: var(--accretion); }
@@ -232,7 +232,8 @@ button {
 .dx-panel-body::-webkit-scrollbar-thumb { background: var(--line-bright); border-radius: 3px; }
 
 @media (max-width: 600px) {
-  .dx-title { display: none; }
+  /* hidden from sight on phones, kept as the page's heading for screen readers */
+  .dx-title { width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   #dx-controls { top: auto; bottom: var(--s-4); right: var(--s-4); left: var(--s-4); width: auto; }
   .dx-panel { max-height: 60vh; }
 }
