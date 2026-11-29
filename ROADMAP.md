@@ -16,6 +16,9 @@ site already knows), then builds it on the next run. It never adds more than one
 
 (The routine moves items here with the date and the commit.)
 
+- 2026-11-29: Item 1, one finding: Dimensions (labs/md_animation_page.html) had no heading; its title is now an h1
+  that looks as before and stays readable to screen readers on phones. Item 1 stays in "Next". Pull request
+  "evolve 2026-11-29: dimensions has a page heading".
 - 2026-11-28: Item 1, one finding: on Seed (labs/seed.html) the two rule fields had no accessible name; each now
   carries "rule for" and its symbol. Item 1 stays in "Next". Pull request "evolve 2026-11-28: seed rule fields have
   names".
