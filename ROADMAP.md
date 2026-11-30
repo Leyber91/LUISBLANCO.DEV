@@ -16,6 +16,9 @@ site already knows), then builds it on the next run. It never adds more than one
 
 (The routine moves items here with the date and the commit.)
 
+- 2026-11-30: Item 1, one finding: on Glass Ward (labs/ai-health.html) the shift number and the world panel's seed
+  field shared the id w-seed; the five world fields now take ids that start with "world-". Item 1 stays in "Next".
+  Pull request "evolve 2026-11-30: glass ward ids are unique".
 - 2026-11-29: Item 1, one finding: Dimensions (labs/md_animation_page.html) had no heading; its title is now an h1
   that looks as before and stays readable to screen readers on phones. Item 1 stays in "Next". Pull request
   "evolve 2026-11-29: dimensions has a page heading".
