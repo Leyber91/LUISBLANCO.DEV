@@ -3,6 +3,39 @@
 One entry per daily run, newest first: the date, the roadmap item, what changed, the gates' results, and whether it
 merged. A run that changed nothing still writes its entry, with the reason.
 
+## 2026-11-30, Glass Ward's ids are unique (roadmap item 1)
+
+- Item 1 asks to fix what the site checks found. node tools/site_check.mjs reports 31 pages and 0 findings on main
+  today, so this run swept again: the 28 published pages outside tools/ and _archive/ (labs/bh_animation_page.html
+  and its v1 left out, as before) in headless Chromium at 1280 px and 390 px over a local http server, with the
+  checks of 2026-11-29 and three more: ids used by more than one element, headings that skip a level, and in-page
+  links to an id the page does not have.
+- Found: labs/ai-health.html (Glass Ward) had two elements with the id w-seed: the shift number in the ward
+  header, and the seed field of the world panel, which labs/assets/js/ai-health/view-hidden.js gives the id "w-"
+  and its key. An id must be unique in a page; the lab's script finds the first one, the shift number, so the page
+  worked, but any lookup of the seed field by id found the wrong element. Not counted: the in-page links on the home
+  page are its router's routes (#/architecture and the like), not ids; the console errors are the expected ones
+  (labs probing for a local model, The Roaster's live request refused by CORS from localhost, labs/claude-prep/
+  requesting seal.json).
+- Changed (labs/assets/js/ai-health/view-hidden.js, one line): the five world fields take the id "world-" and their
+  key (world-seed, world-trainN, world-blunt, world-oxBias, world-b0Shift). No file of the repository referred to
+  the old ids of these fields. Measured in headless Chromium: 1 duplicated id before, 0 after, at both widths;
+  typing 300 in the seed field still updates its readout to 300, and a press of "new shift" still moves the shift
+  number in the header from 7 to 8. Nothing a visitor sees changed.
+- Still open for later runs of item 1: on the labs hub (labs/index.html) a heading of level 4 follows one of level
+  2 with no level 3 between them. labs/claude-prep/ has no meta description and requests seal.json, which returns
+  404 (Luis decides; its source is not in this repository). Item 2: as on 2026-11-28, no tracked file outside
+  _archive/ references labs/weather/; Luis may strike or close it.
+- Checks: privacy_gate.py --selftest 18 of 18; node tools/site_check.mjs 31 pages, 0 findings; levels selftest 12
+  of 12, 32 labs, 0 errors; lab tests selftest 68 of 68, 105 files, 0 failed; atlas selftest 114 of 114, stories
+  87 of 87 and evolution 109 of 109, and their checks pass (atlas, stories and evolution print NOT_CHECKED for the
+  private plans or the missing ladders); anti-tells selftest 27 of 27, and node tools/anti_tells.mjs scan of the
+  changed file lists 0 tells; node tools/mutate.mjs --changed-since origin/main skipped every list (no tool
+  changed); node --check labs/assets/js/ai-health/view-hidden.js passes. Render: labs/ai-health.html at 1280 px and
+  390 px in headless Chromium over a local http server, 0 console errors, and the document scroll width equal to
+  the screen width. Forbidden-name check: runs in the gates workflow on the pull request.
+- Merged: pending the gates on the pull request.
+
 ## 2026-11-29, Dimensions has a page heading (roadmap item 1)
 
 - Item 1 asks to fix what the site checks found. node tools/site_check.mjs reports 31 pages and 0 findings on main

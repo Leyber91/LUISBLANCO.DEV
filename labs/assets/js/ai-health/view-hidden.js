@@ -90,7 +90,7 @@ export function buildWorld(host, world) {
   const inputs = {};
   fill(host, ...WORLD_FIELDS.map((f) => {
     const out = h('output', { text: f.fmt(world[f.key]) });
-    const inp = h('input', { type: f.type, id: 'w-' + f.key, min: f.min, max: f.max, step: f.step, value: world[f.key], 'aria-label': f.label });
+    const inp = h('input', { type: f.type, id: 'world-' + f.key, min: f.min, max: f.max, step: f.step, value: world[f.key], 'aria-label': f.label });
     inp.addEventListener('input', () => { out.textContent = f.fmt(+inp.value); });
     inputs[f.key] = { inp, out, f };
     return h('label', { class: 'rng' + (f.type === 'number' ? ' num-in' : '') }, h('span', {}, f.label + ': ', out), inp);
