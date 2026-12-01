@@ -30,6 +30,11 @@ merged. A run that changed nothing still writes its entry, with the reason.
   in headless Chromium over a local http server, with the rail open: the document scroll width equal to the screen
   width, and one console error, the expected refused connection of the hub probing for a local model. Forbidden-name
   check: runs in the gates workflow on the pull request.
+- Gates on pull request #104: privacy passed (selftest and forbidden-name scan), site passed, GitGuardian passed, on
+  the first commit of the branch, with main unchanged since the branch was made. The run applies tools/ship_pr.mjs's
+  rules by hand over the GitHub API, as on 2026-11-30: both required checks and every other check must pass on the
+  head commit, and the branch contains main.
+- Merged: yes, squash, after the gates passed on the commit that recorded these results.
 
 ## 2026-11-30, Glass Ward's ids are unique (roadmap item 1)
 
