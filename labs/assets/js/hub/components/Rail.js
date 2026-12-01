@@ -22,7 +22,7 @@ export class Rail {
 
   _build() {
     CATEGORIES.forEach((c) => {
-      this.rail.appendChild(el('h4', null, c.label));
+      this.rail.appendChild(el('h3', null, c.label));
       const ul = el('ul');
       c.projects.forEach((p) => {
         const st = STATUS[p.status] || STATUS.planned;

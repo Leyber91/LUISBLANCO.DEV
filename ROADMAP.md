@@ -16,6 +16,9 @@ site already knows), then builds it on the next run. It never adds more than one
 
 (The routine moves items here with the date and the commit.)
 
+- 2026-12-01: Item 1, one finding: on the labs hub (labs/index.html) the eight domain titles of the project rail
+  were h4 under an h2; they are now h3 and look as before. Item 1 stays in "Next". Pull request "evolve 2026-12-01:
+  labs hub headings keep their order".
 - 2026-11-30: Item 1, one finding: on Glass Ward (labs/ai-health.html) the shift number and the world panel's seed
   field shared the id w-seed; the five world fields now take ids that start with "world-". Item 1 stays in "Next".
   Pull request "evolve 2026-11-30: glass ward ids are unique".
