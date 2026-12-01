@@ -3,6 +3,39 @@
 One entry per daily run, newest first: the date, the roadmap item, what changed, the gates' results, and whether it
 merged. A run that changed nothing still writes its entry, with the reason.
 
+## 2026-12-01, the labs hub's headings keep their order (roadmap item 1)
+
+- Item 1 asks to fix what the site checks found. node tools/site_check.mjs reports 31 pages and 0 findings on main
+  today, so this run took the most visible finding the sweep of 2026-11-30 left open: on the labs hub
+  (labs/index.html) a heading of level 4 followed one of level 2 with no level 3 between them.
+- Found: the slide-in rail of all projects (labs/assets/js/hub/components/Rail.js) titles each of its eight domains
+  with an h4. The rail sits after the "An open laboratory" section, whose heading is an h2, so a screen reader that
+  moves by heading level jumped from level 2 to level 4, and the eight domain titles read as children of a level 3
+  heading that does not exist.
+- Changed (Rail.js, one line; labs/assets/css/hub.css, one line): the domain titles are h3, and the rail's rule
+  selects h3 and keeps the line height it had, since the page's rule for h1 to h3 sets 1.1. Measured in headless
+  Chromium at 1280 px and 390 px with the rail open: heading levels skipped, 1 before and 0 after; each of the eight
+  titles has the same font size (11.04 px), weight (700), line height (17.664 px), margins, colour and box (311 by
+  18 px at 1280 px, 286 by 18 px at 390 px) before and after. Nothing a visitor sees changed.
+- Still open for later runs of item 1: labs/claude-prep/ has no meta description and requests seal.json, which
+  returns 404 (Luis decides; its source is not in this repository). Item 2: as on 2026-11-28, no tracked file
+  outside _archive/ references labs/weather/; Luis may strike or close it.
+- Checks: privacy_gate.py --selftest 18 of 18; node tools/site_check.mjs 31 pages, 0 findings; levels selftest 12
+  of 12, 32 labs, 0 errors; lab tests selftest 68 of 68, and with --changed-since origin/main 0 files, 0 failed,
+  105 out of the change's reach; atlas selftest 114 of 114, stories 87 of 87 and evolution 109 of 109, and their
+  checks pass (stories prints NOT_CHECKED for the private plans); anti-tells selftest 27 of 27 and its check passes,
+  and node tools/anti_tells.mjs scan of the two changed files lists 2 tells before and after, both backdrop blurs on
+  lines this run did not change; node tools/mutate.mjs --changed-since origin/main skipped every list (no tool
+  changed); node --check labs/assets/js/hub/components/Rail.js passes. Render: labs/index.html at 1280 px and 390 px
+  in headless Chromium over a local http server, with the rail open: the document scroll width equal to the screen
+  width, and one console error, the expected refused connection of the hub probing for a local model. Forbidden-name
+  check: runs in the gates workflow on the pull request.
+- Gates on pull request #104: privacy passed (selftest and forbidden-name scan), site passed, GitGuardian passed, on
+  the first commit of the branch, with main unchanged since the branch was made. The run applies tools/ship_pr.mjs's
+  rules by hand over the GitHub API, as on 2026-11-30: both required checks and every other check must pass on the
+  head commit, and the branch contains main.
+- Merged: yes, squash, after the gates passed on the commit that recorded these results.
+
 ## 2026-11-30, Glass Ward's ids are unique (roadmap item 1)
 
 - Item 1 asks to fix what the site checks found. node tools/site_check.mjs reports 31 pages and 0 findings on main
