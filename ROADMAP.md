@@ -16,6 +16,9 @@ site already knows), then builds it on the next run. It never adds more than one
 
 (The routine moves items here with the date and the commit.)
 
+- 2026-12-02: Item 1, one finding: the labs hub (labs/index.html) had no main landmark; a main element now wraps
+  its content between the header and the footer, and nothing moves. Item 1 stays in "Next". Pull request "evolve
+  2026-12-02: labs hub has a main landmark".
 - 2026-12-01: Item 1, one finding: on the labs hub (labs/index.html) the eight domain titles of the project rail
   were h4 under an h2; they are now h3 and look as before. Item 1 stays in "Next". Pull request "evolve 2026-12-01:
   labs hub headings keep their order".
