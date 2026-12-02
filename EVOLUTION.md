@@ -3,6 +3,47 @@
 One entry per daily run, newest first: the date, the roadmap item, what changed, the gates' results, and whether it
 merged. A run that changed nothing still writes its entry, with the reason.
 
+## 2026-12-02, the labs hub has a main landmark (roadmap item 1)
+
+- Item 1 asks to fix what the site checks found. node tools/site_check.mjs reports 31 pages and 0 findings on main
+  today, so this run swept again: the 28 published pages outside tools/ and _archive/ (labs/bh_animation_page.html
+  and its v1 left out, as before) in headless Chromium at 1280 px and 390 px over a local http server, with new
+  checks: a viewport meta tag, zoom disabled, iframes without a title, aria-labelledby, aria-describedby,
+  aria-controls and label for pointing to an id the page does not have, tabindex above 0, role="img" without a
+  name, links opening a new tab without noopener, and a main landmark.
+- Found: 9 pages have no main landmark (no main element and no role="main"): the labs hub (labs/index.html),
+  hero_proto.html, leak_map_demo.html, triad_demos.html, labs/claude-prep/, labs/figure.html,
+  labs/md_animation_page.html, labs/roaster.html, labs/seed.html. A screen reader's "skip to main content" and
+  landmark lists find nothing to jump to on them. This run fixed the most visible one, the labs hub. Not counted:
+  on labs/trending.html and labs/exomania-survey.html an aria-labelledby names an id that is absent on load, but the
+  dialog and the sheet that carry it are hidden until opened, and their scripts (trending/views.js renderDetail,
+  exoplanet/views/life.js drawLife) create the heading with that id when they open, so the reference resolves when
+  it is read.
+- Changed (labs/index.html, two lines): a main element wraps the content between the header and the footer (the
+  two Labs OS slots, the hero, the projects and the about sections). The body is a plain block and no rule of
+  hub.css, os.css or tokens.css selects these sections by their parent or their siblings, so nothing moves.
+  Measured in headless Chromium before and after, at 1280 px and 390 px: main landmarks 0 before and 1 after; the
+  boxes of the header, the hero, the h1, the projects section, the project grid, the about section and the footer,
+  and the document's scroll width and height (6,387 px at 1280 px, 13,491 px at 390 px), are the same.
+- Still open for later runs of item 1: the other eight pages without a main landmark; labs/claude-prep/ has no meta
+  description and requests seal.json, which returns 404 (Luis decides; its source is not in this repository).
+  Item 2: as on 2026-11-28, no tracked file outside _archive/ references labs/weather/; Luis may strike or close it.
+- Checks: privacy_gate.py --selftest 18 of 18; node tools/site_check.mjs 31 pages, 0 findings; levels selftest 12
+  of 12, 32 labs, 0 errors; lab tests selftest 68 of 68, and with --changed-since origin/main 14 files, 0 failed,
+  91 out of the change's reach; atlas selftest 114 of 114, stories 87 of 87 and evolution 109 of 109, and their
+  checks pass (atlas, stories and evolution print NOT_CHECKED for the private plans or the missing ladders);
+  anti-tells selftest 27 of 27 and its check passes, and node tools/anti_tells.mjs scan of labs/index.html lists 4
+  tells before and after, none on a changed line; node tools/mutate.mjs --changed-since origin/main skipped every
+  list (no tool changed). No script changed, so there was no syntax check to run. Render: labs/index.html at 1280
+  px and 390 px in headless Chromium over a local http server: the document scroll width equal to the screen
+  width, and one console error, the expected refused connection of the hub probing for a local model.
+  Forbidden-name check: runs in the gates workflow on the pull request.
+- Gates on pull request #105: privacy passed (selftest and forbidden-name scan), site passed, GitGuardian passed, on
+  the first commit of the branch, with main unchanged since the branch was made. The run applies tools/ship_pr.mjs's
+  rules by hand over the GitHub API, as on 2026-12-01: both required checks and every other check must pass on the
+  head commit, and the branch contains main.
+- Merged: yes, squash, after the gates passed on the commit that recorded these results.
+
 ## 2026-12-01, the labs hub's headings keep their order (roadmap item 1)
 
 - Item 1 asks to fix what the site checks found. node tools/site_check.mjs reports 31 pages and 0 findings on main
