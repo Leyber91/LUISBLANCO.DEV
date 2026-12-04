@@ -3,6 +3,34 @@
 One entry per daily run, newest first: the date, the roadmap item, what changed, the gates' results, and whether it
 merged. A run that changed nothing still writes its entry, with the reason.
 
+## 2026-12-04, The Roaster has a main landmark (roadmap item 1)
+
+- Item 1 asks to fix what the site checks found. node tools/site_check.mjs reports 31 pages and 0 findings on main
+  today, so this run took the next finding the sweep of 2026-12-02 left open: seven pages have no main landmark.
+  The Roaster (labs/roaster.html) is a lab the hub links to, so it went first.
+- Changed (labs/roaster.html, two lines): the element that holds the page's bar, its heading, its instrument and
+  its footer was a div with the class "stage"; it is now a main element with the same class. The page's rules
+  select it by the class only, and no script, drive or honesty-decoder check selects it by its tag. The canvas and
+  the veil stay outside it, since they draw the background.
+- Measured in headless Chromium before and after, at 1280 px and 390 px: main landmarks 0 before and 1 after; the
+  boxes of the stage, the bar, the head, the h1, the instrument, the system list, the claim, the roast, the track,
+  the reading, the footer and the claim box, the stage's display (grid at both widths) and the document's scroll
+  width and height (1,280 by 900 px at 1280 px, 390 by 2,134 px at 390 px) are the same.
+- Still open for later runs of item 1: six pages without a main landmark (hero_proto.html, leak_map_demo.html,
+  triad_demos.html, labs/claude-prep/, labs/md_animation_page.html, labs/seed.html); labs/claude-prep/ has no meta
+  description and requests seal.json, which returns 404 (Luis decides; its source is not in this repository).
+  Item 2: as on 2026-11-28, no tracked file outside _archive/ references labs/weather/; Luis may strike or close it.
+- Checks: privacy_gate.py --selftest 18 of 18; node tools/site_check.mjs 31 pages, 0 findings; levels selftest 12
+  of 12, 32 labs, 0 errors; lab tests selftest 68 of 68, and with --changed-since origin/main 0 files, 0 failed,
+  105 out of the change's reach; atlas selftest 114 of 114, stories 87 of 87 and evolution 109 of 109, and their
+  checks pass (stories prints NOT_CHECKED for the private plans); anti-tells selftest 27 of 27 and its check passes,
+  and node tools/anti_tells.mjs scan of labs/roaster.html lists 33 tells before and after, none on a changed line;
+  node tools/mutate.mjs --changed-since origin/main skipped every list (no tool changed). No script changed, so
+  there was no syntax check to run. Render: labs/roaster.html at 1280 px and 390 px in headless Chromium over a
+  local http server: the document scroll width equal to the screen width, and no console errors. Forbidden-name
+  check: runs in the gates workflow on the pull request.
+- Merged: pending the gates on the pull request.
+
 ## 2026-12-03, The Figure has a main landmark (roadmap item 1)
 
 - Item 1 asks to fix what the site checks found. node tools/site_check.mjs reports 31 pages and 0 findings on main

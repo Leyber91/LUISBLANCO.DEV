@@ -16,6 +16,9 @@ site already knows), then builds it on the next run. It never adds more than one
 
 (The routine moves items here with the date and the commit.)
 
+- 2026-12-04: Item 1, one finding: The Roaster (labs/roaster.html) had no main landmark; the element holding its
+  bar, heading, instrument and footer is now a main element, and nothing moves. Item 1 stays in "Next". Pull
+  request "evolve 2026-12-04: the roaster has a main landmark".
 - 2026-12-03: Item 1, one finding: The Figure (labs/figure.html) had no main landmark; the element holding its bar,
   columns and footer is now a main element, and nothing moves. Item 1 stays in "Next". Pull request "evolve
   2026-12-03: the figure has a main landmark".
