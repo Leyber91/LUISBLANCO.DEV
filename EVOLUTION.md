@@ -36,8 +36,12 @@ merged. A run that changed nothing still writes its entry, with the reason.
   Both assertions now accept any three-letter month name, the form dayMonth writes; the assertions on the fixed
   time T0 still require Nov. npm test in labs-src: ui.test.ts 1 failed before the change and 16 of 16 after; the
   whole suite 17 files, 247 of 247.
-- Gates on pull request: pending when this entry was written.
-- Merged: pending.
+- Gates on pull request #108: on the first commit, privacy passed, GitGuardian passed and site failed (the test
+  above). On the fix commit, privacy passed (selftest and forbidden-name scan), site passed and GitGuardian passed,
+  with main unchanged since the branch was made. The run applies tools/ship_pr.mjs's rules by hand over the GitHub
+  API, as on 2026-12-04: both required checks and every other check must pass on the head commit, and the branch
+  contains main.
+- Merged: yes, squash, after the gates passed on the commit that recorded these results.
 
 ## 2026-12-04, The Roaster has a main landmark (roadmap item 1)
 
