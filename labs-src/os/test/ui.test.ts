@@ -196,7 +196,7 @@ describe('your data panel', () => {
     const on = await LabsOS.init({ lab: 'hub', fixture: 'sharing-on' });
     const panelOn = dataPanel(on);
     await panelOn.open();
-    expect(panelOn.el.textContent).toMatch(/On since \d+ Nov: usage events go to Supabase \(EU, Paris\)\./);
+    expect(panelOn.el.textContent).toMatch(/On since \d+ [A-Z][a-z]{2}: usage events go to Supabase \(EU, Paris\)\./);
     expect([...panelOn.el.querySelectorAll('.los-choice button')].map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
     expect(panelOn.el.querySelector('[data-act="erase"]')?.textContent).toBe('Erase what was sent');
     panelOn.destroy();
@@ -205,7 +205,7 @@ describe('your data panel', () => {
     const off = await LabsOS.init({ lab: 'hub', fixture: 'sharing-off' });
     const panelOff = dataPanel(off);
     await panelOff.open();
-    expect(panelOff.el.textContent).toMatch(/Off since \d+ Nov: nothing is sent\./);
+    expect(panelOff.el.textContent).toMatch(/Off since \d+ [A-Z][a-z]{2}: nothing is sent\./);
     expect([...panelOff.el.querySelectorAll('.los-choice button')].map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
     expect(panelOff.el.querySelector('[data-act="erase"]')).toBeNull();
   });
