@@ -29,6 +29,13 @@ merged. A run that changed nothing still writes its entry, with the reason.
   there was no syntax check to run. Render: labs/seed.html at 1280 px and 390 px in headless Chromium over a local
   http server: the document scroll width equal to the screen width, and no console errors. Forbidden-name check:
   runs in the gates workflow on the pull request.
+- Fix round 1: on the first commit of pull request #108 the site check failed in labs-src (vitest, 1 failed, 246
+  passed): two assertions of labs-src/os/test/ui.test.ts expected "On since <day> Nov" and "Off since <day> Nov",
+  while the sharing-on and sharing-off fixtures set the choice four days before the page opens, so from 2026-12-05
+  on the day falls in December. The gates last ran on main on 2026-12-04, when four days earlier was still 30 Nov.
+  Both assertions now accept any three-letter month name, the form dayMonth writes; the assertions on the fixed
+  time T0 still require Nov. npm test in labs-src: ui.test.ts 1 failed before the change and 16 of 16 after; the
+  whole suite 17 files, 247 of 247.
 - Gates on pull request: pending when this entry was written.
 - Merged: pending.
 
