@@ -25,15 +25,21 @@ merged. A run that changed nothing still writes its entry, with the reason.
   references labs/weather/; Luis may strike or close it.
 - Checks: privacy_gate.py --selftest 18 of 18; node tools/site_check.mjs 31 pages, 0 findings; levels selftest 12
   of 12, 32 labs, 0 errors; lab tests selftest 68 of 68, and with --changed-since origin/main 2 files, 0 failed,
-  103 out of the change's reach; LABTESTS_FULL; atlas selftest 114 of 114, stories 87 of 87 and evolution 109 of
+  103 out of the change's reach; the whole suite (all 105
+  files, run once to see the state of main) 2 failed, both in the exoplanet lab and neither touched here:
+  labs/assets/js/exoplanet/tests/counts.test.mjs fails 1 of 28 ("before the roster, each radius is marked as the
+  roster then marks it": 6,409 radii, 1 differs, Kepler-1541 b true then false), and its mutants test fails because
+  the unbroken copy fails the same way. Main's last commit is the exoplanet catalogue refresh of the data workflow,
+  which a pull request's gates never run these tests on; the routine never touches that workflow or its data, so
+  Luis decides; atlas selftest 114 of 114, stories 87 of 87 and evolution 109 of
   109, and their checks pass (atlas and stories print NOT_CHECKED for the ladders and the private plans);
   anti-tells selftest 27 of 27 and its check passes, and node tools/anti_tells.mjs scan of hero_proto.html lists 4
   tells before and after, none on a changed line; node tools/mutate.mjs --changed-since origin/main skipped every
   list (no tool changed). No script changed, so there was no syntax check to run. Render: hero_proto.html at 1280
   px and 390 px in headless Chromium over a local http server: the document scroll width equal to the screen
   width, and no console errors. Forbidden-name check: runs in the gates workflow on the pull request.
-- Gates on the pull request: GATES_PENDING
-- Merged: MERGE_PENDING
+- Gates on the pull request: running.
+- Merged: not yet.
 
 ## 2026-12-09, Dimensions has a main landmark (roadmap item 1)
 
