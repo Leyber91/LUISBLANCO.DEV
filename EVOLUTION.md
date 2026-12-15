@@ -3,6 +3,47 @@
 One entry per daily run, newest first: the date, the roadmap item, what changed, the gates' results, and whether it
 merged. A run that changed nothing still writes its entry, with the reason.
 
+## 2026-12-15, the hero prototype has a main landmark (roadmap item 1)
+
+- Item 1 asks to fix what the site checks found. node tools/site_check.mjs reports 31 pages and 0 findings on main
+  today, so this run took the next finding the sweep of 2026-12-02 left open: four pages have no main landmark.
+  The hero prototype (hero_proto.html) is first in that list, so it went first. No run was logged from 2026-12-10
+  to 2026-12-14.
+- Changed (hero_proto.html, two lines): the element that holds the page's bar, its name and figure, its title
+  block and its scroll cue was a div with the class "plate"; it is now a main element with the same class. The
+  page's rules select it by the class only, no rule styles the main tag (the inner ".main" is a class), and
+  src/aea3d/aea3d.js finds its figure by id. The grid, the frame and the four corner marks stay outside it, since
+  they draw the background.
+- Measured in headless Chromium before and after, at 1280 px and 390 px: main landmarks 0 before and 1 after; the
+  boxes, display and z-index of the plate, the bar, the inner grid, the left column, the name, the census, the call
+  to action, the figure and its mount, the title block, the scroll cue, the grid, the frame and a corner mark, the
+  element under five points (only the tag of the plate changes, from DIV to MAIN) and the document's scroll width
+  and height (1,280 by 900 px at 1280 px, 390 by 976 px at 390 px) are the same.
+- Still open for later runs of item 1: three pages without a main landmark (leak_map_demo.html, triad_demos.html,
+  labs/claude-prep/); labs/claude-prep/ has no meta description and requests seal.json, which returns 404 (Luis
+  decides; its source is not in this repository). Item 2: as on 2026-11-28, no tracked file outside _archive/
+  references labs/weather/; Luis may strike or close it.
+- Checks: privacy_gate.py --selftest 18 of 18; node tools/site_check.mjs 31 pages, 0 findings; levels selftest 12
+  of 12, 32 labs, 0 errors; lab tests selftest 68 of 68, and with --changed-since origin/main 2 files, 0 failed,
+  103 out of the change's reach; the whole suite (all 105
+  files, run once to see the state of main) 2 failed, both in the exoplanet lab and neither touched here:
+  labs/assets/js/exoplanet/tests/counts.test.mjs fails 1 of 28 ("before the roster, each radius is marked as the
+  roster then marks it": 6,409 radii, 1 differs, Kepler-1541 b true then false), and its mutants test fails because
+  the unbroken copy fails the same way. Main's last commit is the exoplanet catalogue refresh of the data workflow,
+  which a pull request's gates never run these tests on; the routine never touches that workflow or its data, so
+  Luis decides; atlas selftest 114 of 114, stories 87 of 87 and evolution 109 of
+  109, and their checks pass (atlas and stories print NOT_CHECKED for the ladders and the private plans);
+  anti-tells selftest 27 of 27 and its check passes, and node tools/anti_tells.mjs scan of hero_proto.html lists 4
+  tells before and after, none on a changed line; node tools/mutate.mjs --changed-since origin/main skipped every
+  list (no tool changed). No script changed, so there was no syntax check to run. Render: hero_proto.html at 1280
+  px and 390 px in headless Chromium over a local http server: the document scroll width equal to the screen
+  width, and no console errors. Forbidden-name check: runs in the gates workflow on the pull request.
+- Gates on pull request #110: privacy passed (selftest and forbidden-name scan), site passed, GitGuardian passed, on
+  commit 95e61d8 of the branch, with main unchanged since the branch was made. The run applies tools/ship_pr.mjs's
+  rules by hand over the GitHub API, as on 2026-12-09: both required checks and every other check must pass on the
+  head commit, and the branch contains main.
+- Merged: yes, squash, after the gates passed on the commit that recorded these results.
+
 ## 2026-12-09, Dimensions has a main landmark (roadmap item 1)
 
 - Item 1 asks to fix what the site checks found. node tools/site_check.mjs reports 31 pages and 0 findings on main
