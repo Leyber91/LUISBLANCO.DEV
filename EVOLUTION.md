@@ -29,7 +29,11 @@ merged. A run that changed nothing still writes its entry, with the reason.
   changed, so there was no syntax check to run. Render: leak_map_demo.html at 1280 px and 390 px in headless
   Chromium over a local http server: the document scroll width equal to the screen width, and no console errors.
   Forbidden-name check: runs in the gates workflow on the pull request.
-- Merged: pending the gates on the pull request.
+- Gates on pull request #111: privacy passed (selftest and forbidden-name scan), site passed, GitGuardian passed, on
+  the first commit of the branch, with main unchanged since the branch was made. The run applies tools/ship_pr.mjs's
+  rules by hand over the GitHub API, as on 2026-12-15: both required checks and every other check must pass on the
+  head commit, and the branch contains main.
+- Merged: yes, squash, after the gates passed on the commit that recorded these results.
 
 ## 2026-12-15, the hero prototype has a main landmark (roadmap item 1)
 
