@@ -16,6 +16,9 @@ site already knows), then builds it on the next run. It never adds more than one
 
 (The routine moves items here with the date and the commit.)
 
+- 2026-12-16: Item 1, one finding: the Leak Map demo (leak_map_demo.html) had no main landmark; the section holding
+  its canvas, meter and ledger is now a main element, and nothing moves. Item 1 stays in "Next". Pull request
+  "evolve 2026-12-16: leak map demo has a main landmark".
 - 2026-12-15: Item 1, one finding: the hero prototype (hero_proto.html) had no main landmark; the element holding
   its bar, its name and figure, its title block and its scroll cue is now a main element, and nothing moves. Item 1
   stays in "Next". Pull request "evolve 2026-12-15: hero prototype has a main landmark".
