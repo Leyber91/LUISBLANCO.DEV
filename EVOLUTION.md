@@ -3,6 +3,35 @@
 One entry per daily run, newest first: the date, the roadmap item, what changed, the gates' results, and whether it
 merged. A run that changed nothing still writes its entry, with the reason.
 
+## 2026-12-17, the demonstrations page has a main landmark (roadmap item 1)
+
+- Item 1 asks to fix what the site checks found. node tools/site_check.mjs reports 31 pages and 0 findings on main
+  today, so this run took the next finding the sweep of 2026-12-02 left open: two pages have no main landmark. The
+  three-demonstrations page (triad_demos.html) is first in that list, so it went first.
+- Changed (triad_demos.html, two lines): the element that holds the page's kicker, heading, lede, three cards and
+  footnote was a div with the class "wrap"; it is now a main element with the same class. The page's rules select
+  it by the class only, no rule styles the div or main tag, and the script finds its elements by id, class and data
+  attribute. The demo overlay, the grid, the corner marks and the flash stay outside it.
+- Measured in headless Chromium before and after, at 1280 px and 390 px: main landmarks 0 before and 1 after; the
+  boxes, display and z-index of the wrapper, the kicker, the heading, the lede, the cards and the first card, the
+  footnote, the grid, the flash and the overlay, the element under five points, and the document's scroll width
+  and height (1,280 by 900 px at 1280 px, 390 by 1,267 px at 390 px) are the same. A click on the first card opens
+  the demo overlay at both widths, with no console errors.
+- Still open for later runs of item 1: one page without a main landmark (labs/claude-prep/); it also has no meta
+  description and requests seal.json, which returns 404 (Luis decides; its source is not in this repository). Item
+  2: as on 2026-11-28, no tracked file outside _archive/ references labs/weather/; Luis may strike or close it.
+- Checks: privacy_gate.py --selftest 18 of 18; node tools/site_check.mjs 31 pages, 0 findings; levels selftest 12
+  of 12, 32 labs, 0 errors; lab tests selftest 68 of 68, and with --changed-since origin/main 0 files, 0 failed,
+  105 out of the change's reach; atlas selftest 114 of 114, stories 87 of 87 and evolution 109 of 109, and their
+  checks pass (atlas and stories print NOT_CHECKED for the ladders and the private plans); anti-tells selftest 27
+  of 27 and its check passes, and node tools/anti_tells.mjs scan of triad_demos.html lists 12 tells before and
+  after, none on a changed line; node tools/mutate.mjs --changed-since origin/main skipped every list (no tool
+  changed). No script changed, so there was no syntax check to run. Render: triad_demos.html at 1280 px and 390 px
+  in headless Chromium over a local http server: the document scroll width equal to the screen width, and no
+  console errors. Forbidden-name check: runs in the gates workflow on the pull request.
+- Gates: pending on the pull request.
+- Merged: pending.
+
 ## 2026-12-16, the Leak Map demo has a main landmark (roadmap item 1)
 
 - Item 1 asks to fix what the site checks found. node tools/site_check.mjs reports 31 pages and 0 findings on main
