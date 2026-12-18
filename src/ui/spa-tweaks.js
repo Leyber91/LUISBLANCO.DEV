@@ -32,14 +32,14 @@
     <div class="bd">
       <div class="grp">substrate drift</div>
       <div class="row"><label>home intensity <span class="v" id="tHomeV"></span></label>
-        <input type="range" id="tHome" min="0" max="100" step="5"></div>
+        <input type="range" id="tHome" aria-label="home intensity" min="0" max="100" step="5"></div>
       <div class="row"><label>interior intensity <span class="v" id="tIntV"></span></label>
-        <input type="range" id="tInt" min="0" max="100" step="5">
+        <input type="range" id="tInt" aria-label="interior intensity" min="0" max="100" step="5">
         <div class="hint">the field persists across routes — these set how far it drifts on the home view vs interior pages.</div></div>
 
       <div class="grp">navigation</div>
       <div class="row"><label>page transition speed <span class="v" id="tTrV"></span></label>
-        <input type="range" id="tTr" min="0.5" max="2.5" step="0.1"></div>
+        <input type="range" id="tTr" aria-label="page transition speed" min="0.5" max="2.5" step="0.1"></div>
 
       <div class="grp">glyph</div>
       <div class="row"><div class="seg" id="tGlyph" role="radiogroup" aria-label="glyph behavior">
