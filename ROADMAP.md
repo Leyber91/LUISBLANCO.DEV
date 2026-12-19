@@ -16,6 +16,9 @@ site already knows), then builds it on the next run. It never adds more than one
 
 (The routine moves items here with the date and the commit.)
 
+- 2026-12-19: Item 1, one finding: on the home page the Tweaks panel's two switches had no accessible name; each
+  now carries its visible caption as its aria-label, and the panel looks as before. Item 1 stays in "Next". Pull
+  request "evolve 2026-12-19: home tweak switches have names".
 - 2026-12-18: Item 1, one finding: on the home page the Tweaks panel's three range sliders had no accessible name;
   each now carries its visible caption as its aria-label, and the panel looks as before. Item 1 stays in "Next".
   Pull request "evolve 2026-12-18: home tweak sliders have names".

@@ -3,6 +3,38 @@
 One entry per daily run, newest first: the date, the roadmap item, what changed, the gates' results, and whether it
 merged. A run that changed nothing still writes its entry, with the reason.
 
+## 2026-12-19, the home page's tweak switches have names (roadmap item 1)
+
+- Item 1 asks to fix what the site checks found. node tools/site_check.mjs reports 31 pages and 0 findings on main
+  today, so this run took a finding the sweep of 2026-12-18 left open on the home page, the most visible page with
+  one: the Tweaks panel's two switches had no accessible name.
+- Cause: the switches (motion master, reduced-motion preview) are div elements with role="switch", and their
+  captions are label elements whose for attribute points at them. A label only names a form control, so the
+  accessibility tree gave both switches an empty name.
+- Changed (src/ui/spa-tweaks.js, two lines): each switch carries an aria-label equal to its visible caption. With the
+  panel opened in headless Chromium, the accessibility tree names the switches "motion master" and "reduced-motion
+  preview" (empty before). With the rest of the page hidden behind the panel, screenshots of the panel before and
+  after are byte-identical at 1280 px and 390 px, the panel's box is the same (286 by 696 px, 370 by 662 px), the
+  home page's scroll size (1,280 by 9,044 px, 390 by 15,545 px) is the same, and a click still flips a switch.
+- Still open for later runs of item 1: the two switches carry no aria-checked, so the accessibility tree reports
+  both as off while motion master is on; on Glass Ward (labs/ai-health.html) 20 bed-lane buttons have no accessible
+  name; on the black hole page (labs/bh_animation_page.html) the id bh-strip appears twice;
+  labs/bh_animation_page_v1.html has no main landmark and no h1; on the AI Meme Lab (labs/memes.html) the upload
+  field and on labs/trending.html the import field have no name; tools/dev/planet_sheet.html is published, is 1,368
+  px wide at both widths and has no main, h1 or meta description (Luis may want it unpublished). labs/claude-prep/
+  still has no main landmark and no meta description and requests seal.json, which returns 404 (its source is not
+  in this repository; Luis decides). Item 2: as on 2026-11-28, no tracked file outside _archive/ references
+  labs/weather/; Luis may strike or close it.
+- Checks: privacy_gate.py --selftest 18 of 18; node tools/site_check.mjs 31 pages, 0 findings; levels selftest 12
+  of 12, 32 labs, 0 errors; lab tests selftest 68 of 68, and with --changed-since origin/main 2 files, 0 failed,
+  103 out of the change's reach; atlas selftest 114 of 114, stories 87 of 87 and evolution 109 of 109, and their
+  checks pass (atlas and stories print NOT_CHECKED for the ladders and the private plans); anti-tells selftest 27
+  of 27 and its check passes, and node tools/anti_tells.mjs scan of src/ui/spa-tweaks.js lists 1 tell, not on a
+  changed line; node tools/mutate.mjs --changed-since origin/main skipped every list (no tool changed); node
+  --check src/ui/spa-tweaks.js passes. Render: index.html at 1280 px and 390 px in headless Chromium over a local
+  http server, with the panel open: the document scroll width equal to the screen width, and no console errors.
+  Forbidden-name check: runs in the gates workflow on the pull request.
+
 ## 2026-12-18, the home page's tweak sliders have names (roadmap item 1)
 
 - Item 1 asks to fix what the site checks found. node tools/site_check.mjs reports 31 pages and 0 findings on main
