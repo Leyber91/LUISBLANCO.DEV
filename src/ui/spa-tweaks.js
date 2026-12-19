@@ -47,8 +47,8 @@
         <div class="hint">auto = focal on home, docked on interior. force one to preview the docking.</div></div>
 
       <div class="grp">motion</div>
-      <div class="row toggle"><label for="tMotion">motion master</label><div class="sw" id="tMotion" role="switch" tabindex="0"><i></i></div></div>
-      <div class="row toggle"><label for="tReduced">reduced-motion preview</label><div class="sw" id="tReduced" role="switch" tabindex="0"><i></i></div></div>
+      <div class="row toggle"><label for="tMotion">motion master</label><div class="sw" id="tMotion" role="switch" aria-label="motion master" tabindex="0"><i></i></div></div>
+      <div class="row toggle"><label for="tReduced">reduced-motion preview</label><div class="sw" id="tReduced" role="switch" aria-label="reduced-motion preview" tabindex="0"><i></i></div></div>
 
       <button class="pbtn reset" id="tReset" type="button">reset to spec</button>
     </div>`;
