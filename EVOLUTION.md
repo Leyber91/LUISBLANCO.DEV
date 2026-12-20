@@ -23,7 +23,8 @@ merged. A run that changed nothing still writes its entry, with the reason.
   in this repository; Luis decides). Item 2: as on 2026-11-28, no tracked file outside _archive/ references
   labs/weather/; Luis may strike or close it.
 - Checks: privacy_gate.py --selftest 18 of 18; node tools/site_check.mjs 31 pages, 0 findings; levels selftest 12
-  of 12, 32 labs, 0 errors; lab tests selftest 68 of 68; atlas selftest 114 of 114, stories 87 of 87 and evolution
+  of 12, 32 labs, 0 errors; lab tests selftest 68 of 68, and with --changed-since origin/main 2 files, 0 failed,
+  103 out of the change's reach; atlas selftest 114 of 114, stories 87 of 87 and evolution
   109 of 109, and their checks pass (stories prints NOT_CHECKED for the private plans); anti-tells selftest 27 of
   27, and node tools/anti_tells.mjs scan of src/ui/spa-tweaks.js lists 1 tell, not on a changed line; node
   tools/mutate.mjs --changed-since origin/main skipped every list (no tool changed); node --check
