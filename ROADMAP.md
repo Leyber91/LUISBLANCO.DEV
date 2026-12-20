@@ -16,6 +16,9 @@ site already knows), then builds it on the next run. It never adds more than one
 
 (The routine moves items here with the date and the commit.)
 
+- 2026-12-20: Item 1, one finding: on the home page the Tweaks panel's two switches reported no state; each now
+  carries aria-checked, kept in step with its "on" class. Item 1 stays in "Next". Pull request "evolve 2026-12-20:
+  home tweak switches report their state".
 - 2026-12-19: Item 1, one finding: on the home page the Tweaks panel's two switches had no accessible name; each
   now carries its visible caption as its aria-label, and the panel looks as before. Item 1 stays in "Next". Pull
   request "evolve 2026-12-19: home tweak switches have names".
