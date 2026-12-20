@@ -61,8 +61,8 @@
     panel.querySelector('#tInt').value=tw.driftInterior; panel.querySelector('#tIntV').textContent=tw.driftInterior;
     panel.querySelector('#tTr').value=tw.transition; panel.querySelector('#tTrV').textContent=tw.transition.toFixed(1)+'×';
     panel.querySelectorAll('#tGlyph button').forEach(b=> b.classList.toggle('on', b.getAttribute('data-v')===tw.glyphMode));
-    panel.querySelector('#tMotion').classList.toggle('on', tw.motionOn);
-    panel.querySelector('#tReduced').classList.toggle('on', tw.reducedPreview);
+    panel.querySelector('#tMotion').classList.toggle('on', tw.motionOn); panel.querySelector('#tMotion').setAttribute('aria-checked', String(tw.motionOn));
+    panel.querySelector('#tReduced').classList.toggle('on', tw.reducedPreview); panel.querySelector('#tReduced').setAttribute('aria-checked', String(tw.reducedPreview));
   }
   function bind(){
     const home=panel.querySelector('#tHome'), int=panel.querySelector('#tInt'), tr=panel.querySelector('#tTr');
@@ -70,7 +70,7 @@
     int.addEventListener('input',()=>{ tw.driftInterior=+int.value; panel.querySelector('#tIntV').textContent=tw.driftInterior; applyAll(); persist(); });
     tr.addEventListener('input',()=>{ tw.transition=+tr.value; panel.querySelector('#tTrV').textContent=tw.transition.toFixed(1)+'×'; applyAll(); persist(); });
     panel.querySelectorAll('#tGlyph button').forEach(b=> b.addEventListener('click',()=>{ tw.glyphMode=b.getAttribute('data-v'); render(); applyAll(); persist(); }));
-    const flip=(key,sw)=>{ tw[key]=!tw[key]; sw.classList.toggle('on',tw[key]); applyAll(); persist(); };
+    const flip=(key,sw)=>{ tw[key]=!tw[key]; sw.classList.toggle('on',tw[key]); sw.setAttribute('aria-checked',String(tw[key])); applyAll(); persist(); };
     const mo=panel.querySelector('#tMotion'), rd=panel.querySelector('#tReduced');
     mo.addEventListener('click',()=>flip('motionOn',mo));
     mo.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip('motionOn',mo); } });
