@@ -63,7 +63,7 @@ export function createWard({ stage, canvas, list, tier, onSelect, onTick, onEnd 
         h('b', { text: 'BED ' + String(b.bed).padStart(2, '0') }), h('span', { text: b.age + 'y' + (b.copd ? ' copd' : '') + (b.bb ? ' bb' : '') }));
       btn.addEventListener('click', () => select(i, observedHour(i)));
       btn.addEventListener('keydown', (e) => keyNav(e, i));
-      const lane = h('button', { type: 'button', class: 'bed-lane', tabindex: '-1', 'aria-hidden': 'true' });
+      const lane = h('div', { class: 'bed-lane', 'aria-hidden': 'true' });
       lane.addEventListener('click', (e) => {
         const r = lane.getBoundingClientRect();
         const t = Math.round(T(e.clientX - r.left + (r.left - stage.getBoundingClientRect().left)));
