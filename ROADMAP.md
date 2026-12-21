@@ -16,6 +16,10 @@ site already knows), then builds it on the next run. It never adds more than one
 
 (The routine moves items here with the date and the commit.)
 
+- 2026-12-21: Item 1, one finding: on Glass Ward (labs/ai-health.html) the 20 bed lanes were buttons with no
+  accessible name, hidden from screen readers yet focused by a click; each is now a div that still picks a bed and
+  an hour on a click. Item 1 stays in "Next". Pull request "evolve 2026-12-21: glass ward lanes are not unnamed
+  buttons".
 - 2026-12-20: Item 1, one finding: on the home page the Tweaks panel's two switches reported no state; each now
   carries aria-checked, kept in step with its "on" class. Item 1 stays in "Next". Pull request "evolve 2026-12-20:
   home tweak switches report their state".
