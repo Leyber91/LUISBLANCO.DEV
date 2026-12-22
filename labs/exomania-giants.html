@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Exomania, the giants</title>
+<meta name="description" content="Go round a world without a surface: Jupiter, a planet hot enough to glow, a planet wrapped in haze, or any of the giants astronomers have found.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/stage.css">
+<link rel="stylesheet" href="assets/css/giant.css">
+</head>
+<body>
+<canvas id="scene" class="st-scene" tabindex="0" aria-label="A giant planet lit by its star. Drag or use the arrow keys to go round it; the wheel, plus and minus bring it nearer."></canvas>
+<p class="st-nogl">This world is drawn by the graphics card, and this browser does not offer it. The survey lists every planet: <a href="exomania-survey.html">open it</a>.</p>
+<section id="who" aria-live="polite"><h2 id="name"></h2><p id="what"></p></section>
+<div id="foot"><button type="button" data-world="Jupiter" aria-pressed="false">Jupiter</button><button type="button" data-world="WASP-121 b" aria-pressed="false">WASP-121 b</button><button type="button" data-world="GJ 1214 b" aria-pressed="false">GJ 1214 b</button><button type="button" id="other">Another giant</button><button type="button" id="meter" aria-pressed="false"></button><span id="fast"></span></div>
+<script type="module" src="assets/js/giant/main.js"></script>
+</body>
+</html>
