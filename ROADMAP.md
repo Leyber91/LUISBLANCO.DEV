@@ -16,6 +16,9 @@ site already knows), then builds it on the next run. It never adds more than one
 
 (The routine moves items here with the date and the commit.)
 
+- 2026-12-22: Item 1, one finding: on the black hole page (labs/bh_animation_page.html) the id bh-strip was on both
+  the frames strip and the "Measure on the GPU" button; the button is now bh-gpustrip and still measures. Item 1
+  stays in "Next". Pull request "evolve 2026-12-22: black hole ids are unique".
 - 2026-12-21: Item 1, one finding: on Glass Ward (labs/ai-health.html) the 20 bed lanes were buttons with no
   accessible name, hidden from screen readers yet focused by a click; each is now a div that still picks a bed and
   an hour on a click. Item 1 stays in "Next". Pull request "evolve 2026-12-21: glass ward lanes are not unnamed

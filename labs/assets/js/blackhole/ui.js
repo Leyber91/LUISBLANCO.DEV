@@ -178,7 +178,7 @@ export function buildUI(app) {
 
   const measCard = el('div', 'bh-card');
   measCard.innerHTML = `<h2>Shadow, measured <em>far observer</em></h2><dl class="bh-read" id="bh-meas"></dl>
-    <div class="bh-seg" style="margin-top:8px"><button class="bh-btn" type="button" id="bh-strip">Measure on the GPU</button><button class="bh-btn" type="button" id="bh-rings">Sub-rings</button></div>
+    <div class="bh-seg" style="margin-top:8px"><button class="bh-btn" type="button" id="bh-gpustrip">Measure on the GPU</button><button class="bh-btn" type="button" id="bh-rings">Sub-rings</button></div>
     <p class="bh-note" id="bh-measnote"></p>`;
   right.appendChild(measCard);
 
@@ -601,7 +601,7 @@ export function buildUI(app) {
       : `Choose M87* or Sgr A* to compare with the Event Horizon Telescope.${cmp ? ` The scale here: ${cmp.pred.by}, ${cmp.pred.src}. The resolution: ${CITE[EHT_RES.src]}, ${EHT_RES.where}.` : ''}`;
   }
 
-  $('#bh-strip', measCard).addEventListener('click', () => {
+  $('#bh-gpustrip', measCard).addEventListener('click', () => {
     if (store.get('view') !== 'telescope') store.set(store.viewPatch('telescope'), { instant: true });
     setTimeout(() => {
       const res = renderer.measureStrip(app.ui.frameUniforms(), STRIP_N);
