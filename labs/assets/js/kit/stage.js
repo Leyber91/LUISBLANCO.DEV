@@ -157,7 +157,8 @@ export function pass(gl, fs, vs = VS) {
     for (const k in u) {
       const l = loc.get(k), v = u[k];
       if (!l || v == null) continue;
-      if (v.tex) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, v.tex); gl.uniform1i(l, unit++); }
+      if (v.cube) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_CUBE_MAP, v.cube); gl.uniform1i(l, unit++); }
+      else if (v.tex) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, v.tex); gl.uniform1i(l, unit++); }
       else if (v.v) gl[`uniform${v.n}fv`](l, v.v);
       else if (typeof v === 'number') { const t = kind.get(k); if (t === gl.INT || t === gl.BOOL) gl.uniform1i(l, v); else gl.uniform1f(l, v); }
       else if (v.length === 9) gl.uniformMatrix3fv(l, false, v);
@@ -186,6 +187,22 @@ export function target(gl, w, h, { float = true, linear = true, repeat = false }
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.tex, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);
   t.free = () => { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); };
+  return t;
+}
+
+/** Six square pictures that close into a globe, each written by a pass: pass(u, c.face[i]); read in a shader as a samplerCube. c.mips() after the six are written. */
+export function cube(gl, n, { mip = false } = {}) {
+  const f = gl.getExtension('EXT_color_buffer_float'), t = { n, cube: gl.createTexture(), face: [], float: !!f }, C = gl.TEXTURE_CUBE_MAP;
+  gl.bindTexture(C, t.cube);
+  gl.texStorage2D(C, mip ? Math.floor(Math.log2(n)) + 1 : 1, f ? gl.RGBA16F : gl.RGBA8, n, n);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(C, k, v);
+  for (let i = 0; i < 6; i++) {
+    const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, t.cube, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    t.face.push({ fb, w: n, h: n });
+  }
+  t.mips = () => { gl.bindTexture(C, t.cube); gl.generateMipmap(C); };
+  t.free = () => { gl.deleteTexture(t.cube); t.face.forEach(x => gl.deleteFramebuffer(x.fb)); };
   return t;
 }
 
