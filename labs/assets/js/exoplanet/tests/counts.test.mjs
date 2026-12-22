@@ -17,6 +17,7 @@
    ============================================================ */
 
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { countLine, loadSnapshot, joinRoster, provisionalMeasured, CALCULATED } from '../catalog.js';
@@ -65,11 +66,19 @@ const early = new Map(list.map((p) => [p, p.measuredR]));
 const before = countLine(list, false);
 yes('before the roster, the title block counts the snapshot', digits(before)[0] === list.length && digits(before).length === 1, before);
 await joinRoster(list);
-// before the roster the page marks each radius by its source in the snapshot; the roster, once read, must agree on every one
+// Before the roster the page marks each radius by its source in the snapshot. The snapshot stands still and the roster lives:
+// on 2026-12-14 the archive dropped Kepler-1541 b, and a test that asked the two to agree for ever kept main red for eight days.
+// So the rule is held to the answer that was checked: its 4,869 measured radii are, name for name, those of the rosters of
+// 2026-11-16 and 2026-12-07. The living roster may move away from it by at most ten planets, each named here; the guess this
+// rule replaced was wrong on 56. Past ten, the snapshot is old and has to be fetched again.
+const CHECKED = '44340db121d68f7c', DRIFT = 10;
 const withR = [...early.keys()].filter((p) => p.R !== null), differ = withR.filter((p) => early.get(p) !== p.measuredR);
 const est = withR.filter((p) => early.get(p) === false);
-yes(`before the roster, each radius is marked as the roster then marks it (${withR.length} radii, ${est.length} the archive's estimates)`, differ.length === 0 && est.length > 0 && est.length < withR.length,
-  `${differ.length} differ; first: ${differ.slice(0, 3).map((p) => `${p.name} ${early.get(p)} then ${p.measuredR}`).join(', ')}`);
+const marked = withR.filter((p) => early.get(p)).map((p) => p.name).sort(), print = createHash('sha256').update(marked.join('\n')).digest('hex').slice(0, 16);
+yes(`before the roster, each radius is marked as the roster of the snapshot's month marks it (${withR.length} radii, ${est.length} the archive's estimates)`, print === CHECKED && est.length > 0 && est.length < withR.length, `${marked.length} measured, ${print}`);
+const drifted = (n) => n <= DRIFT;
+yes('the living roster has moved away from the snapshot by no more than ten planets', drifted(differ.length), `${differ.length} differ: ${differ.slice(0, 12).map((p) => `${p.name} ${early.get(p)} then ${p.measuredR}`).join(', ')}`);
+yes('ten planets of drift pass and eleven do not', drifted(10) && !drifted(11));
 yes('and an estimate is exactly a radius whose source is the archive\'s calculation', est.every((p) => p.refs.R && p.refs.R.label === CALCULATED) && withR.filter((p) => p.refs.R && p.refs.R.label === CALCULATED).length === est.length, `${est.length}`);
 const line = countLine(list, true), [nAll, nMeasured] = digits(line);
 const measured = list.filter((p) => p.measuredR === true && Number.isFinite(p.R)).length;
