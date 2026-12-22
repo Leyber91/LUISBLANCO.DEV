@@ -972,6 +972,7 @@ async function selftest(part) {
       await p.go(BARE); await p.sleep(100);
       p.frames({});
       await p.sleep(100);
+      await p.sleep(100);   // the same break again: listed once, on a machine whose Chrome leaves no hole under the plate too
       await p.background({ r: 255, g: 255, b: 255, a: 1 });
       for (const o of ['1', '0.98']) { await p.go(PLATE(o)); await p.ev('new Promise((r) => setTimeout(r, 400))'); pixels[o] = transparentIn(Buffer.from(fs.readFileSync(await p.shot('plate-' + o)))).count; }
     }, { width: 390, height: 600, timeoutMs: 60000, say: () => {} });
