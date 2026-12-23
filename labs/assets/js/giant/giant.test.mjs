@@ -16,6 +16,9 @@ test('Jupiter has 16 to 25 jets for winds of 100 to 40 m/s, and a slow world has
 test('the three worlds open as they should: from the side, on the glowing face, with the star nearly behind', () => {
   assert(j.view.yaw > 1.1 && j.view.yaw < 1.5); assert(hot.view.yaw < 1.2 && hot.glow[0] > 0.15, String(hot.glow)); assert(haze.view.yaw > 2 && haze.haze > 0.5, String(haze.haze));
 });
+test('a far, self-lit world and a stretched orbit are not called locked; a close one is', () => {
+  const b = giantOf(row('bet Pic b')), e = giantOf(row('HD 80606 b')); assert(b.own && !b.locked && b.glow[0] > 5 * b.light[0] * b.colA[0], `${b.glow} ${b.light}`); assert(e.swings && !e.locked); assert(hot.locked && !hot.own && !hot.swings);
+});
 test('a world with a surface is refused', () => assert.equal(giantOf(row('TRAPPIST-1 e')), null));
 test('the same name gives the same world', () => assert.deepEqual(giantOf(row('WASP-121 b')).table, hot.table));
 test('the hottest point glows at 1, and red outlasts blue as it cools', () => {
@@ -34,4 +37,4 @@ test('every giant of the catalogue has finite bands, winds that die at the poles
   assert(n > 4000);
 });
 for (const w of [j, hot, haze]) console.log(`   ${w.name}: jets ${w.jets.toFixed(1)}, contrast ${w.contrast.toFixed(2)}, haze ${w.haze.toFixed(2)}, glow ${w.glow.map(x => x.toFixed(2))}, hottest ${Math.round(w.hottest)} K, stops ${w.stops.toFixed(1)}, star ${(w.starAngle * 57.3).toFixed(1)} deg, winds x${Math.round(hurry(w, 0.6))}`);
-console.log(`${ok} of 6 pass`);
+console.log(`${ok} of 7 pass`);

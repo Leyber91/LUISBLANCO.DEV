@@ -20,11 +20,14 @@ vec4 row(float s,float r){return textureLod(Band,vec2(s*.5+.5,r),0.);}
 /** The wind, as a tangent vector in radians a step. A stream function, so it never piles up and never runs dry. */
 export const FLOW = HEAD + FACE + NOISE + ROW + `uniform float T,Fine,Seed;uniform vec4 Storm[12],Shape[12];uniform int Count;uniform vec4 Wave[3];
 float psi(vec3 p){
-  float st=row(p.y,.75).y,a=0.;vec3 q=vec3(p.x,p.y*1.7,p.z)*Fine+Seed,d=vec3(.31,.17,-.23)*T;
+  float st=row(p.y,.75).y,a=0.;vec3 q=vec3(p.x,p.y*2.3,p.z)*Fine+Seed,d=vec3(.31,.17,-.23)*T;
   a+=ns(q+d)*.62;a+=ns(q*2.03-d*1.3+7.1)*.30;a+=ns(q*4.1+d*1.9+3.3)*.13;
-  a*=st/Fine*1.9;
+  a*=st/Fine*1.9;float calm=1.;
   for(int i=0;i<3;i++)if(Wave[i].y>0.){float z=(p.y-Wave[i].x)/Wave[i].z;a+=Wave[i].w*exp(-z*z)*cos(Wave[i].y*atan(p.z,p.x)+T*.5);}
   for(int i=0;i<Count;i++){vec3 c=Storm[i].xyz;vec3 e=normalize(vec3(-c.z,0.,c.x)),n=cross(c,e);if(n.y<0.)n=-n;
+    float x=dot(p,e)/Shape[i].x,y=dot(p,n)/Shape[i].y;if(dot(p,c)>.3)calm*=1.-.9*exp(-.22*(x*x+y*y));}
+  a*=calm;
+  for(int i=0;i<Count;i++){vec3 c=Storm[i].xyz;vec3 e=normalize(vec3(-c.z,0.,c.x)),n=cross(c,e);
     float x=dot(p,e)/Shape[i].x,y=dot(p,n)/Shape[i].y;if(dot(p,c)>.3)a+=Storm[i].w*exp(-.5*(x*x+y*y));}
   return a;}
 void main(){vec3 p=place(),a=abs(p.y)<.9?vec3(0,1,0):vec3(1,0,0),e=normalize(cross(a,p)),n=cross(p,e);float h=.004;
@@ -44,29 +47,30 @@ void main(){vec3 p=place();vec4 d=textureLod(Dye,back(p,1.),0.);
   float grain=ns(q*21.+Seed+T*.09)*.6+ns(q*47.-T*.11)*.55;
   float st=0.;
   for(int i=0;i<Count;i++){vec3 c=Storm[i].xyz;vec3 e=normalize(vec3(-c.z,0.,c.x)),n=cross(c,e);
-    float x=dot(p,e)/Shape[i].x,y=dot(p,n)/Shape[i].y;if(dot(p,c)>.3){float r=x*x+y*y;st+=Shape[i].z*smoothstep(2.1,.5,r);}}
-  vec4 want=vec4(p.y+wob*.028,grain,clamp(st,-1.,1.),1.);
+    float x=dot(p,e)/Shape[i].x,y=dot(p,n)/Shape[i].y;if(dot(p,c)>.3){float r=x*x+y*y;float z=Shape[i].z;st+=z*smoothstep(1.7,.5,r)-(z>.8?.5*smoothstep(1.5,2.2,r)*smoothstep(4.2,2.6,r):0.);}}
+    float mott=1.+.55*ns(q*17.+T*.05);
+  vec4 want=vec4(p.y+wob*.016,grain,clamp(st*(st>0.?mott*.8:1.),-1.,1.),1.);
   float k=mix(Relax,1.,Fresh);
-  O=vec4(mix(d.x,want.x,k),mix(d.y,want.y,min(1.,k*1.6)),mix(d.z,want.z,min(1.,k*(abs(want.z)>.02?4.:1.4))),1.);}`;
+  O=vec4(mix(d.x,want.x,k),mix(d.y,want.y,min(1.,k*1.6)),mix(d.z,want.z,min(1.,k*(abs(want.z)>.02?2.2:1.3))),1.);}`;
 
 /** The whole view in light: sky, star, globe, air. Lengths are in planet radii; a white sheet facing the star returns 1. */
 export const SPACE = HEAD + NOISE + ROW + BACK + `uniform vec2 R,Off;uniform vec3 Eye,L,Light,Star,StormC,Air,Glow;uniform mat3 M,Turn;
-uniform float F,Flat,K,H,Tau,Sun,Hot,Cold,Shift,Seen,Haze,Raw,Relief,N;
+uniform float F,Flat,K,H,Tau,Sun,Hot,Cold,Shift,Seen,Haze,Raw,Relief,N,Dim;
 const vec3 C2=vec3(14388.)/vec3(.610,.550,.465);
 float hash(vec3 i){return float(h3(uvec3(ivec3(i)+9000)).y>>8u)/16777216.;}
 vec3 sky(vec3 d){vec3 c=vec3(0.);
   for(int k=0;k<2;k++){float n=k==0?90.:190.;vec3 a=abs(d);vec3 q=a.x>a.y&&a.x>a.z?vec3(d.yz/a.x,sign(d.x)*3.):a.y>a.z?vec3(d.xz/a.y,sign(d.y)*5.):vec3(d.xy/a.z,sign(d.z)*7.);
     vec2 g=q.xy*n,i=floor(g);vec3 id=vec3(i,q.z+float(k)*11.);float h=hash(id);
-    if(h>.93){vec2 o=vec2(hash(id+31.),hash(id+57.))*.7+.15;float r=length(g-i-o)/n*R.y*F*.5,b=pow(max(hash(id+83.),0.),7.);
-      c+=mix(vec3(1.,.78,.6),vec3(.7,.82,1.),hash(id+7.))*(.05+1.1*b)*exp(-r*r*.9);}}
+    if(h>.965){vec2 o=vec2(hash(id+31.),hash(id+57.))*.7+.15;float r=length(g-i-o)/n*R.y*F*.5,b=pow(max(hash(id+83.),0.),7.);
+      c+=mix(vec3(1.,.78,.6),vec3(.7,.82,1.),hash(id+7.))*(.03+1.3*b)*exp(-r*r*(1.5-b));}}
   return c;}
 float lod=0.;
 vec3 cloud(vec3 p,out float top,out float belt){                  // colour of the cloud top, its height, its share of a belt
   vec3 b=back(p,K);vec4 d=textureLod(Dye,b,lod);float s=clamp(d.x,-1.,1.);vec4 c=row(s,.25);
   belt=c.a;top=(1.-belt)*.55+d.y*.32+abs(d.z)*.7;
   vec3 a=c.rgb*(1.+.17*d.y*(.45+.55*belt));
-  a=mix(a,StormC*(1.+.25*d.y),smoothstep(.12,.85,d.z)*.92);
-  return mix(a,vec3(.93,.91,.86)*max(max(c.r,c.g),c.b)*1.08,smoothstep(.12,.8,-d.z)*.8);}
+  a=mix(a,mix(StormC*vec3(1.4,1.49,1.5),StormC*vec3(.95,.72,.62),smoothstep(.45,.95,d.z+.12*d.y))*(1.+.3*d.y),smoothstep(.10,.55,d.z)*.94*(1.-.95*Haze));
+  return mix(a,vec3(.93,.91,.86)*max(max(c.r,c.g),c.b)*1.04,smoothstep(.12,.8,-d.z)*.8*(1.-.95*Haze));}
 void main(){
   vec2 u=(gl_FragCoord.xy-.5*R)/(.5*min(R.x,R.y))-Off;
   vec3 d=normalize(M*vec3(u,F)),q=vec3(1.,1./(1.-Flat),1.);
@@ -76,12 +80,12 @@ void main(){
   float cover=b<0.?clamp(.5+(1.-rad)/px,0.,1.):0.;
   vec3 l=G*L,ls=normalize(l);
   float cs=dot(d,L),ang=acos(clamp(cs,-1.,1.));
-  vec3 col=sky(d)*.5;
+  vec3 col=sky(d)*Dim;
   if(Raw<.5){                                                       // the star: a disc darker at its edge, and the light it spills in the lens
     float x=ang/Sun,edge=px*.7/length(Eye)/Sun;float disc=1.-smoothstep(1.-edge,1.+edge,x);
     float mu=sqrt(max(1.-x*x,0.));
-    col=mix(col,Star*26.*(.4+.6*mu),disc);
-    float far=max(ang-Sun*.8,0.);col+=Light*Seen*(.010/(far*far*18.+.012)+.05*exp(-far*3.4));
+    col=mix(col,Star*Dim*(2.4+42.*exp(-Sun*60.))*(.22+.78*pow(mu,.8))*(1.+.10*ns(d*70.)+.07*ns(d*170.)),disc);
+    float far=max(ang-Sun*.8,0.);col+=Star*Seen*Dim*(.016/(far*far*18.+.012)+.10*exp(-far*3.4));
   }
   vec3 ball=vec3(0.);
   if(cover>0.){
@@ -89,8 +93,8 @@ void main(){
     lod=max(0.,log2(px*N*.5/sqrt(max(dot(n,-normalize(G*d)),.04))));
     float top,belt;vec3 a=cloud(p,top,belt);
     if(Relief>0.){                                                 // the cloud tops are uneven: tilt the face by their slope
-      vec3 t=normalize(cross(vec3(0.,1.,.001),p)),s=cross(p,t);float o=.006,h1,h2,z;cloud(normalize(p+t*o),h1,z);cloud(normalize(p+s*o),h2,z);
-      n=normalize(n-(t*(h1-top)+s*(h2-top))*Relief);}
+      vec3 t=normalize(cross(vec3(0.,1.,.001),p)),s=cross(p,t);float o=.011,h1,h2,z;lod+=1.2;cloud(p,top,z);cloud(normalize(p+t*o),h1,z);cloud(normalize(p+s*o),h2,z);
+      n=normalize(n-(t*(h1-top)+s*(h2-top))*Relief*(.12+.88*smoothstep(.02,.45,dot(n,l))));n=normalize(n);}
     float m0=dot(n,l),m=max(dot(n,-normalize(G*d)),.02),flatm=dot(normalize(p*q),l),s=max(sin(Sun),.035);
     float lit=m0>s?m0:m0<-s?0.:(m0+s)*(m0+s)/(4.*s);
     lit*=smoothstep(-s-.02,s+.05,flatm);
@@ -110,9 +114,9 @@ void main(){
   float day=smoothstep(-wide*1.2,wide*1.6,s0);
   vec3 dusk=exp(-Tau*vec3(.25,.55,1.2)/(max(s0,0.)+.12));
   float ph=.0597*(1.+cs*cs)*1.6+.10*(1.-.6*.6)/pow(max(1.+.6*.6-1.2*cs,.05),1.5);
-  vec3 air=Air*Light*dusk*day*ph*3.2*(1.-exp(-column*1.4));
-  float veil=(1.-exp(-column*.7))*(rad<1.?.55:1.);
-  O=vec4(max(mix(col,ball*(1.-veil*.5),cover)*(1.-(1.-cover)*veil*.8)+air*(Raw>.5?0.:1.),vec3(0.)),1.);
+  vec3 air=Air*Light*dusk*day*ph*mix(3.2,4.3,Haze)*(1.-exp(-column*1.4));
+  float veil=(1.-exp(-column*.7))*(rad<1.?mix(1.,.5,smoothstep(0.,.6,mv)):1.);
+  O=vec4(max(mix(col,ball*(1.-veil),cover)*(1.-(1.-cover)*veil*.8)+air*(Raw>.5?0.:1.),vec3(0.)),1.);
   if(any(isnan(O))||any(isinf(O)))O=vec4(0.,0.,0.,1.);
 }`;
 
@@ -133,7 +137,7 @@ void main(){vec2 u=gl_FragCoord.xy/R;vec3 c=texture(A,u).rgb;
 if(Raw>.5){O=vec4(c,1.);return;}
 c=c*Expo+texture(B,u).rgb*.045;
 float l=max(dot(c,vec3(.2126,.7152,.0722)),1e-5);
-c=mix(c,vec3(l),smoothstep(1.2,14.,l)*.75);
+c=max(mix(vec3(l),c,1.16),0.);c=mix(c,vec3(l),smoothstep(1.6,16.,l)*.7);
 vec3 t=(c*(2.35*c+.03))/(c*(2.27*c+.62)+.14);
 c=clamp(t,0.,1.)*Open;
 c=mix(c*12.92,1.055*pow(max(c,vec3(1e-6)),vec3(1./2.4))-.055,step(.0031308,c));

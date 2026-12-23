@@ -1,7 +1,7 @@
 // Exomania, the giants. One world fills the window. Its wind is written on a globe, its cloud is carried along that wind a
 // little at a time, and the eye goes round it. giant.js turns the catalogue's numbers into wind, colour, air and exposure.
 import { stage, pass, target, cube, chrome, line, reduced } from '../kit/stage.js';
-import { JUPITER, WIDTH, COMMON, giantOf, hurry } from './giant.js';
+import { JUPITER, WIDTH, COMMON, giantOf, hurry, night, bead } from './giant.js';
 import * as FX from './shaders.js';
 
 const $ = id => document.getElementById(id), still = reduced(), q = new URLSearchParams(location.search), say = line('giant-line');
@@ -22,7 +22,7 @@ function table(gl) {                                     // the bands and the wi
 function begin(st) {
   w = next; next = null; const gl = st.gl; table(gl);
   if (!dye.length) { const N = Math.max(st.px, st.py) > 1100 ? 1024 : 512; dye = [0, 1].map(() => cube(gl, N, { mip: true })); flow = [0, 1].map(() => cube(gl, N / 4)); }
-  age = 0; warm = 0; jobs = 0; f = 0; open = 0; expo = 1; spin = 0.6;
+  age = 0; warm = 0; jobs = 0; f = 0; open = 0; expo = 1; spin = w.storms[0].lon - w.view.yaw * 0.62;
   flows(flow[0]); for (let i = 0; i < 6; i++) carry(i, 1); swapDye();
   place(true); words();
 }
@@ -35,7 +35,7 @@ function weather() {                                     // where the storms are
 }
 const blow = (to, i) => P.flow({ ...weather(), N: to.n, Face: i, Fine: w.jets < 2.5 ? 3.2 : 7.5 }, to.face[i]);
 const flows = to => { for (let i = 0; i < 6; i++) blow(to, i); };
-const carry = (i, fresh = 0) => P.carry({ ...weather(), Flow: flow[0], Dye: dye[0], N: dye[1].n, Face: i, Relax: 0.022, Fresh: fresh }, dye[1].face[i]);
+const carry = (i, fresh = 0) => P.carry({ ...weather(), Flow: flow[0], Dye: dye[0], N: dye[1].n, Face: i, Relax: 0.03, Fresh: fresh }, dye[1].face[i]);
 const swapDye = () => { dye[1].mips(); dye.reverse(); };
 function drift() { age++; for (const s of w.storms) s.lon -= 0.0011 * Math.cos(s.lat * 7); }
 function job(i) { if (i < 6) carry(i); else blow(flow[1], i - 6); }
@@ -72,16 +72,29 @@ function draw(t, dt, st) {
   if (!st.p.held) { cam.yaw += cam.vy * dt; cam.vy *= Math.exp(-dt * 2.2); }
   const soft = still ? 1 : 1 - Math.exp(-dt * (st.p.held ? 14 : 2.4)); cam.y += (cam.yaw - cam.y) * soft; cam.p += (cam.pitch - cam.p) * soft; cam.k += (cam.r - cam.k) * soft;
   expo += ((same ? COMMON : w.exposure) / w.exposure - expo) * (still ? 1 : 1 - Math.exp(-dt * 2.5));
-  const v = eye(st), full = raw ? 1 : w.exposure * expo;
+  const v = eye(st), full = raw ? 1 : w.exposure * expo * (same ? 1 : 2 ** night(w, cam.y));
+  if (n % 20 === 0) meterWords();
+  document.documentElement.classList.toggle('near', cam.r > 1.36);
   P.space({ R: [st.px, st.py], Off: raw ? [0, 0] : v.off, Eye: v.at, M: v.M, Turn: globe(), L, Light: raw ? [1, 1, 1] : w.light, Star: w.star, StormC: w.colC, Air: w.air, Glow: raw ? [0, 0, 0] : w.glow,
-    F, Flat: w.flat, K: f, H: w.H, Tau: w.tau, Sun: Math.max(w.starAngle, 0.004), Hot: w.hottest, Cold: w.coldest, Shift: w.shift, Seen: v.seen, Haze: w.haze, Raw: raw, Relief: 7, N: dye[0].n, Band: band, Flow: flow[0], Dye: dye[0] }, T.hdr);
+    F, Flat: w.flat, K: f, H: w.H, Tau: w.tau, Sun: Math.max(w.starAngle, 0.004), Hot: w.hottest, Cold: w.coldest, Shift: w.shift, Seen: v.seen, Haze: w.haze, Raw: raw, Relief: 0.55, Dim: 0.5 / full, N: dye[0].n, Band: band, Flow: flow[0], Dye: dye[0] }, T.hdr);
   const m = T.mips, c = m.length / 2, size = x => [x.w, x.h];
   for (let i = 0; i < c; i++) P.down({ A: i ? m[2 * i - 2] : T.hdr, R: size(m[2 * i]), First: i ? 0 : 1, Expo: full }, m[2 * i]);
   for (let i = c - 2; i >= 0; i--) P.up({ A: i === c - 2 ? m[2 * c - 2] : m[2 * i + 3], B: m[2 * i], R: size(m[2 * i]) }, m[2 * i + 1]);
   P.film({ A: T.hdr, B: m[1], R: [st.px, st.py], Expo: full, Open: Math.max(0, open) ** 1.5, Raw: raw, T: n++ % 64 });
 }
 // ---- the page ---------------------------------------------------------------------------------------------------------
-const SHOWN = ['Jupiter', 'WASP-121 b', 'GJ 1214 b'];
+const SHOWN = ['Jupiter', 'WASP-121 b', 'GJ 1214 b', 'HD 189733 b', 'K2-18 b', 'bet Pic b', 'Kepler-51 d', 'HAT-P-11 b', 'HD 80606 b'];
+const BEAD = 27 / 21;                                    // CSS pixels of radius for one Earth radius, so the strip is a ruler too
+function strip() {                                       // the worlds themselves, side by side at one scale
+  const box = $('foot'), had = new Set([...box.querySelectorAll('[data-world]')].map(b => b.dataset.world)), other = $('other');
+  for (const name of SHOWN) {
+    const p = name === 'Jupiter' ? JUPITER : list && list.find(x => x.name === name), g = p && !had.has(name) && giantOf(p); if (!g) continue;
+    const b = document.createElement('button'), c = document.createElement('canvas'), s = document.createElement('span'), k = 2, d = 58;
+    b.type = 'button'; b.dataset.world = name; b.setAttribute('aria-pressed', String(!!(next || w) && (next || w).name === name)); b.setAttribute('aria-label', name); s.textContent = name; s.setAttribute('aria-hidden', 'true');
+    c.width = c.height = d * k; c.getContext('2d').putImageData(new ImageData(bead(g, d * k, Math.max(2.5, g.R * BEAD) * k), d * k), 0, 0);
+    b.style.setProperty('--r', `${Math.max(2.5, g.R * BEAD) * 2 + 8}px`); b.append(c, s); b.onclick = () => show(name); box.insertBefore(b, other);
+  }
+}
 let list = null, reading = null;
 const rows = () => (reading ||= import('../exoplanet/catalog.js').then(c => c.loadSnapshot()).then(r => (list = r.list)));
 async function show(name) {
@@ -97,13 +110,13 @@ const fmt = x => Math.round(x).toLocaleString('en-US');
 function words() {
   $('name').textContent = w.name;
   const size = `${w.R.toFixed(1)} times as wide as Earth`, temp = `${fmt(w.Teq)} K`;
-  $('what').textContent = w.real ? `Ours, to check the others by. ${size}.` : w.hot ? `${size}, ${temp}, one face always to its star.` : w.locked ? `${size}, ${temp}, one face always to its star.` : `${size}, ${temp}.`;
+  $('what').textContent = w.real ? `Ours, to check the others by. ${size}.` : w.own ? `${size}, ${temp}. Far from its star, and still hot from its birth.` : w.swings ? `${size}. A stretched orbit takes it from heat to cold and back.` : w.locked ? `${size}, ${temp}, one face always to its star.` : `${size}, ${temp}.`;
   $('fast').textContent = `Winds ${fmt(Number(hurry(w, STEP).toPrecision(2)))} times faster than nature`;
   meterWords();
 }
 function meterWords() {
-  const s = w.stops, a = Math.abs(s).toFixed(1); $('meter').setAttribute('aria-pressed', String(same));
-  $('meter').textContent = same ? 'The same exposure for every world' : a === '0.0' ? 'Exposure as for every world' : `Exposure ${s > 0 ? 'opened' : 'closed'} ${a} stops for this world`;
+  const s = w.stops + night(w, cam.y), a = Math.abs(s).toFixed(1); $('meter').setAttribute('aria-pressed', String(same));
+  $('meter').textContent = same ? 'One exposure for every world' : a === '0.0' ? 'Exposure unchanged' : `Exposure ${s > 0 ? 'opened' : 'closed'} ${a} stops`;
 }
 const st = stage({ canvas, gl: true, resize: sizes, frame: draw, start: 0, scales: [1] , maxDpr: 1.5 });
 if (st) {
@@ -120,7 +133,7 @@ if (st) {
     { tag: 'ILLUSTRATIVE', text: 'Exposure is set for each world, as a camera would set it. The line at the foot says by how much, and switches it off.' },
     { tag: 'ILLUSTRATIVE', text: 'The air above the clouds is drawn thicker than it is, and the stars of the sky are invented.' }] });
   c.soundButton.remove();                                // nothing here makes a sound
-  document.querySelectorAll('[data-world]').forEach(b => { b.onclick = () => show(b.dataset.world); });
+  strip(); rows().then(strip, () => {});
   $('other').onclick = async () => { const all = (await rows()).filter(p => p.pl_rade > 1.9 && p.pl_eqt); for (let i = 0; i < 60; i++) { const p = all[Math.floor(Math.random() * all.length)]; if (giantOf(p)) return show(p.name); } };
   $('meter').onclick = () => { same = !same; meterWords(); };
   show(q.get('p') || SHOWN[0]);

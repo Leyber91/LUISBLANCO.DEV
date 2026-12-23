@@ -3,6 +3,7 @@
 // ../exoplanet/data.js; this file only adds what the new pictures need.
 import { mulberry32, fnv1a, streamSeed } from '../kit/rng.js';
 import { toParams, physics, starColor } from '../exoplanet/data.js';
+import { ownHeat } from '../exoplanet/starlight.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, D = Math.PI / 180;
 const ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -93,7 +94,7 @@ export const COMMON = 0.62;
 export function meter(w) {
   let lit = 0, all = 0;
   for (let i = 0; i < WIDTH; i++) { lit += luma([w.table[i * 4], w.table[i * 4 + 1], w.table[i * 4 + 2]]); all++; }
-  const shine = lit / all * luma(w.light) * 0.62, heat = luma(w.glow) * 0.45, e = clamp(0.44 / Math.max(shine + heat, 1e-4), 0.05, 40);
+  const shine = lit / all * luma(w.light) * 0.62, heat = luma(w.glow) * 0.45, e = clamp(0.235 / Math.max(shine + heat, 1e-4), 0.05, 40);
   return { exposure: e, stops: Math.log2(e / COMMON) };
 }
 
@@ -101,27 +102,28 @@ export function meter(w) {
 export function giantOf(p) {
   const q = toParams(p), ph = physics(p);
   if (q.look !== 'fluid') return null;
-  const seed = fnv1a(p.pl_name), r = mulberry32(streamSeed(seed, 'world')), real = p.pl_name === 'Jupiter', locked = !!q.locked, hot = ph.Teq > 900;
+  const seed = fnv1a(p.pl_name), r = mulberry32(streamSeed(seed, 'world')), real = p.pl_name === 'Jupiter', own = ownHeat(p), swings = p.ecc > 0.3, locked = !!q.locked && !swings, hot = ph.Teq > 900;
   const icy = ph.domClass <= 3 && ph.Teq < 150;
   const hours = real ? 9.925 : locked ? ph.P * 24 : 9 + 11 * r(), wind = real ? 60 : locked ? 1000 : icy ? 250 : 60 + 60 * r();
   const jets = clamp(jetCount({ hours, radiusEarth: ph.R, wind }), 1, 22);
   const haze = ph.domClass === 2 ? ease(150, 300, ph.Teq) * (1 - ease(900, 1100, ph.Teq)) : 0;
   const w = {
-    name: p.pl_name, seed, real, locked, hot, icy, hours, wind, jets, haze, storm: q.storm, turnIn: r() * 6.283,
-    colA: q.colA, colB: q.colB, colC: q.colC,
+    name: p.pl_name, seed, real, locked, own, swings, hot, icy, hours, wind, jets, haze, storm: q.storm, turnIn: r() * 6.283,
+    colA: real ? [0.93, 0.84, 0.70] : q.colA, colB: real ? [0.52, 0.31, 0.18] : q.colB, colC: real ? q.colC : q.colA.map((x, i) => 0.6 * x + 0.4 * q.colC[i]),
     contrast: real ? 1 : clamp(Math.max(q.bandContrast * 1.25, hot ? 0.9 : 0.22) * (1 - 0.45 * haze), 0, 1), lines: real ? 0.9 : 0.8 * (1 - 0.6 * haze),
-    pole: real ? [0.70, 0.76, 0.86] : hot ? [0.8, 0.84, 0.9] : [0.86, 0.9, 0.96],
-    pace: 0.021, stir: real ? 0.0062 : jets < 2.5 ? 0.0078 : 0.0056,
+    pole: real ? [0.66, 0.74, 0.86] : hot ? [0.8, 0.84, 0.9] : [0.86, 0.9, 0.96],
+    pace: 0.021, stir: real ? 0.0027 : jets < 5 ? 0.0056 : 0.0027,
     flat: real ? 0.0649 : locked ? 0.004 : clamp(0.0649 * Math.pow(9.925 / hours, 2) * Math.pow(ph.R / 11.209, 3) / (ph.M / 317.8), 0, 0.11),
     tilt: real ? 3.1 * D : locked ? 0 : (r() - 0.5) * 0.9,
     turn: locked ? 0 : 0.014,
     R: ph.R, Teq: ph.Teq, Teff: ph.Teff, starAngle: ph.starAngle,
-    H: clamp(ph.Hr * 1.5, 0.0045, 0.02), tau: 0.10 + 0.55 * haze + (icy ? 0.1 : 0),
+    H: haze > 0.3 ? clamp(ph.Hr * 1.5, 0.0045, 0.02) : clamp(ph.Hr, 0.003, 0.008), tau: (hot ? 0.012 : 0.045) + 0.6 * haze + (icy ? 0.1 : 0),
     air: haze > 0.3 ? [0.86, 0.80, 0.74] : ph.Teq < 200 && !icy ? [0.62, 0.74, 0.98] : hot ? [0.34, 0.50, 0.95] : [0.46, 0.68, 1.0],
     glow: q.glow, hottest: q.tsub, coldest: q.tnight, shift: hot ? 12 * D : 0,
   };
   // the star's colour, as an eye two fifths adapted to it sees it: at 0.75, the survey's value, a red dwarf's light barely reads
   const s = starColor(ph.Teff), top = Math.max(...s.map(x => mix(x, 1, 0.4))); w.light = s.map(x => mix(x, 1, 0.4) / top); w.star = s;
+  if (own) { w.light = w.light.map(x => x * 0.03); w.coldest = w.hottest * 0.97; w.shift = 0; if (!(luma(w.glow) > 0)) w.glow = [0.05, 0.012, 0.002]; }   // far out and still hot from its birth: its star hardly lights it
   w.table = bandTable(w); w.storms = storms(w); Object.assign(w, meter(w));
   w.view = opening(w);
   return w;
@@ -129,9 +131,25 @@ export function giantOf(p) {
 
 /** Where the camera stands when a world opens. yaw is measured from the star: 0 has it at our back, 180 degrees straight ahead. */
 export function opening(w) {
+  if (w.own) return { yaw: 74 * D, pitch: 0.16 };
   if (w.hot && luma(w.glow) > 0.06) return { yaw: 62 * D, pitch: 0.12 };       // it shines by itself, brighter than its dark clouds reflect: most of the day side, and the edge of its night
   if (w.haze > 0.3 || w.contrast < 0.3) return { yaw: 128 * D, pitch: 0.16 };  // little to see on its face, much in its air: the star nearly behind it
   return { yaw: 74 * D, pitch: 0.06 };                                        // bands and storms: light from the side
+}
+
+/** The phase of the light on the lens: seen from its night side a glowing world is dim, so the exposure opens, by up to two stops. */
+export const night = (w, yaw) => w.hot && !w.own && luma(w.glow) > 0.06 ? 2 * ((1 - Math.cos(yaw)) / 2) ** 2 : 0;
+
+/** A small globe of the same world, lit from the right, as pixels: size n, a disc of radius r. Its bands are its own. */
+export function bead(w, n, r) {
+  const px = new Uint8ClampedArray(n * n * 4), e = w.exposure * 1.25, half = n / 2, lx = 0.72, lz = 0.69;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const x = (i + 0.5 - half) / r, y = (half - j - 0.5) / r, d = Math.hypot(x, y), cover = clamp((1 - d) * r + 0.5, 0, 1); if (!cover) continue;
+    const z = Math.sqrt(Math.max(0, 1 - d * d)), k = Math.max(0, x * lx + z * lz), t = Math.min(WIDTH - 1, Math.floor((clamp(y, -1, 1) + 1) / 2 * WIDTH)) * 4, o = (j * n + i) * 4;
+    for (let c = 0; c < 3; c++) { const v = (w.table[t + c] * w.light[c] * k + w.glow[c] * Math.pow(k, 1.6)) * e; px[o + c] = 255 * Math.pow(clamp(v / (1 + 0.28 * v), 0, 1), 1 / 2.2); }
+    px[o + 3] = 255 * cover;
+  }
+  return px;
 }
 
 /** How many times faster than nature the winds run, at `step` seconds a step. */
