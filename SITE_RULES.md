@@ -7,7 +7,8 @@ every merge to main is published at luisblanco.dev within minutes.
 
 1. Read ROADMAP.md and the last entries of EVOLUTION.md. Take the first open item under "Next". If "Next" is empty,
    follow ROADMAP.md's rule for adding one item.
-2. Work on a branch named claude/evolve-YYYY-MM-DD. One item per run. Keep the change small enough to review in five minutes.
+2. Work on a branch named claude/evolve-YYYY-MM-DD. One item per run, except ROADMAP.md's standing item 1:
+   one improvement for each lab, one commit per lab, all in the run's one pull request. Keep each change small enough to review in five minutes.
 3. Check it yourself before opening the pull request: `python tools/privacy_gate.py --selftest`, and
    `node tools/site_check.mjs` when it exists. If a headless browser is available, render every page you changed at
    1280 px and 390 px wide and read the console for errors; if none is available, write NOT_CHECKED for the render in

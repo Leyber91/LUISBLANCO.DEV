@@ -1,7 +1,8 @@
 # ROADMAP
 
-Luis owns this file. The daily routine builds the first open item under "Next", one item per run, and appends its
-record to EVOLUTION.md. Luis reorders, adds or strikes items at any time; a struck item is never built.
+Luis owns this file. The daily routine builds the first open item under "Next" and appends its record to
+EVOLUTION.md. Item 1 is standing: Luis asked on 2026-12-23 for one improvement on each lab, every run. Luis
+reorders, adds or strikes items at any time; a struck item is never built.
 
 When "Next" is empty, the routine audits the site and adds one item it can justify from the site itself (a broken
 link, a page that fails its checks, a lab announced and never built, a section that says less than the rest of the
@@ -9,8 +10,22 @@ site already knows), then builds it on the next run. It never adds more than one
 
 ## Next
 
-1. Fix what the site checks found, one finding per run, most visible page first.
-2. The labs hub links to labs/weather/, which returns 404. Build the lab, or remove the link and say so in the log.
+1. One improvement for each lab, every run. It never moves to "Done"; each run adds its dated line there.
+   - Which labs: every project in labs/assets/js/config/site.config.js that has a page, in the order the hub lists
+     them. Not labs/claude-prep/, whose source is not in this repository: write what it needs in the log instead.
+   - Finding it: open the lab as a first visitor would, at 1280 px and 390 px, use it, and read what its last grade
+     says is missing in labs/levels/<id>.json (read only). Pick the one small change a visitor gains most from:
+     something broken, something slow, a first screen that does not say what to do, a control that is hard to use on
+     a phone, a wrong or unsourced statement. A repair only a checker would notice comes last, when nothing better is
+     found. Do not repeat the kind of change that lab got in its last run.
+   - Its size: one commit per lab, readable in five minutes. It improves the lab that is online. It is not a redesign,
+     a new page, a new lab or a new way in. Those are published only after Luis has used them and said yes by name.
+   - A lab with no change worth making today gets none, and the log says what was looked at. A change that fails its
+     check is taken out, and the other labs go on without it.
+   - If the run cannot reach every lab, the log names the first one it did not reach, and the next run starts there.
+2. Fix what the site checks found on pages that are not labs, one finding per run, most visible page first. A run
+   does this as well as item 1, when time is left.
+3. The labs hub links to labs/weather/, which returns 404. Build the lab, or remove the link and say so in the log.
 
 ## Done
 
