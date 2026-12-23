@@ -23,7 +23,7 @@ function table(gl) {                                     // the bands and the wi
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, WIDTH, 2, 0, gl.RGBA, gl.FLOAT, w.table);
 }
 // ---- the ground: a list of small jobs, run a few a frame until the world is made ---------------------------------------------
-const needs = v => v.kind !== 'rock' ? [] : [['ground' + v.ground, () => FX.ground(v.ground)], ['rock' + v.ground, () => FX.rock(v.ground)], ['slope', () => FX.SLOPE],
+const needs = v => v.kind !== 'rock' ? [] : v.deck ? [['rock6', () => FX.DECK], ['cells', () => FX.CELLS]] : [['ground' + v.ground, () => FX.ground(v.ground)], ['rock' + v.ground, () => FX.rock(v.ground)], ['slope', () => FX.SLOPE],
   ...(v.cratered < 0.02 ? [] : [['pits', () => FX.PITS], ['rays', () => FX.RAYS]]), ...(v.look === 'temperate' || v.cloud ? [['cells', () => FX.CELLS]] : []), ...(v.cracks.length ? [['linea', () => FX.LINEA]] : []), ...(v.rivers ? [['plates', () => FX.PLATES], ['runs', () => FX.RUNS], ['carve', () => FX.CARVE], ['copy', () => FX.COPY]] : [])];
 function compiled(gl, v) {                               // true once the graphics card has the programs this world needs
   let all = true;
@@ -62,6 +62,7 @@ function rivers(gl) {                                    // plates, then rain: c
 }
 let halfway = null; const half = gl => (halfway ||= cube(gl, lands[0].n));
 function plan(gl) {
+  if (w.deck) { todo = fine ? [] : cells(gl); return; }
   low = w.share ? 0 : -1;
   todo = [...(!fine && (w.cloud || w.share) ? cells(gl) : []), ...(w.rivers ? rivers(gl) : []), ...[0, 1, 2, 3, 4, 5].map(i => [1, () => dig(gl, i)]), [0.5, () => mat.mips()], ...[0, 1, 2, 3, 4, 5].map(i => [0.5, () => G.slope({ N: slope.n, Face: i, Mat: mat, Sea: low, Steep: w.steep }, slope.face[i])]), [0.5, () => slope.mips()]];
 }
@@ -70,16 +71,17 @@ function begin(st) {
   w = next; next = null; const gl = st.gl; table(gl);
   if (!dye.length) { const N = Math.max(st.px, st.py) > 1100 ? 1024 : 512; dye = [0, 1].map(() => cube(gl, N, { mip: true })); flow = [0, 1].map(() => cube(gl, N / 4)); }
   age = 0; warm = 0; jobs = 0; f = 0; open = 0; expo = 1; spin = w.storms.length ? w.storms[0].lon - w.view.yaw * 0.62 : w.from[0];
-  if (w.kind === 'rock') { if (!mat) { const N = st.w > 700 ? 1536 : 768; mat = cube(gl, N, { mip: true }); slope = cube(gl, N, { mip: true }); tiny = cube(gl, SMALL, { full: true }); } plan(gl); }
+  if (w.kind === 'rock') { if (!mat && !w.deck) { const N = st.w > 700 ? 1536 : 768; mat = cube(gl, N, { mip: true }); slope = cube(gl, N, { mip: true }); tiny = cube(gl, SMALL, { full: true }); } plan(gl); }
   else todo = [];
   if (cloudy()) { flows(flow[0]); for (let i = 0; i < 6; i++) carry(i, 1); swapDye(); } else warm = WARM;
   place(true); words();
 }
-const cloudy = () => w.kind !== 'rock' || w.cloud > 0;
+const cloudy = () => w.kind !== 'rock' || w.deck || w.cloud > 0;
 const S4 = new Float32Array(48), A4 = new Float32Array(48), W4 = new Float32Array(12);
 function weather() {                                     // where the storms are now
   w.storms.forEach((s, i) => { const c = Math.cos(s.lat); S4.set([c * Math.cos(s.lon), Math.sin(s.lat), c * Math.sin(s.lon), s.spin * w.pace * Math.min(s.a, s.b) * 1.25], i * 4); A4.set([s.a, s.b, s.tint, 0], i * 4); });
   if (w.real) W4.set([0.128, 13, 0.030, 0.00034, -0.128, 17, 0.026, 0.0002, 0, 0, 1, 0]);      // the row of plumes at 7 degrees north
+  else if (w.deck) W4.set([0, 1, 0.42, 0.0042, 0.1, 2, 0.5, 0.0016, 0, 0, 1, 0]);                 // the slow planet-wide wave that bends the streaks into a sideways Y
   else if (w.jets < 2.5) W4.set([0.36, 4, 0.16, 0.0011, -0.36, 4, 0.16, 0.0011, 0, 0, 1, 0]); else W4.fill(0);
   return { Storm: { v: S4, n: 4 }, Shape: { v: A4, n: 4 }, Wave: { v: W4, n: 4 }, Count: w.storms.length, Band: band, Seed: (w.seed % 997) * 0.37, T: age * STEP };
 }
@@ -98,7 +100,7 @@ function turn(st, dt) {                                  // the weather: twelve 
 }
 // ---- the eye ----------------------------------------------------------------------------------------------------------
 const wide = () => st.w > st.h, home = () => (wide() ? 1.2 : 1.24);
-function place(now) { Object.assign(cam, { yaw: w.view.yaw, pitch: w.view.pitch, r: home(), vy: 0 }); if (now) Object.assign(cam, { y: cam.yaw - (still ? 0 : 0.22), p: cam.pitch, k: cam.r }); }
+function place(now) { Object.assign(cam, { yaw: wide() ? w.view.yaw : Math.min(w.view.yaw, w.deck ? 1.75 : 9), pitch: w.view.pitch, r: home(), vy: 0 }); if (now) Object.assign(cam, { y: cam.yaw - (still ? 0 : 0.22), p: cam.pitch, k: cam.r }); }
 function eye(st) {
   const far = Math.sqrt(1 + (F / cam.k) ** 2), a = cam.y, c = Math.cos(cam.p), e = [c * Math.cos(a), Math.sin(cam.p), c * Math.sin(a)];
   const z = e.map(x => -x), rl = Math.hypot(z[0], z[2]) || 1, x = [-z[2] / rl, 0, z[0] / rl], y = [x[1] * z[2] - x[2] * z[1], x[2] * z[0] - x[0] * z[2], x[0] * z[1] - x[1] * z[0]];
@@ -126,16 +128,16 @@ function draw(t, dt, st) {
   if (n % 20 === 0) meterWords();
   document.documentElement.classList.toggle('near', cam.r > 1.36);
   if (!done) { P.film({ A: T.hdr, B: T.mips[1], R: [st.px, st.py], Expo: 1, Open: 0, Raw: 0, T: n++ % 64 }); return; }
-  const rock = w.kind === 'rock', body = rock ? G['rock' + w.ground] : P.space, own = rock ? { Mat: mat, Nrm: slope, A: w.colA, B: w.colB, C: w.colC, Steep: w.steep, Ice: w.ice, Cover: w.cloud, Life: w.life, Locked: w.locked ? 1 : 0, Low: low, Fine: fine, Clock: age + f } : {};
+  const rock = w.kind === 'rock', body = rock ? G['rock' + w.ground] : P.space, own = w.deck ? { A: w.colA, B: w.colB, C: w.colC, Cover: w.cloud, Fine: fine, Clock: age + f } : rock ? { Mat: mat, Nrm: slope, A: w.colA, B: w.colB, C: w.colC, Steep: w.steep, Ice: w.ice, Cover: w.cloud, Life: w.life, Locked: w.locked ? 1 : 0, Low: low, Fine: fine, Clock: age + f } : {};
   body({ ...own, R: [st.px, st.py], Off: raw ? [0, 0] : v.off, Eye: v.at, M: v.M, Turn: globe(), L, Light: raw ? [1, 1, 1] : w.light, Star: w.star, StormC: w.colC, Air: w.air, Glow: raw ? [0, 0, 0] : w.glow,
-    F, Flat: w.flat, K: f, H: w.H, Tau: w.tau, Sun: Math.max(w.starAngle, 0.004), Hot: w.hottest, Cold: w.coldest, Shift: w.shift, Seen: v.seen, Haze: w.haze, Raw: raw, Relief: 0.55, Swing: w.own ? 0.045 : 0.085, Dim: 0.5 / full, N: rock ? mat.n : dye[0].n, Band: band, Flow: flow[0], Dye: dye[0] }, T.hdr);
+    F, Flat: w.flat, K: f, H: w.H, Tau: w.tau, Sun: Math.max(w.starAngle, 0.004), Hot: w.hottest, Cold: w.coldest, Shift: w.shift, Seen: v.seen, Haze: w.haze, Raw: raw, Relief: 0.55, Swing: w.own ? 0.045 : 0.085, Dim: 0.5 / full, N: rock && !w.deck ? mat.n : dye[0].n, Band: band, Flow: flow[0], Dye: dye[0] }, T.hdr);
   const m = T.mips, c = m.length / 2, size = x => [x.w, x.h];
   for (let i = 0; i < c; i++) P.down({ A: i ? m[2 * i - 2] : T.hdr, R: size(m[2 * i]), First: i ? 0 : 1, Expo: full }, m[2 * i]);
   for (let i = c - 2; i >= 0; i--) P.up({ A: i === c - 2 ? m[2 * c - 2] : m[2 * i + 3], B: m[2 * i], R: size(m[2 * i]) }, m[2 * i + 1]);
   P.film({ A: T.hdr, B: m[1], R: [st.px, st.py], Expo: full, Open: Math.max(0, open) ** 1.5, Raw: raw, T: n++ % 64 });
 }
 // ---- the page ---------------------------------------------------------------------------------------------------------
-const SHOWN = { rocks: ['TOI-700 d', 'K2-141 b', 'LHS 1140 b', 'LHS 3844 b', 'HD 219134 c', 'Kepler-186 f', 'Kepler-10 b', 'TRAPPIST-1 e', 'GJ 367 b'], giants: ['Jupiter', 'WASP-121 b', 'GJ 1214 b', 'HD 189733 b', 'K2-18 b', 'bet Pic b', 'Kepler-51 d', 'HAT-P-11 b', 'HD 80606 b'] };
+const SHOWN = { rocks: ['TOI-700 d', 'K2-141 b', 'LHS 1140 b', 'TOI-2095 c', 'LHS 3844 b', 'HD 219134 c', 'Kepler-186 f', 'K2-316 c', 'TRAPPIST-1 e', 'HD 260655 c'], giants: ['Jupiter', 'WASP-121 b', 'GJ 1214 b', 'HD 189733 b', 'K2-18 b', 'bet Pic b', 'Kepler-51 d', 'HAT-P-11 b', 'HD 80606 b'] };
 const BEAD = { rocks: 13, giants: 27 / 21 };             // CSS pixels of radius for one Earth radius: each strip is a ruler, the rocks' ten times finer
 let kind = 'rocks';
 const worldOf = p => giantOf(p) || rockOf(p), kindOf = g => g.kind === 'rock' ? 'rocks' : 'giants';
@@ -151,23 +153,24 @@ function strip() {                                       // the worlds themselve
   }
 }
 let list = null, reading = null;
-const rows = () => (reading ||= import('../exoplanet/catalog.js').then(c => c.loadSnapshot()).then(r => (list = r.list)));
+const rows = () => (reading ||= import('../exoplanet/catalog.js').then(c => c.loadSnapshot().then(r => { c.provisionalMeasured(r.list); return (list = r.list); })));
 async function show(name) {
   try {
     const p = name === 'Jupiter' ? JUPITER : (await rows()).find(x => x.name.toLowerCase() === name.toLowerCase()), g = p && worldOf(p);
-    if (!g) { say(p ? `${p.name} is wrapped in cloud from pole to pole, and this view does not draw such worlds yet.` : `The catalogue has no world called ${name}.`); if (!w) show('Jupiter'); return; }
+    if (!g) { say(p ? `This view cannot draw ${p.name}.` : `The catalogue has no world called ${name}.`); if (!w) show('Jupiter'); return; }
     next = g; g.row = p; say(''); pick(kindOf(g));
     const u = new URL(location.href); u.searchParams.set('p', p.name); history.replaceState(null, '', u);
     document.querySelectorAll('[data-world]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.world === p.name)));
+    const on = $('foot').querySelector('[aria-pressed="true"][data-world]'), foot = $('foot'); if (on) { const a = on.getBoundingClientRect(), f = foot.getBoundingClientRect(); if (a.right > f.right || a.left < f.left) foot.scrollLeft += a.left - f.left - f.width / 2; }
   } catch { say('The catalogue did not load. Jupiter is still here.'); if (!w) show('Jupiter'); }
 }
 const fmt = x => Math.round(x).toLocaleString('en-US');
 function words() {
   $('name').textContent = w.name;
-  const size = `${w.R.toFixed(1)} times as wide as Earth`, temp = `${fmt(w.Teq)} K`;
+  const guess = w.row && w.row.measuredR === false, size = `${guess ? 'About ' : ''}${w.R.toFixed(1)} times as wide as Earth${guess ? ', worked out from its mass' : ''}`, temp = `${fmt(w.Teq)} K`;
   $('what').textContent = w.real ? `Ours, to check the others by. ${size}.` : w.own ? `${size}, ${temp}. Far from its star, and still hot from its birth.` : w.swings ? `${size}. A stretched orbit takes it from heat to cold and back.` : w.locked ? `${size}, ${temp}, one face always to its star.` : `${size}, ${temp}.`;
   if (w.kind !== 'rock') $('fast').textContent = `Winds ${fmt(Number(hurry(w, STEP).toPrecision(2)))} times faster than nature`;
-  if (w.kind === 'rock') { $('what').textContent = `${size}, ${temp}${w.locked ? ', one face always to its star' : ''}. ${w.line}`; $('fast').textContent = 'An invented map, with heights drawn taller than real ones'; }
+  if (w.kind === 'rock') { $('what').textContent = `${size}, ${temp}${w.locked ? ', one face always to its star' : ''}. ${w.line}`; $('fast').textContent = w.deck ? `Invented ${w.cloud ? 'clouds' : 'haze'}, the pattern drawn stronger than an eye would see it` : 'An invented map, with heights drawn taller than real ones'; }
   meterWords();
 }
 function meterWords() {
@@ -188,6 +191,8 @@ if (st) {
     { tag: 'ILLUSTRATIVE', text: 'Where each band, eddy and storm lies, the wind speed, and the length of the day of a world not locked to its star. They grow from the name, so each world keeps its face. Jupiter\'s bands and winds are rounded by hand from the known pattern.' },
     { tag: 'ILLUSTRATIVE', text: 'Whether a rocky world is bare, dry, frozen, molten or wet follows the survey\'s rules from its size, heat and star. Its craters, mountains, cracks, coasts and clouds are invented, and its heights are drawn taller than real ones.' },
     { tag: 'REAL', text: 'Craters keep the known shapes: deep bowls when small, shallow floors with a peak when large. The glitter on a sea follows its slopes in a light wind (Cox and Munk 1954).' },
+    { tag: 'ILLUSTRATIVE', text: 'Hot rocky worlds under thick air: clouds of sulphuric acid where the air is cold enough for it to condense (vapour pressure of Ayers and others 1980, read in Gao and others 2014), a broken deck near the limit and deep clear air past it. The limit is worked out from the cold top of the air and has been checked against Venus alone; the blue of the clear air is a choice.' },
+    { tag: 'REAL', text: 'With the star behind you, rings of colour stand on a deck of acid cloud. Venus Express photographed this glory on Venus; its droplets measure 1.2 micrometres. The rings are drawn stronger than they would look.', href: 'https://www.esa.int/Science_Exploration/Space_Science/Venus_Express/Venus_glory' },
     { tag: 'ILLUSTRATIVE', text: 'Exposure is set for each world, as a camera would set it. The line at the foot says by how much, and switches it off.' },
     { tag: 'ILLUSTRATIVE', text: 'The air above the clouds is drawn thicker than it is, and the stars of the sky are invented.' }] });
   c.soundButton.remove();                                // nothing here makes a sound

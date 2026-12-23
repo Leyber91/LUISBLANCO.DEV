@@ -321,3 +321,41 @@ vec3 face(vec3 p,vec3 n0,vec3 l,vec3 v,float px){
 #endif
   return o;}
 ` + EYE;
+
+/** Thick air over a rock: a deck of acid cloud, whole, broken or gone, with deep pale air under it. */
+export const DECK = HEAD + VIEW + `uniform vec3 A,B,C;uniform float Cover,Clock;uniform samplerCube Fine;
+float billow(vec3 p,float lod){vec3 v=textureLod(Flow,p,0.).xyz;float a=fract(Clock/9.),b=fract(Clock/9.+.5);
+  return mix(textureLod(Fine,normalize(p-v*a*9.),lod).x,textureLod(Fine,normalize(p-v*b*9.+.31),lod).x,abs(1.-2.*a));}
+float broad(vec3 p){                                                // masses a third of the globe wide, sheared by the wind that carries the small ones
+  float a=textureLod(Dye,p,5.).y;vec3 q=vec3(p.x,p.y*2.1,p.z);return clamp(a*1.1+ns(q*1.7+Clock*.004)*.75+ns(q*3.9-Clock*.006+4.)*.42,-1.,1.);}
+float arms(vec3 p,float m){                                         // the sideways Y: a planet-wide wave whose arms trail towards the poles
+  float lon=atan(p.z,p.x),y=abs(p.y);return cos(lon-Clock*.03+5.2*y*y+1.1*y+m*1.1)*smoothstep(.93,.62,y)*.62+cos(2.*lon-Clock*.05+8.*y*y+m*1.7+1.)*smoothstep(.9,.5,y)*.38;}
+float lift(vec3 p,float lod,vec3 l){                                // height of the cloud top: long streaks everywhere, boiling cells under the star
+  vec4 d=textureLod(Dye,p,lod);float boil=smoothstep(.35,.95,dot(p,l))*smoothstep(.75,.35,abs(p.y));
+  return d.y*.24+textureLod(Dye,p,lod+2.5).y*.50+d.z*.35+(billow(p,lod)-.45)*(.14+.66*boil);}
+float gap(float h,float m){return h*.55+m*.95+Cover*1.35-.42;}          // above 0 the deck holds
+float dense(float h,float m){return Cover>=.999?1.:smoothstep(.0,.20,gap(h,m))*step(.001,Cover);}
+float glory(float t,float x){float u=x*t,a=0.,b=0.;                 // light sent straight back by drops of one size: J0^2 + J2^2, x the drop's edge over the wavelength (van de Hulst)
+  for(int i=0;i<12;i++){float k=(float(i)+.5)*.261799,s=u*sin(k);a+=cos(s);b+=cos(2.*k-s);}a/=12.;b/=12.;return (a*a*.55+b*b*1.9)*exp(-u*u*.008);}
+vec3 face(vec3 p,vec3 n0,vec3 l,vec3 v,float px){
+  float mu=max(dot(n0,v),.03),up=dot(n0,l),s=max(sin(Sun),.02),lod=max(0.,log2(px*N*.5/sqrt(max(mu,.06)))-.25);
+  vec3 b=back(p,K),t=normalize(cross(vec3(0.,1.,.001),b)),w=cross(b,t);float o=.010,lo=lod+.8,m=broad(b),h=lift(b,lod,l),h0=lift(b,lo,l),h1=lift(normalize(b+t*o),lo,l),h2=lift(normalize(b+w*o),lo,l),x=dense(h,m);
+  vec4 d=textureLod(Dye,b,lod);
+  float thick=mix(1.,smoothstep(.0,.60,gap(h,m)),step(Cover,.998));
+  vec3 n=normalize(n0-(t*(h1-h0)+w*(h2-h0))*.62);
+  float m0=dot(n,l),lit=m0>s?m0:m0<-s?0.:(m0+s)*(m0+s)/(4.*s);lit*=smoothstep(-s-.03,s+.05,up);
+  // higher cloud between here and the star
+  float hid=max(lift(normalize(b+l*.012),lod,l)-h,0.)+max(lift(normalize(b+l*.03),lod+.6,l)-h,0.)*.7;lit*=exp(-hid*1.5*(1.1-max(up,0.)));
+  vec3 through=exp(-Tau*vec3(.30,.60,1.25)/(max(up,0.)+.10)),sheet=Light*through;
+  float stain=clamp(row(clamp(d.x,-1.,1.),.25).a*.75+arms(b,m)*.52+d.y*.20+m*.24-d.z*.25,0.,1.);
+  vec3 deck=mix(A,B,smoothstep(.10,.92,stain))*(1.+.10*h)*pow(max(lit,1e-4),.88)*pow(mu,-.06);
+  // deep air: light goes far in before it turns back, so its edge of night is soft, and red goes deepest and is lost
+  float soft=smoothstep(-.10,.9,up),wisp=textureLod(Dye,normalize(b+.02*w),lod+1.).y;
+  float veil_=smoothstep(.15,1.,.5+.35*wisp+.45*m+.25*arms(b,m));                 // high thin haze over the deep air
+  vec3 deep=mix(C,vec3(.50,.58,.66),veil_*.55)*(1.+.12*wisp)*(.16*soft+.84*max(up,0.))*mix(vec3(1.18,1.08,1.),vec3(1.),smoothstep(.05,.7,mu));
+  float shade=x<1.?1.-.55*dense(lift(normalize(b+l*.022),lod+.8,l),m)*smoothstep(-.02,.2,up):1.;
+  vec3 c=mix(deep*shade,deck,x*(.55+.45*thick))*sheet;
+  float th=acos(clamp(dot(l,v),-1.,1.));                            // the glory: drops 1.2 um in radius, seen with the star behind the eye
+  if(th<.55&&x>0.){vec3 g=vec3(glory(th,12.36),glory(th,13.71),glory(th,16.21));c*=1.+x*thick*(g*.95-.10)*smoothstep(.55,.40,th);}
+  return c;}
+` + EYE;
