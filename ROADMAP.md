@@ -16,6 +16,9 @@ site already knows), then builds it on the next run. It never adds more than one
 
 (The routine moves items here with the date and the commit.)
 
+- 2026-12-23: Item 1, one finding: the first version of the black hole page (labs/bh_animation_page_v1.html) had
+  no main landmark; a main element now holds its canvas, back link, title, hint and controls, and nothing moves.
+  Item 1 stays in "Next". Pull request "evolve 2026-12-23: first black hole page has a main landmark".
 - 2026-12-22: Item 1, one finding: on the black hole page (labs/bh_animation_page.html) the id bh-strip was on both
   the frames strip and the "Measure on the GPU" button; the button is now bh-gpustrip and still measures. Item 1
   stays in "Next". Pull request "evolve 2026-12-22: black hole ids are unique".
