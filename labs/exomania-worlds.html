@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Exomania, the giants</title>
-<meta name="description" content="Go round a world without a surface: Jupiter, a planet hot enough to glow, a planet wrapped in haze, or any of the giants astronomers have found.">
+<title>Exomania, the worlds</title>
+<meta name="description" content="Go round a planet of another star: a molten one, a cratered one, one with a sea, or any of the giants, drawn from the numbers astronomers measured.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,10 +14,11 @@
 <link rel="stylesheet" href="assets/css/giant.css">
 </head>
 <body>
-<canvas id="scene" class="st-scene" tabindex="0" aria-label="A giant planet lit by its star. Drag or use the arrow keys to go round it; the wheel, plus and minus bring it nearer."></canvas>
+<canvas id="scene" class="st-scene" tabindex="0" aria-label="A planet lit by its star. Drag or use the arrow keys to go round it; the wheel, plus and minus bring it nearer."></canvas>
 <p class="st-nogl">This world is drawn by the graphics card, and this browser does not offer it. The survey lists every planet: <a href="exomania-survey.html">open it</a>.</p>
 <section id="who" aria-live="polite"><h2 id="name"></h2><p id="what"></p><p id="fast"></p><button type="button" id="meter" aria-pressed="false"></button></section>
-<nav id="foot" aria-label="Worlds, drawn at one scale"><button type="button" id="other">Another</button></nav>
+<div id="kinds" role="group" aria-label="Which worlds"><button type="button" data-kind="rocks" aria-pressed="true">Rocky</button><button type="button" data-kind="giants" aria-pressed="false">Giant</button></div>
+<nav id="foot" aria-label="Worlds, each strip at one scale"><button type="button" id="other">Another</button></nav>
 <script type="module" src="assets/js/giant/main.js"></script>
 </body>
 </html>

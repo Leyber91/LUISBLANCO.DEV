@@ -1,12 +1,15 @@
-// Exomania, the giants. One world fills the window. Its wind is written on a globe, its cloud is carried along that wind a
-// little at a time, and the eye goes round it. giant.js turns the catalogue's numbers into wind, colour, air and exposure.
+// Exomania, the worlds. One world fills the window and the eye goes round it. Cloud is carried along a wind written on a
+// globe, a little at a time; ground is written once, with its slopes. giant.js and rock.js turn the catalogue's numbers
+// into wind, ground, colour, air and exposure.
 import { stage, pass, target, cube, chrome, line, reduced } from '../kit/stage.js';
 import { JUPITER, WIDTH, COMMON, giantOf, hurry, night, bead } from './giant.js';
+import { rockOf, rockBead, seaLevel, OURS } from './rock.js';
 import * as FX from './shaders.js';
 
 const $ = id => document.getElementById(id), still = reduced(), q = new URLSearchParams(location.search), say = line('giant-line');
 const canvas = $('scene'), F = 2.2, STEP = 0.6, WARM = 90, L = [1, 0, 0], clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 let P = null, w = null, next = null, band = null, dye = [], flow = [], jobs = 0, f = 0, n = 0, warm = 0, age = 0, open = 0, T = {}, raw = 0, same = false, spin = 0.6, expo = 1;
+const G = {}, SMALL = 96; let mat = null, slope = null, tiny = null, low = -1, wait = {};   // the programs of each ground, and the ground of this world
 const cam = { yaw: 1, pitch: 0, r: 1, y: 1, p: 0, k: 1, vy: 0 };
 
 function sizes(st) {
@@ -19,13 +22,55 @@ function table(gl) {                                     // the bands and the wi
   gl.bindTexture(gl.TEXTURE_2D, band.tex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, WIDTH, 2, 0, gl.RGBA, gl.FLOAT, w.table);
 }
+// ---- the ground: a list of small jobs, run a few a frame until the world is made ---------------------------------------------
+const needs = v => v.kind !== 'rock' ? [] : [['ground' + v.ground, () => FX.ground(v.ground)], ['rock' + v.ground, () => FX.rock(v.ground)], ['slope', () => FX.SLOPE],
+  ...(v.cratered < 0.02 ? [] : [['pits', () => FX.PITS], ['rays', () => FX.RAYS]]), ...(v.cracks.length ? [['linea', () => FX.LINEA]] : []), ...(v.rivers ? [['plates', () => FX.PLATES], ['runs', () => FX.RUNS], ['carve', () => FX.CARVE], ['copy', () => FX.COPY]] : [])];
+function compiled(gl, v) {                               // true once the graphics card has the programs this world needs
+  let all = true;
+  for (const [k, src] of needs(v)) { if (!G[k]) { wait[k] = -performance.now(); G[k] = pass(gl, src()); } if (!G[k].ready()) all = false; else if (wait[k] < 0) wait[k] += performance.now(); }
+  return all;
+}
+const flat = a => ({ v: new Float32Array(a.flat()), n: 4 }), six = f => { for (let i = 0; i < 6; i++) f(i); };
+function dig(gl, i) {                                    // one face of the ground, then what is added to it
+  const to = mat.face[i], N = mat.n; G['ground' + w.ground]({ N, Face: i, From: w.from, ...(w.rivers ? { Land: soft, LN: soft.n } : {}) }, to);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  if (w.cratered >= 0.02) for (let o = 0; o < 14; o++) { const s = 2.1 * 1.31 ** o; if (s * 9 > N) break; G.pits({ N, Face: i, From: w.from, Pits: w.cratered * (o < 4 ? 0.6 : 0.95), S: s, O_: o, Plains: w.look === 'airless' ? 1 : 0 }, to); }
+  if (w.cratered > 0.3) w.young.forEach((y, k) => G.rays({ N, Face: i, Young: y, I: k, Bright: w.look === 'airless' ? 1 : 0.25 }, to));
+  w.cracks.forEach((c, k) => G.linea({ N, Face: i, Way: c.way, Span: c.span, I: k * 7.3 }, to));
+  gl.disable(gl.BLEND);
+}
+let todo = [], lands = null, soft = null;
+function rivers(gl) {                                    // plates, then rain: coarse first, so that far water arrives, then finer
+  const big = st.w > 700 ? 512 : 256;
+  if (!lands) { lands = [big / 2, big].map(n => ({ n, a: cube(gl, n, { full: true }), b: cube(gl, n, { full: true }), r: cube(gl, n, { full: true }) })); soft = cube(gl, big); }
+  const jobs = [], plate = { From: w.from, Plate: flat(w.plates), Pole: flat(w.poles) };
+  jobs.push([1, () => {
+    const all = tiny.face.map((f, i) => { G.plates({ ...plate, N: SMALL, Face: i, Level: 0 }, f); const px = new Float32Array(SMALL * SMALL * 4); gl.readPixels(0, 0, SMALL, SMALL, gl.RGBA, gl.FLOAT, px); return px; });
+    w.level = seaLevel(all, SMALL, w.under); six(i => G.plates({ ...plate, N: lands[0].n, Face: i, Level: w.level }, lands[0].a.face[i]));
+  }]);
+  const rain = (l, times, Dt, cost) => { for (let k = 0; k < times; k++) jobs.push([cost, () => { six(i => G.runs({ N: l.n, Face: i, Land: l.a }, l.r.face[i])); six(i => G.carve({ N: l.n, Face: i, Land: l.a, Runs: l.r, Dt }, l.b.face[i])); [l.a, l.b] = [l.b, l.a]; }]); };
+  rain(lands[0], 260, 0.035, 0.06);
+  jobs.push([0.5, () => { six(i => G.copy({ N: lands[0].n, Face: i, Land: lands[0].a }, soft.n === lands[0].n ? soft.face[i] : half(gl).face[i])); six(i => G.copy({ N: lands[1].n, Face: i, Land: half(gl) }, lands[1].a.face[i])); }]);
+  rain(lands[1], 130, 0.02, 0.16);
+  jobs.push([0.5, () => six(i => G.copy({ N: soft.n, Face: i, Land: lands[1].a }, soft.face[i]))]);
+  return jobs;
+}
+let halfway = null; const half = gl => (halfway ||= cube(gl, lands[0].n));
+function plan(gl) {
+  low = w.share ? 0 : -1;
+  todo = [...(w.rivers ? rivers(gl) : []), ...[0, 1, 2, 3, 4, 5].map(i => [1, () => dig(gl, i)]), [0.5, () => mat.mips()], ...[0, 1, 2, 3, 4, 5].map(i => [0.5, () => G.slope({ N: slope.n, Face: i, Mat: mat, Sea: low, Steep: w.steep }, slope.face[i])]), [0.5, () => slope.mips()]];
+}
+function make() { for (let b = 1; b > 0 && todo.length;) { const [cost, run] = todo.shift(); run(); b -= cost; } return !todo.length; }
 function begin(st) {
   w = next; next = null; const gl = st.gl; table(gl);
   if (!dye.length) { const N = Math.max(st.px, st.py) > 1100 ? 1024 : 512; dye = [0, 1].map(() => cube(gl, N, { mip: true })); flow = [0, 1].map(() => cube(gl, N / 4)); }
-  age = 0; warm = 0; jobs = 0; f = 0; open = 0; expo = 1; spin = w.storms[0].lon - w.view.yaw * 0.62;
-  flows(flow[0]); for (let i = 0; i < 6; i++) carry(i, 1); swapDye();
+  age = 0; warm = 0; jobs = 0; f = 0; open = 0; expo = 1; spin = w.storms.length ? w.storms[0].lon - w.view.yaw * 0.62 : w.from[0];
+  if (w.kind === 'rock') { if (!mat) { const N = st.w > 700 ? 1536 : 768; mat = cube(gl, N, { mip: true }); slope = cube(gl, N, { mip: true }); tiny = cube(gl, SMALL, { full: true }); } plan(gl); }
+  else todo = [];
+  if (cloudy()) { flows(flow[0]); for (let i = 0; i < 6; i++) carry(i, 1); swapDye(); } else warm = WARM;
   place(true); words();
 }
+const cloudy = () => w.kind !== 'rock' || w.cloud > 0;
 const S4 = new Float32Array(48), A4 = new Float32Array(48), W4 = new Float32Array(12);
 function weather() {                                     // where the storms are now
   w.storms.forEach((s, i) => { const c = Math.cos(s.lat); S4.set([c * Math.cos(s.lon), Math.sin(s.lat), c * Math.sin(s.lon), s.spin * w.pace * Math.min(s.a, s.b) * 1.25], i * 4); A4.set([s.a, s.b, s.tint, 0], i * 4); });
@@ -35,13 +80,13 @@ function weather() {                                     // where the storms are
 }
 const blow = (to, i) => P.flow({ ...weather(), N: to.n, Face: i, Fine: w.jets < 2.5 ? 3.2 : 7.5 }, to.face[i]);
 const flows = to => { for (let i = 0; i < 6; i++) blow(to, i); };
-const carry = (i, fresh = 0) => P.carry({ ...weather(), Flow: flow[0], Dye: dye[0], N: dye[1].n, Face: i, Relax: 0.03, Fresh: fresh }, dye[1].face[i]);
+const carry = (i, fresh = 0) => P.carry({ ...weather(), Flow: flow[0], Dye: dye[0], N: dye[1].n, Face: i, Relax: w.kind === 'rock' ? 0.014 : 0.03, Grain: w.kind === 'rock' ? 0.6 : 1, Fresh: fresh }, dye[1].face[i]);
 const swapDye = () => { dye[1].mips(); dye.reverse(); };
 function drift() { age++; for (const s of w.storms) s.lon -= 0.0011 * Math.cos(s.lat * 7); }
 function job(i) { if (i < 6) carry(i); else blow(flow[1], i - 6); }
 function turn(st, dt) {                                  // the weather: twelve small jobs a step, spread over its frames
   if (warm < WARM) { for (let k = 0; k < 6 && warm < WARM; k++, warm++) { for (let i = 0; i < 12; i++) job(i); swapDye(); flow.reverse(); drift(); } return; }
-  if (still) return;
+  if (still || !cloudy()) return;
   f += dt / STEP;
   while (jobs < 12 && jobs / 12 < f) job(jobs++);
   if (f >= 1) { while (jobs < 12) job(jobs++); swapDye(); flow.reverse(); drift(); jobs = 0; f = Math.min(f - 1, 0.5); }
@@ -64,10 +109,10 @@ function globe() {                                       // local to world: spun
 function draw(t, dt, st) {
   if (!P) { P = {}; for (const [k, s] of [['flow', FX.FLOW], ['carry', FX.CARRY], ['space', FX.SPACE], ['down', FX.DOWN], ['up', FX.UP], ['film', FX.FILM]]) P[k] = pass(st.gl, s); }
   for (const k in P) if (!P[k].ready()) return;
-  if (next && (!w || (open -= dt * 3) <= 0)) begin(st);
+  if (next && compiled(st.gl, next) && (!w || (open -= dt * 3) <= 0)) begin(st);
   if (!w) return;
-  turn(st, dt);
-  if (warm >= WARM && !next) open = Math.min(1, open + dt / (still ? 0.01 : 1.1));
+  const done = make(); turn(st, dt);
+  if (done && warm >= WARM && !next) open = Math.min(1, open + dt / (still ? 0.01 : 1.1));
   spin += still ? 0 : w.turn * dt;
   if (!st.p.held) { cam.yaw += cam.vy * dt; cam.vy *= Math.exp(-dt * 2.2); }
   const soft = still ? 1 : 1 - Math.exp(-dt * (st.p.held ? 14 : 2.4)); cam.y += (cam.yaw - cam.y) * soft; cam.p += (cam.pitch - cam.p) * soft; cam.k += (cam.r - cam.k) * soft;
@@ -75,33 +120,38 @@ function draw(t, dt, st) {
   const v = eye(st), full = raw ? 1 : w.exposure * expo * (same ? 1 : 2 ** night(w, cam.y));
   if (n % 20 === 0) meterWords();
   document.documentElement.classList.toggle('near', cam.r > 1.36);
-  P.space({ R: [st.px, st.py], Off: raw ? [0, 0] : v.off, Eye: v.at, M: v.M, Turn: globe(), L, Light: raw ? [1, 1, 1] : w.light, Star: w.star, StormC: w.colC, Air: w.air, Glow: raw ? [0, 0, 0] : w.glow,
-    F, Flat: w.flat, K: f, H: w.H, Tau: w.tau, Sun: Math.max(w.starAngle, 0.004), Hot: w.hottest, Cold: w.coldest, Shift: w.shift, Seen: v.seen, Haze: w.haze, Raw: raw, Relief: 0.55, Swing: w.own ? 0.045 : 0.085, Dim: 0.5 / full, N: dye[0].n, Band: band, Flow: flow[0], Dye: dye[0] }, T.hdr);
+  if (!done) { P.film({ A: T.hdr, B: T.mips[1], R: [st.px, st.py], Expo: 1, Open: 0, Raw: 0, T: n++ % 64 }); return; }
+  const rock = w.kind === 'rock', body = rock ? G['rock' + w.ground] : P.space, own = rock ? { Mat: mat, Nrm: slope, A: w.colA, B: w.colB, C: w.colC, Steep: w.steep, Ice: w.ice, Cover: w.cloud, Life: w.life, Locked: w.locked ? 1 : 0, Low: low } : {};
+  body({ ...own, R: [st.px, st.py], Off: raw ? [0, 0] : v.off, Eye: v.at, M: v.M, Turn: globe(), L, Light: raw ? [1, 1, 1] : w.light, Star: w.star, StormC: w.colC, Air: w.air, Glow: raw ? [0, 0, 0] : w.glow,
+    F, Flat: w.flat, K: f, H: w.H, Tau: w.tau, Sun: Math.max(w.starAngle, 0.004), Hot: w.hottest, Cold: w.coldest, Shift: w.shift, Seen: v.seen, Haze: w.haze, Raw: raw, Relief: 0.55, Swing: w.own ? 0.045 : 0.085, Dim: 0.5 / full, N: rock ? mat.n : dye[0].n, Band: band, Flow: flow[0], Dye: dye[0] }, T.hdr);
   const m = T.mips, c = m.length / 2, size = x => [x.w, x.h];
   for (let i = 0; i < c; i++) P.down({ A: i ? m[2 * i - 2] : T.hdr, R: size(m[2 * i]), First: i ? 0 : 1, Expo: full }, m[2 * i]);
   for (let i = c - 2; i >= 0; i--) P.up({ A: i === c - 2 ? m[2 * c - 2] : m[2 * i + 3], B: m[2 * i], R: size(m[2 * i]) }, m[2 * i + 1]);
   P.film({ A: T.hdr, B: m[1], R: [st.px, st.py], Expo: full, Open: Math.max(0, open) ** 1.5, Raw: raw, T: n++ % 64 });
 }
 // ---- the page ---------------------------------------------------------------------------------------------------------
-const SHOWN = ['Jupiter', 'WASP-121 b', 'GJ 1214 b', 'HD 189733 b', 'K2-18 b', 'bet Pic b', 'Kepler-51 d', 'HAT-P-11 b', 'HD 80606 b'];
-const BEAD = 27 / 21;                                    // CSS pixels of radius for one Earth radius, so the strip is a ruler too
+const SHOWN = { rocks: ['K2-141 b', 'LHS 1140 b', 'LHS 3844 b', 'HD 219134 c', 'Kepler-186 f', 'TOI-700 d', '55 Cnc e', 'TRAPPIST-1 e', 'GJ 367 b'], giants: ['Jupiter', 'WASP-121 b', 'GJ 1214 b', 'HD 189733 b', 'K2-18 b', 'bet Pic b', 'Kepler-51 d', 'HAT-P-11 b', 'HD 80606 b'] };
+const BEAD = { rocks: 13, giants: 27 / 21 };             // CSS pixels of radius for one Earth radius: each strip is a ruler, the rocks' ten times finer
+let kind = 'rocks';
+const worldOf = p => giantOf(p) || rockOf(p), kindOf = g => g.kind === 'rock' ? 'rocks' : 'giants';
+function pick(k) { if (k !== kind) { kind = k; $('foot').querySelectorAll('[data-world]').forEach(b => b.remove()); strip(); $('foot').scrollLeft = 0; } document.querySelectorAll('[data-kind]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === k))); }
 function strip() {                                       // the worlds themselves, side by side at one scale
   const box = $('foot'), had = new Set([...box.querySelectorAll('[data-world]')].map(b => b.dataset.world)), other = $('other');
-  for (const name of SHOWN) {
-    const p = name === 'Jupiter' ? JUPITER : list && list.find(x => x.name === name), g = p && !had.has(name) && giantOf(p); if (!g) continue;
+  for (const name of SHOWN[kind]) {
+    const p = name === 'Jupiter' ? JUPITER : list && list.find(x => x.name === name), g = p && !had.has(name) && worldOf(p); if (!g) continue;
     const b = document.createElement('button'), c = document.createElement('canvas'), s = document.createElement('span'), k = 2, d = 58;
     b.type = 'button'; b.dataset.world = name; b.setAttribute('aria-pressed', String(!!(next || w) && (next || w).name === name)); b.setAttribute('aria-label', name); s.textContent = name; s.setAttribute('aria-hidden', 'true');
-    c.width = c.height = d * k; c.getContext('2d').putImageData(new ImageData(bead(g, d * k, Math.max(2.5, g.R * BEAD) * k), d * k), 0, 0);
-    b.style.setProperty('--r', `${Math.max(2.5, g.R * BEAD) * 2 + 8}px`); b.append(c, s); b.onclick = () => show(name); box.insertBefore(b, other);
+    c.width = c.height = d * k; c.getContext('2d').putImageData(new ImageData((kind === 'rocks' ? rockBead : bead)(g, d * k, Math.max(2.5, g.R * BEAD[kind]) * k), d * k), 0, 0);
+    b.style.setProperty('--r', `${Math.max(2.5, g.R * BEAD[kind]) * 2 + 8}px`); b.append(c, s); b.onclick = () => show(name); box.insertBefore(b, other);
   }
 }
 let list = null, reading = null;
 const rows = () => (reading ||= import('../exoplanet/catalog.js').then(c => c.loadSnapshot()).then(r => (list = r.list)));
 async function show(name) {
   try {
-    const p = name === 'Jupiter' ? JUPITER : (await rows()).find(x => x.name.toLowerCase() === name.toLowerCase()), g = p && giantOf(p);
-    if (!g) { say(p ? `${p.name} has a surface, and this view draws only worlds without one.` : `The catalogue has no world called ${name}.`); if (!w) show('Jupiter'); return; }
-    next = g; g.row = p; say('');
+    const p = name === 'Jupiter' ? JUPITER : (await rows()).find(x => x.name.toLowerCase() === name.toLowerCase()), g = p && worldOf(p);
+    if (!g) { say(p ? `${p.name} is wrapped in cloud from pole to pole, and this view does not draw such worlds yet.` : `The catalogue has no world called ${name}.`); if (!w) show('Jupiter'); return; }
+    next = g; g.row = p; say(''); pick(kindOf(g));
     const u = new URL(location.href); u.searchParams.set('p', p.name); history.replaceState(null, '', u);
     document.querySelectorAll('[data-world]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.world === p.name)));
   } catch { say('The catalogue did not load. Jupiter is still here.'); if (!w) show('Jupiter'); }
@@ -111,7 +161,8 @@ function words() {
   $('name').textContent = w.name;
   const size = `${w.R.toFixed(1)} times as wide as Earth`, temp = `${fmt(w.Teq)} K`;
   $('what').textContent = w.real ? `Ours, to check the others by. ${size}.` : w.own ? `${size}, ${temp}. Far from its star, and still hot from its birth.` : w.swings ? `${size}. A stretched orbit takes it from heat to cold and back.` : w.locked ? `${size}, ${temp}, one face always to its star.` : `${size}, ${temp}.`;
-  $('fast').textContent = `Winds ${fmt(Number(hurry(w, STEP).toPrecision(2)))} times faster than nature`;
+  if (w.kind !== 'rock') $('fast').textContent = `Winds ${fmt(Number(hurry(w, STEP).toPrecision(2)))} times faster than nature`;
+  if (w.kind === 'rock') { $('what').textContent = `${size}, ${temp}${w.locked ? ', one face always to its star' : ''}. ${w.line}`; $('fast').textContent = 'An invented map, with heights drawn taller than real ones'; }
   meterWords();
 }
 function meterWords() {
@@ -125,18 +176,21 @@ if (st) {
   st.on('move', p => { if (!p.held || !from) return; const k = Math.min(st.w, st.h); cam.yaw = from[2] + (p.x - from[0]) * st.w / k * 2.6 / Math.max(1, cam.r); cam.pitch = clamp(from[3] + (p.y - from[1]) * st.h / k * 1.8 / Math.max(1, cam.r), -1.35, 1.35); cam.vy = clamp(p.dx * st.w / k * 40, -1.2, 1.2); });
   canvas.addEventListener('wheel', e => { e.preventDefault(); cam.r = clamp(cam.r * Math.exp(-e.deltaY * 0.0012), 0.35, 2.6); }, { passive: false });
   canvas.addEventListener('keydown', e => { const d = { ArrowLeft: [-0.16, 0], ArrowRight: [0.16, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] }[e.key]; if (d) { cam.yaw += d[0]; cam.pitch = clamp(cam.pitch + d[1], -1.35, 1.35); e.preventDefault(); } else if (e.key === '+' || e.key === '=') cam.r = Math.min(2.6, cam.r * 1.15); else if (e.key === '-') cam.r = Math.max(0.35, cam.r / 1.15); });
-  const c = chrome(st, { name: 'Exomania, the giants', about: 'Worlds without a surface, drawn from the numbers in the NASA Exoplanet Archive. The size, the temperature and the light of the star are the catalogue\'s. Nobody has seen the clouds of any world outside the Solar System.', sources: [
+  const c = chrome(st, { name: 'Exomania, the worlds', about: 'Rocky and giant worlds, drawn from the numbers in the NASA Exoplanet Archive. The size, the temperature and the light of the star are the catalogue\'s. Nobody has seen the ground or the clouds of any world outside the Solar System.', sources: [
     { tag: 'REAL', text: 'Radius, temperature, orbit and star: NASA Exoplanet Archive, composite parameters, the snapshot of the survey page.', href: 'https://exoplanetarchive.ipac.caltech.edu' },
     { tag: 'REAL', text: 'The number of jets follows from size, spin and wind speed (Showman, Cho and Menou 2010, eq. 39).', href: 'https://arxiv.org/abs/0911.3170' },
     { tag: 'REAL', text: 'The glow of a hot world is black-body light at three wavelengths, 610, 550 and 465 nm, at the temperatures of its day and its night.' },
     { tag: 'ILLUSTRATIVE', text: 'Where each band, eddy and storm lies, the wind speed, and the length of the day of a world not locked to its star. They grow from the name, so each world keeps its face. Jupiter\'s bands and winds are rounded by hand from the known pattern.' },
+    { tag: 'ILLUSTRATIVE', text: 'Whether a rocky world is bare, dry, frozen, molten or wet follows the survey\'s rules from its size, heat and star. Its craters, mountains, cracks, coasts and clouds are invented, and its heights are drawn taller than real ones.' },
+    { tag: 'REAL', text: 'Craters keep the known shapes: deep bowls when small, shallow floors with a peak when large. The glitter on a sea follows its slopes in a light wind (Cox and Munk 1954).' },
     { tag: 'ILLUSTRATIVE', text: 'Exposure is set for each world, as a camera would set it. The line at the foot says by how much, and switches it off.' },
     { tag: 'ILLUSTRATIVE', text: 'The air above the clouds is drawn thicker than it is, and the stars of the sky are invented.' }] });
   c.soundButton.remove();                                // nothing here makes a sound
   strip(); rows().then(strip, () => {});
-  $('other').onclick = async () => { const all = (await rows()).filter(p => p.pl_rade > 1.9 && p.pl_eqt); for (let i = 0; i < 60; i++) { const p = all[Math.floor(Math.random() * all.length)]; if (giantOf(p)) return show(p.name); } };
+  $('other').onclick = async () => { const all = (await rows()).filter(p => p.pl_rade && p.pl_eqt); for (let i = 0; i < 400; i++) { const p = all[Math.floor(Math.random() * all.length)], g = worldOf(p); if (g && kindOf(g) === kind) return show(p.name); } };
   $('meter').onclick = () => { same = !same; meterWords(); };
-  show(q.get('p') || SHOWN[0]);
+  document.querySelectorAll('[data-kind]').forEach(b => { b.onclick = () => pick(b.dataset.kind); });
+  show(q.get('p') || SHOWN.rocks[0]);
 }
-window.lab = { st, cam, show, get ready() { return !!w && !next && warm >= WARM && open >= 1; }, get w() { return w; }, raw(v) { raw = v ? 1 : 0; }, same(v) { same = v; meterWords(); },
+window.lab = { st, cam, show, wait, ours(name) { next = rockOf(OURS[name]); }, get ready() { return !!w && !next && !todo.length && warm >= WARM && open >= 1; }, get w() { return w; }, raw(v) { raw = v ? 1 : 0; }, same(v) { same = v; meterWords(); },
   look(yaw, pitch, r) { cam.yaw = cam.y = yaw * Math.PI / 180; cam.pitch = cam.p = pitch; cam.vy = 0; if (r) cam.r = cam.k = r; } };

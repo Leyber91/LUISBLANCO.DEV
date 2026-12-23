@@ -191,11 +191,11 @@ export function target(gl, w, h, { float = true, linear = true, repeat = false }
 }
 
 /** Six square pictures that close into a globe, each written by a pass: pass(u, c.face[i]); read in a shader as a samplerCube. c.mips() after the six are written. */
-export function cube(gl, n, { mip = false } = {}) {
+export function cube(gl, n, { mip = false, full = false } = {}) {   // full: 32 bits a channel, read texel by texel
   const f = gl.getExtension('EXT_color_buffer_float'), t = { n, cube: gl.createTexture(), face: [], float: !!f }, C = gl.TEXTURE_CUBE_MAP;
   gl.bindTexture(C, t.cube);
-  gl.texStorage2D(C, mip ? Math.floor(Math.log2(n)) + 1 : 1, f ? gl.RGBA16F : gl.RGBA8, n, n);
-  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(C, k, v);
+  gl.texStorage2D(C, mip ? Math.floor(Math.log2(n)) + 1 : 1, f ? (full ? gl.RGBA32F : gl.RGBA16F) : gl.RGBA8, n, n);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, full ? gl.NEAREST : mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, full ? gl.NEAREST : gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(C, k, v);
   for (let i = 0; i < 6; i++) {
     const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, t.cube, 0); gl.clear(gl.COLOR_BUFFER_BIT);
