@@ -52,7 +52,7 @@ function place(now) { Object.assign(cam, { yaw: w.view.yaw, pitch: w.view.pitch,
 function eye(st) {
   const far = Math.sqrt(1 + (F / cam.k) ** 2), a = cam.y, c = Math.cos(cam.p), e = [c * Math.cos(a), Math.sin(cam.p), c * Math.sin(a)];
   const z = e.map(x => -x), rl = Math.hypot(z[0], z[2]) || 1, x = [-z[2] / rl, 0, z[0] / rl], y = [x[1] * z[2] - x[2] * z[1], x[2] * z[0] - x[0] * z[2], x[0] * z[1] - x[1] * z[0]];
-  const out = clamp((cam.k - 0.35) / 0.8, 0, 1), off = wide() ? [0.36 * out, 0.02] : [0.10 * out, 0.24 * out];
+  const out = clamp((cam.k - 0.35) / 0.8, 0, 1), off = wide() ? [(w.own ? 0.58 : 0.36) * out, 0.02] : [0.10 * out, 0.24 * out];
   // the star is ahead when the planet does not hide it
   const dot = z[0] * L[0] + z[1] * L[1] + z[2] * L[2], ang = Math.acos(clamp(dot, -1, 1)), lim = Math.asin(1 / far), sun = Math.max(w.starAngle, 0.004);
   return { at: e.map(v => v * far), M: new Float32Array([...x, ...y, ...z]), off, seen: clamp((ang - lim + sun) / (2 * sun), 0, 1) };
@@ -76,7 +76,7 @@ function draw(t, dt, st) {
   if (n % 20 === 0) meterWords();
   document.documentElement.classList.toggle('near', cam.r > 1.36);
   P.space({ R: [st.px, st.py], Off: raw ? [0, 0] : v.off, Eye: v.at, M: v.M, Turn: globe(), L, Light: raw ? [1, 1, 1] : w.light, Star: w.star, StormC: w.colC, Air: w.air, Glow: raw ? [0, 0, 0] : w.glow,
-    F, Flat: w.flat, K: f, H: w.H, Tau: w.tau, Sun: Math.max(w.starAngle, 0.004), Hot: w.hottest, Cold: w.coldest, Shift: w.shift, Seen: v.seen, Haze: w.haze, Raw: raw, Relief: 0.55, Dim: 0.5 / full, N: dye[0].n, Band: band, Flow: flow[0], Dye: dye[0] }, T.hdr);
+    F, Flat: w.flat, K: f, H: w.H, Tau: w.tau, Sun: Math.max(w.starAngle, 0.004), Hot: w.hottest, Cold: w.coldest, Shift: w.shift, Seen: v.seen, Haze: w.haze, Raw: raw, Relief: 0.55, Swing: w.own ? 0.045 : 0.085, Dim: 0.5 / full, N: dye[0].n, Band: band, Flow: flow[0], Dye: dye[0] }, T.hdr);
   const m = T.mips, c = m.length / 2, size = x => [x.w, x.h];
   for (let i = 0; i < c; i++) P.down({ A: i ? m[2 * i - 2] : T.hdr, R: size(m[2 * i]), First: i ? 0 : 1, Expo: full }, m[2 * i]);
   for (let i = c - 2; i >= 0; i--) P.up({ A: i === c - 2 ? m[2 * c - 2] : m[2 * i + 3], B: m[2 * i], R: size(m[2 * i]) }, m[2 * i + 1]);

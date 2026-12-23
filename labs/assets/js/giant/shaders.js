@@ -55,7 +55,7 @@ void main(){vec3 p=place();vec4 d=textureLod(Dye,back(p,1.),0.);
 
 /** The whole view in light: sky, star, globe, air. Lengths are in planet radii; a white sheet facing the star returns 1. */
 export const SPACE = HEAD + NOISE + ROW + BACK + `uniform vec2 R,Off;uniform vec3 Eye,L,Light,Star,StormC,Air,Glow;uniform mat3 M,Turn;
-uniform float F,Flat,K,H,Tau,Sun,Hot,Cold,Shift,Seen,Haze,Raw,Relief,N,Dim;
+uniform float F,Flat,K,H,Tau,Sun,Hot,Cold,Shift,Seen,Haze,Raw,Relief,N,Dim,Swing;
 const vec3 C2=vec3(14388.)/vec3(.610,.550,.465);
 float hash(vec3 i){return float(h3(uvec3(ivec3(i)+9000)).y>>8u)/16777216.;}
 vec3 sky(vec3 d){vec3 c=vec3(0.);
@@ -103,7 +103,7 @@ void main(){
     ball=a*Light*g*through*mix(1.,.9,Haze);
     if(Hot>700.){                                                  // its own heat
       vec3 h=vec3(l.x*cos(Shift)-l.z*sin(Shift),l.y,l.x*sin(Shift)+l.z*cos(Shift));float y=max(dot(p,h),0.);
-      float t4=pow(Cold/Hot,4.);float t=Hot*pow(max(t4+(1.-t4)*y,1e-6),.25)*(1.+.085*(belt-.5)+.05*(.4-top));
+      float t4=pow(Cold/Hot,4.);float t=Hot*pow(max(t4+(1.-t4)*y,1e-6),.25)*(1.+Swing*((belt-.5)+.6*(.4-top)));
       ball+=Glow*min(exp(C2/Hot-C2/max(t,250.)),vec3(3.));}
   }
   // the air above the cloud: one column of light, whether the line of sight ends on the cloud or passes over it
