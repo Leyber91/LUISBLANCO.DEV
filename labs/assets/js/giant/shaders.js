@@ -61,7 +61,7 @@ float hash(vec3 i){return float(h3(uvec3(ivec3(i)+9000)).y>>8u)/16777216.;}
 vec3 sky(vec3 d){vec3 c=vec3(0.);
   for(int k=0;k<2;k++){float n=k==0?90.:190.;vec3 a=abs(d);vec3 q=a.x>a.y&&a.x>a.z?vec3(d.yz/a.x,sign(d.x)*3.):a.y>a.z?vec3(d.xz/a.y,sign(d.y)*5.):vec3(d.xy/a.z,sign(d.z)*7.);
     vec2 g=q.xy*n,i=floor(g);vec3 id=vec3(i,q.z+float(k)*11.);float h=hash(id);
-    if(h>.965){vec2 o=vec2(hash(id+31.),hash(id+57.))*.7+.15;float r=length(g-i-o)/n*R.y*F*.5,b=pow(max(hash(id+83.),0.),7.);
+    if(h>.965){vec2 o=vec2(hash(id+31.),hash(id+57.))*.7+.15;vec2 m=(i+o)/n;vec3 sd=a.x>a.y&&a.x>a.z?vec3(sign(d.x),m):a.y>a.z?vec3(m.x,sign(d.y),m.y):vec3(m,sign(d.z));float r=distance(d,normalize(sd))*R.y*F*.5,b=pow(max(hash(id+83.),0.),7.);
       c+=mix(vec3(1.,.78,.6),vec3(.7,.82,1.),hash(id+7.))*(.03+1.3*b)*exp(-r*r*(1.5-b));}}
   return c;}
 `;
@@ -163,7 +163,7 @@ void main(){vec3 p=place(),q=p+From,w=vec3(fbm(q*1.7,5),fbm(q*1.7+5.2,5),fbm(q*1
     if(d<d1){d2=d1;b=a;pb=pa;d1=d;a=Plate[i];pa=Pole[i];}else if(d<d2){d2=d;b=Plate[i];pb=Pole[i];}}
   float push=dot(cross(pa.xyz,p)-cross(pb.xyz,p),normalize(b.xyz-a.xyz)),near=exp(-(d2-d1)*7.),line=exp(-(d2-d1)*20.);   // two plates that close raise a range along their border
   float h=crust/sum*.55+fbm(q*1.5+w*.5,7)*.75+max(push,0.)*near*.35-max(-push,0.)*line*.25;
-  O=vec4(h-Level,0.,max(.10,.20+.45*fbm(q*2.6+4.,4)+1.9*max(push,0.)*near),0.);}`;
+  O=vec4(h-Level,0.,max(.012,.05+.34*fbm(q*2.6+4.,4)+2.1*max(push,0.)*near),0.);}`;
 /** Where the water of each place runs: the steepest of its eight neighbours. w: 0 in a pit. */
 export const RUNS = HEAD + FACE + AT + `uniform samplerCube Land;
 void main(){vec2 c=gl_FragCoord.xy;vec3 p=at(c);float h=texture(Land,p).x,best=0.;vec4 r=vec4(0.);
@@ -180,6 +180,11 @@ void main(){vec2 c=gl_FragCoord.xy;vec3 p=at(c);vec4 m=texture(Land,p),r=texture
   O=vec4(h,A,m.z,0.);}`;
 /** The same land on a finer or a softer globe. */
 export const COPY = HEAD + FACE + `uniform samplerCube Land;void main(){O=textureLod(Land,place(),0.);}`;
+/** Cells of one size, added to a globe of fine detail. x: round billows. y: a number per cell. z: distance to the next cell. */
+export const CELLS = HEAD + FACE + NOISE + `uniform float S;uniform vec3 W;
+void main(){vec3 q=place()*S,b=floor(q);float f1=9.,f2=9.,id=0.;
+  for(int k=0;k<27;k++){vec3 c=b+vec3(k%3-1,(k/3)%3-1,k/9-1);vec3 a=vec3(h3(uvec3(ivec3(c)+6000))>>8u)/16777216.;float d=distance(q,c+a);if(d<f1){f2=f1;f1=d;id=a.x;}else if(d<f2)f2=d;}
+  O=vec4(clamp(1.-f1*1.05,0.,1.)*W.x,id*W.y,(f2-f1)*W.z,0.);}`;
 /** One long crack across ice, a double ridge with a dark floor, as on Europa. */
 export const LINEA = HEAD + FACE + NOISE + `uniform vec4 Way,Span;uniform float I;
 void main(){vec3 p=place();float x=dot(p,Way.xyz)-Span.w+.030*ns(p*3.1+I)+.007*ns(p*13.+I),along=dot(p,Span.xyz),r=Way.w;
@@ -232,7 +237,7 @@ void main(){vec3 p=place(),q=p+From;vec3 w=vec3(fbm(q*1.3,3),fbm(q*1.3+5.2,3),fb
   tone=fbm(q*1.6+w*2.2,6)*1.3+.25*ns(vec3(q.x,q.y*5.,q.z)*9.+w*6.)*.5+clamp(e.x*.35,-.3,.5);crack=cut;
 #elif LOOK==2
   float mess=smoothstep(.04,.24,fbm(q*2.1+w*1.3+3.,6));                                   // chaos: blocks broken loose and frozen in again
-  h=.0010*fbm(q*2.+w,7)+.0003*fbm(q*38.,4)+mess*.0011*(floor(ns(q*19.+w*3.)*3.+.5)*.33+fbm(q*43.,3));tone=fbm(q*1.5+w*1.5,6)*1.0-mess*.25+.2*fbm(q*27.,4);crack=mess*.45;
+  h=.0010*fbm(q*2.+w,7)+.0003*fbm(q*38.,4)+mess*.0011*(ridge(q*15.+w*2.,5)-.4);tone=fbm(q*1.5+w*1.5,6)*1.0-mess*.25+.2*fbm(q*27.,4);crack=mess*.45;
 #elif LOOK==3
   vec3 x=q*4.2+w*1.7+vec3(ns(q*7.),ns(q*7.+5.),ns(q*7.+9.))*.34+vec3(ns(q*19.),ns(q*19.+5.),ns(q*19.+9.))*.10;float line=0.;
   for(int o=0;o<3;o++){vec3 b=floor(x);float f1=9.,f2=9.,id=0.;
@@ -241,7 +246,7 @@ void main(){vec3 p=place(),q=p+From;vec3 w=vec3(fbm(q*1.3,3),fbm(q*1.3+5.2,3),fb
   h+=.0018*fbm(q*2.4+w,6);tone+=fbm(q*6.+w*2.,5)*.6;crack=line;
 #else
   vec4 e=land(p+.0012*vec3(ns(q*60.),ns(q*60.+5.),ns(q*60.+9.)));
-  h=e.x>0.?.0046*e.x+.00022*fbm(q*37.,4)*smoothstep(0.,.1,e.x):.0060*e.x;h=e.x>0.?max(h,.00001):min(h,-.00001);
+  h=e.x>0.?mix(.0016,.0034,smoothstep(0.,.9,e.x))*e.x+.00022*fbm(q*37.,4)*smoothstep(0.,.1,e.x):.0060*e.x;h=e.x>0.?max(h,.00001):min(h,-.00001);
   crack=smoothstep(-9.2,-5.4,log(max(e.y,1e-9)))*step(0.,e.x);tone=fbm(q*2.3+w*1.8,6)*1.1;z=.5+.9*fbm(q*1.9+17.+w,5)+.55*crack;
 #endif
   O=vec4(h,tone,z,crack);}`;
@@ -254,12 +259,16 @@ void main(){vec3 p=place(),a=abs(p.y)<.9?vec3(0,1,0):vec3(1,0,0),e=normalize(cro
   O=vec4(normalize(p-g*Steep),at(p));}`;
 
 /** A world with a surface, for one kind of ground. */
-export const rock = look => HEAD + `#define LOOK ${look}\n` + VIEW + `uniform samplerCube Mat,Nrm;uniform vec3 A,B,C;uniform float Sea,Steep,Ice,Cover,Life,Locked,Low;
-float veil(vec3 p,float lod,vec3 l,out float thick){                // how much cloud stands over a place
-  vec4 d=textureLod(Dye,p,lod);float c=row(p.y,.25).a;if(Locked>.5)c=.20+.27*smoothstep(-.35,.85,dot(p,l));
-  float x=(c-.5)*1.15+(Cover-.62)*.9+d.y*1.45+d.z*.30-.02;
-  float b=(1.-abs(ns(p*34.+d.y*2.5)))*.5+(1.-abs(ns(p*79.+d.y*4.)))*.3+(1.-abs(ns(p*173.+d.y*6.)))*.2;            // billows eat into the edges, not into the heart
-  x-=(b-.45)*.62*(1.-smoothstep(.1,.7,x));thick=smoothstep(.05,.8,x);return smoothstep(.03,.42,x)*.96;}
+export const rock = look => HEAD + `#define LOOK ${look}\n` + VIEW + `uniform samplerCube Mat,Nrm;uniform vec3 A,B,C;uniform float Sea,Steep,Ice,Cover,Life,Locked,Low,Clock;uniform samplerCube Fine;
+float remap(float x,float a){return clamp((x-a)/max(1.-a,.001),0.,1.);}
+float billow(vec3 p,float lod){                                     // fine cloud, carried along the wind in two copies that take turns, so it shears and never tears
+  vec3 v=textureLod(Flow,p,0.).xyz;float a=fract(Clock/9.),b=fract(Clock/9.+.5);
+  return mix(textureLod(Fine,normalize(p-v*a*9.),lod).x,textureLod(Fine,normalize(p-v*b*9.+.31),lod).x,abs(1.-2.*a));}
+float cloudAt(vec3 p,float lod,vec3 l){                             // how dense the cloud is over a place, 0 to 1
+  vec4 d=textureLod(Dye,p,lod);float c=row(p.y,.25).a*.95;
+  if(Locked>.5){float y=dot(p,l);c=.50+.36*smoothstep(.40,.98,y)-.10*smoothstep(.0,.35,y)*smoothstep(.75,.4,y);}   // a deck under the star, as climate models of locked worlds with a sea grow one (Yang, Cowan and Abbot 2013)
+  float x=remap(.5+d.y*1.30+d.z*.34,1.-c*Cover*1.62),k=.66*(1.-x)*(1.-billow(p,lod));
+  return remap(x,min(k,.97));}
 vec3 face(vec3 p,vec3 n0,vec3 l,vec3 v,float px){
   float mu=max(dot(n0,v),.03),lod=max(0.,log2(px*N*.5/sqrt(max(mu,.06)))-.25);
   vec4 nh=textureLod(Nrm,p,lod),m=textureLod(Mat,p,lod);vec3 n=normalize(nh.xyz+n0-p);float h=nh.w;
@@ -275,27 +284,27 @@ vec3 face(vec3 p,vec3 n0,vec3 l,vec3 v,float px){
   a=mix(B,A,clamp(.60+tone*.75+(h-.001)*60.,0.,1.15));a=mix(a,A*1.18,rays*.5);a=mix(a,B*.8,crack*.45);
   a=mix(a,C,smoothstep(-.012,.012,abs(p.y)+tone*.035-Ice));
 #elif LOOK==2
-  a=mix(B,A,clamp(.66+tone*.75,0.,1.1));a=mix(a,vec3(.30,.17,.11),clamp(crack,0.,1.)*.62);a=mix(a,A*1.1,rays*.6);
+  a=mix(B,A,clamp(.66+tone*.75,0.,1.1));a=mix(a,vec3(.36,.52,.62),smoothstep(.05,-.55,tone)*.65);a=mix(a,vec3(.30,.17,.11),clamp(crack,0.,1.)*.62);a=mix(a,A*1.1,rays*.6);
 #elif LOOK==3
   a=mix(A,B,clamp(.5+tone*.6,0.,1.));a*=.085/max(dot((A+B)*.5,vec3(.21,.72,.07)),.02);   // melt and its glass are dark (Essack, Seager and Pajusalu 2020)
 #else
-  float deep=clamp((Low-h)*900.,0.,1.),land=smoothstep(-.00004,.00006,h-Low),high=clamp((h-Low)*150.,0.,1.);
+  float deep=clamp((Low-m.x)*620.,0.,1.),land=smoothstep(-.00004,.00006,m.x-Low),high=clamp((h-Low)*230.,0.,1.);
   // where ice holds: by latitude, or on a locked world by the distance from the point under the star
-  float cold=(Locked>.5?sqrt(max(.5-.5*dot(p,l),0.)):abs(p.y))+tone*.035+high*.20-Ice,frozen=smoothstep(-.012,.02,cold);
+  float cold=(Locked>.5?sqrt(max(.5-.5*dot(p,l),0.)):abs(p.y))+tone*.035+high*.20-Ice,floe=0.,lead=0.;{vec3 fp=normalize(p+.006*vec3(ns(p*41.),ns(p*41.+5.),ns(p*41.+9.)));vec4 t=textureLod(Fine,fp,max(0.,lod-.5));floe=t.y;lead=t.z;}cold+=(floe-.5)*.07+.05*ns(p*7.);float frozen=smoothstep(-.003,.005,cold)*mix(smoothstep(.02,.07,lead),1.,smoothstep(.03,.14,cold));
   float damp=clamp(m.z+.35-1.5*smoothstep(.12,.0,abs(abs(p.y)-.42))*.5,0.,1.);
   vec3 dry=mix(A*1.15,B*1.2,clamp(.35-tone*.7+high*.7,0.,1.));
   dry=mix(dry,mix(vec3(.060,.078,.026),vec3(.026,.052,.016),damp),Life*smoothstep(.38,.66,damp-high*.35));
   dry=mix(dry,vec3(dot(dry,vec3(.21,.72,.07))),.22)*(1.+.35*tone);
-  vec3 water=mix(vec3(.020,.085,.105),vec3(.0045,.020,.060),smoothstep(0.,.5,deep));
+  vec3 water=mix(vec3(.032,.135,.150),vec3(.0045,.020,.060),smoothstep(0.,.65,deep));
   dry*=1.-.30*crack;a=mix(water,dry,land);{float seam=smoothstep(.055,.0,abs(ns(p*9.+tone*2.)))*.6+smoothstep(.05,.0,abs(ns(p*21.+tone*3.)))*.35;a=mix(a,C*mix(.80,.98,land)*(1.+.22*tone)*(1.-vec3(.42,.27,.16)*seam*(1.-land)),frozen);}wet=(1.-land)*(1.-frozen);
   if(wet>.5){n=n0;m0=up;lit=m0>s?m0:m0<-s?0.:(m0+s)*(m0+s)/(4.*s);}
 #endif
   vec3 through=exp(-Tau*vec3(.35,.62,1.15)/(max(up,0.)+.09));
   float dust=LOOK==4||LOOK==3?.62:LOOK==5?.35:0.,shade=mix(lit,2.*lit/(max(m0,0.)+mu+.02)*.72,dust*step(1e-5,lit));
-  vec3 sheet=Light*through,o=a*shade*sheet;
+  vec3 sheet=Light*through,sky_=Air*Light*min(Tau*1.6,.22)*smoothstep(-.12,.45,up),o=a*(shade*sheet+sky_);
 #if LOOK==0
-  if(wet>0.&&up>-s){vec3 hv=normalize(l+v);float ch=max(dot(n0,hv),.05),c2=ch*ch,U=clamp(5.+7.*ns(p*3.1+2.)+4.*ns(p*9.+p.y*3.),1.2,11.),w2=.003+.00512*U+s*s*.25,t2=(1.-c2)/c2,D=exp(-t2/w2)/(w2*c2*c2);     // the star's glitter: wave slopes for a wind of U m/s, in calm and rough patches (Cox and Munk 1954)
-    float F=.02+.98*pow(1.-clamp(dot(v,hv),0.,1.),5.);o+=wet*sheet*min(F*D/(4.*max(mu,.12)),14.)*smoothstep(-s,s+.1,up);}
+  if(wet>0.&&up>-s){vec3 hv=normalize(l+v);float ch=max(dot(n0,hv),.05),c2=ch*ch,U=clamp(4.2+7.*ns(p*3.1+2.)+5.*ns(vec3(p.x,p.y*3.,p.z)*7.)+4.*ns(vec3(p.x,p.y*2.,p.z)*23.),.6,11.),w2=.003+.00512*U+s*s*.25,t2=(1.-c2)/c2,D=exp(-t2/w2)/(w2*c2*c2);     // the star's glitter: wave slopes for a wind of U m/s, in calm and rough patches (Cox and Munk 1954)
+    o+=wet*(sky_*1.5+Air*Light*.02*smoothstep(-.1,.5,up))*(.06+.94*pow(1.-mu,5.))*2.2;float F=.02+.98*pow(1.-clamp(dot(v,hv),0.,1.),5.);o+=wet*sheet*min(F*D/(4.*max(mu,.12)),14.)*smoothstep(-s,s+.1,up);}
 #endif
 #if LOOK==3
   {float y=max(dot(p,l),0.),t4=pow(Cold/Hot,4.),T0=Hot*pow(max(t4+(1.-t4)*y,1e-6),.25);
@@ -304,11 +313,11 @@ vec3 face(vec3 p,vec3 n0,vec3 l,vec3 v,float px){
    glow=Glow*min(exp(C2/Hot-C2/clamp(t,300.,Hot*1.06)),vec3(3.));o=mix(o,o*.55,melt)+glow;}
 #endif
 #if LOOK==0||LOOK==2
-  if(Cover>.05){float th,ts;vec3 b=back(p,K);vec3 q=normalize(p+l*.010);float c=veil(b,max(0.,lod-.5),l,th),cs=veil(back(q,K),lod+.7,l,ts);
-    o*=mix(1.,1.-.62*cs*smoothstep(0.,.12,up),smoothstep(.0,.2,up));
-    float t2,ce=veil(back(normalize(p+l*.0055),K),lod+.3,l,t2),slope=clamp((th-t2)*1.7,-.45,.45);
-    float cl=up>s?up:up<-s?0.:(up+s)*(up+s)/(4.*s);cl=clamp(cl*(1.+slope*(1.4-up)),0.,1.2);
-    vec3 white=vec3(.60,.62,.65)+vec3(.24,.22,.19)*th;o=mix(o,white*cl*sheet,c*.94);}
+  if(Cover>.05){vec3 b=back(p,K);float x=cloudAt(b,max(0.,lod-.6),l),sh=cloudAt(back(normalize(p+l*.012),K),lod+.6,l);
+    o*=1.-(1.-exp(-2.6*sh))*.72*smoothstep(-.02,.15,up);
+    float deck=cloudAt(back(normalize(p+l*.0045),K),lod,l)+cloudAt(back(normalize(p+l*.011),K),lod+.5,l);      // how much cloud the light crosses before it gets here
+    float cl=up>s?up:up<-s?0.:(up+s)*(up+s)/(4.*s),in_=exp(-1.15*max(deck-x*.8,0.)*(1.25-up*.6));
+    vec3 white=vec3(.80,.82,.85)*(.46+.54*in_)*(.78+.22*x);o=mix(o,white*cl*sheet+Air*Light*.030*smoothstep(-.12,.3,up),1.-exp(-3.0*x));}
 #endif
   return o;}
 ` + EYE;

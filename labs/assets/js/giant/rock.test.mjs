@@ -9,7 +9,7 @@ const { list } = await loadSnapshot(), row = n => list.find(p => p.name === n);
 let ok = 0; const test = (name, f) => { f(); ok++; console.log('ok', name); };
 
 test('the shown worlds have the ground the page says', () => {
-  for (const [n, look] of [['LHS 1140 b', 'temperate'], ['K2-141 b', 'molten'], ['LHS 3844 b', 'airless'], ['HD 219134 c', 'desert'], ['Kepler-186 f', 'ice'], ['TOI-700 d', 'temperate'], ['55 Cnc e', 'molten'], ['TRAPPIST-1 e', 'airless'], ['GJ 367 b', 'molten']]) assert.equal(rockOf(row(n)).look, look, n);
+  for (const [n, look] of [['LHS 1140 b', 'temperate'], ['K2-141 b', 'molten'], ['LHS 3844 b', 'airless'], ['HD 219134 c', 'desert'], ['Kepler-186 f', 'ice'], ['TOI-700 d', 'temperate'], ['55 Cnc e', 'molten'], ['Kepler-10 b', 'molten'], ['TRAPPIST-1 e', 'airless'], ['GJ 367 b', 'molten']]) assert.equal(rockOf(row(n)).look, look, n);
 });
 test('only a wet world has a sea, only cratered ones are bare, only a molten one glows', () => {
   assert(rockOf(row('LHS 1140 b')).share > 0.5); const b = rockOf(row('LHS 3844 b')); assert(b.share === 0 && b.cratered === 1 && b.cloud === 0 && b.tau === 0); assert(rockOf(row('K2-141 b')).glow[0] > 0.3 && b.glow[0] < 0.01);

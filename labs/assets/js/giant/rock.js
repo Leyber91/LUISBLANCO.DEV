@@ -52,11 +52,12 @@ export function rockOf(p, opts = {}) {
   const dir = () => { const z = r() * 2 - 1, a = r() * 6.283, c = Math.sqrt(1 - z * z); return [c * Math.cos(a), z, c * Math.sin(a)]; };
   w.plates = Array.from({ length: 14 }, () => [...dir(), r() < 0.45 ? 0.7 + 0.3 * r() : -0.6 + 0.4 * r()]); w.poles = w.plates.map(() => [...dir().map(x => x * (0.3 + 0.7 * r())), 0]);
   w.rivers = look === 'temperate' || look === 'desert'; w.under = w.share || 0.30;
-  w.cracks = look !== 'ice' ? [] : Array.from({ length: 46 }, (_, i) => { const n = dir(), s = dir(), wide = i < 5 ? 0.010 + 0.006 * r() : 0.0022 + 0.005 * r() ** 2; return { way: [...n, wide], span: [...s, (r() - 0.5) * 1.1] }; });
+  const family = [dir(), dir(), dir(), dir()];             // cracks open across the pull of the time, so they come in a few directions
+  w.cracks = look !== 'ice' ? [] : Array.from({ length: 96 }, (_, i) => { const m = family[i % 4], v = dir(), k = Math.hypot(...m.map((x, j) => x + v[j] * 0.34)), n = m.map((x, j) => (x + v[j] * 0.34) / k), s = dir(), wide = i < 4 ? 0.0052 + 0.003 * r() : 0.0009 + 0.0032 * r() ** 3; return { way: [...n, wide], span: [...s, (r() - 0.5) * 1.1] }; });
   w.table = cloudTable(w);
-  const shine = (look === 'temperate' ? 0.52 : look === 'molten' ? 0.085 : (luma(w.colA) + luma(w.colB)) / 2) * luma(w.light) * 0.55, heat = luma(w.glow) * 0.22, e = clamp(0.21 / Math.max(shine + heat, 1e-4), 0.05, 60);
+  const shine = (look === 'temperate' ? 0.40 : look === 'molten' ? 0.085 : (luma(w.colA) + luma(w.colB)) / 2) * luma(w.light) * 0.55, heat = luma(w.glow) * 0.22, e = clamp((look === 'molten' && luma(w.glow) < 0.05 ? 0.10 : 0.21) / Math.max(shine + heat, 1e-4), 0.05, 60);
   w.exposure = e; w.stops = Math.log2(e / COMMON);
-  w.view = look === 'molten' ? { yaw: 70 * D, pitch: 0.12 } : look === 'temperate' ? { yaw: 84 * D, pitch: 0.16 } : look === 'airless' ? { yaw: 82 * D, pitch: 0.10 } : { yaw: 68 * D, pitch: 0.12 };
+  w.view = look === 'molten' ? { yaw: 70 * D, pitch: 0.12 } : look === 'temperate' ? { yaw: 66 * D, pitch: 0.16 } : look === 'airless' ? { yaw: 82 * D, pitch: 0.10 } : { yaw: 68 * D, pitch: 0.12 };
   return w;
 }
 
