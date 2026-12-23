@@ -3,7 +3,7 @@
 import { mulberry32, fnv1a, streamSeed } from '../kit/rng.js';
 import { toParams, physics, starColor } from '../exoplanet/data.js';
 import { WIDTH, COMMON } from './giant.js';
-import { acidCover } from './law.js';
+import { acidCover, rockVeil, MEASURED, MELT } from './law.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, D = Math.PI / 180;
 const luma = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
@@ -41,6 +41,7 @@ const LINE = {
 };
 /** Null for a world without a surface to see. opts.air: 'none', 'thin' or 'thick', where the survey's rules allow it. */
 export function rockOf(p, opts = {}) {
+  const seen = MEASURED[p.pl_name] || {}; if (seen.air && !opts.air) opts = { ...opts, air: seen.air };
   const q = toParams(p, opts), ph = physics(p, opts); if (!(q.look in GROUNDS)) return null;
   const seed = fnv1a(p.pl_name), r = mulberry32(streamSeed(seed, 'ground')), look = q.look, earth = p.pl_name === 'Earth', swings = p.ecc > 0.3, locked = !!q.locked && !swings;
   const cloudy = q.cloud > 0.1, tau = luma(q.tauR) + 0.35 * q.tauM, thick = ph.atmDensity;
@@ -52,7 +53,7 @@ export function rockOf(p, opts = {}) {
     steep: { airless: 1.7, desert: 1.5, ice: 1.5, molten: 1.4, temperate: 1.25, shrouded: 1 }[look],
     pace: 0.017, stir: 0.0062, jets: 3, flat: earth ? 0.0034 : p.pl_name === 'Mars' ? 0.0059 : 0, tilt: earth ? 23.4 * D : p.pl_name === 'Mars' ? 25.2 * D : locked ? 0 : (r() - 0.5) * 0.8, turn: locked ? 0 : 0.012,
     R: ph.R, Teq: ph.Teq, starAngle: ph.starAngle, haze: 0, H: q.hasAtmo ? clamp(q.hvis, 0.003, 0.008) : 0.003, tau: q.hasAtmo ? clamp(tau * (look === 'temperate' ? 0.5 : 1), 0, 0.4) : 0, air,
-    glow: q.glow, hottest: q.tsub, coldest: q.tnight, shift: 0, own: false, real: false, line: earth ? 'Ours, to check the others by.' : LINE[look],
+    glow: q.glow, hottest: q.tsub, coldest: seen.night ?? q.tnight, shift: 0, veil: look === 'molten' ? seen.veil ?? rockVeil(ph.Teq) : 0, own: false, real: false, line: earth ? 'Ours, to check the others by.' : LINE[look],
     from: [r() * 40, r() * 40, r() * 40],
   };
   if (look === 'shrouded') {
@@ -60,6 +61,8 @@ export function rockOf(p, opts = {}) {
     Object.assign(w, { deck: true, wind: 100, pace: 0.019, stir: 0.0064, jets: 2, haze: 0.8, tau: 0.16, H: 0.0062, colA: [0.93, 0.88, 0.75], colB: [0.56, 0.38, 0.19], colC: [0.10, 0.25, 0.50], air: [0.55 + 0.33 * k, 0.70 + 0.08 * k, 0.98 - 0.36 * k] });
     w.line = w.cloud >= 1 ? 'Cloud of acid from pole to pole, as on Venus.' : w.cloud > 0 ? 'Almost too hot for clouds of acid, so the deck breaks.' : 'Too hot for clouds of acid. Deep, hazy air.';
   }
+  if (look === 'molten') w.line = w.veil > 0.5 ? 'Its rock boils off and hangs as bright cloud, open under the star.' : w.hottest > MELT ? w.line : 'Too cool for a lake of lava. Its crust glows at the cracks.';
+  if (seen.line) w.line = seen.line;
   const s = starColor(ph.Teff), eye = 0.6, top = Math.max(...s.map(x => mix(x, 1, eye))); w.light = s.map(x => mix(x, 1, eye) / top);   // three fifths adapted to the star, so ground keeps its own colour under a red dwarf
   w.star = s;
   // eight young craters whose bright rays cross the globe: {direction, radius}
@@ -73,9 +76,9 @@ export function rockOf(p, opts = {}) {
   const family = [dir(), dir(), dir(), dir()];             // cracks open across the pull of the time, so they come in a few directions
   w.cracks = look !== 'ice' ? [] : Array.from({ length: 96 }, (_, i) => { const m = family[i % 4], v = dir(), k = Math.hypot(...m.map((x, j) => x + v[j] * 0.34)), n = m.map((x, j) => (x + v[j] * 0.34) / k), s = dir(), wide = i < 4 ? 0.0052 + 0.003 * r() : 0.0009 + 0.0032 * r() ** 3; return { way: [...n, wide], span: [...s, (r() - 0.5) * 1.1] }; });
   w.table = w.deck ? deckTable(w) : cloudTable(w);
-  const shine = (look === 'temperate' ? 0.40 : look === 'molten' ? 0.085 : w.deck ? mix(0.48, 0.66, Math.min(1, w.cloud * 1.3)) : (luma(w.colA) + luma(w.colB)) / 2) * luma(w.light) * 0.55, heat = luma(w.glow) * 0.22, e = clamp((look === 'molten' && luma(w.glow) < 0.05 ? 0.10 : 0.21) / Math.max(shine + heat, 1e-4), 0.05, 60);
+  const shine = (look === 'temperate' ? 0.40 : look === 'molten' ? mix(0.085, 0.55, w.veil) : w.deck ? mix(0.48, 0.66, Math.min(1, w.cloud * 1.3)) : (luma(w.colA) + luma(w.colB)) / 2) * luma(w.light) * 0.55, heat = luma(w.glow) * 0.22 * (1 - 0.6 * w.veil), e = clamp((look === 'molten' && luma(w.glow) < 0.05 ? 0.10 : 0.21) / Math.max(shine + heat, 1e-4), 0.05, 60);
   w.exposure = e; w.stops = Math.log2(e / COMMON);
-  w.view = w.deck ? (w.cloud > 0.3 ? { yaw: 74 * D, pitch: 0.24 } : { yaw: 148 * D, pitch: 0.15 }) : look === 'molten' ? { yaw: 70 * D, pitch: 0.12 } : look === 'temperate' ? { yaw: 66 * D, pitch: 0.16 } : look === 'airless' ? { yaw: 82 * D, pitch: 0.10 } : { yaw: 68 * D, pitch: 0.12 };
+  w.view = w.deck ? (w.cloud > 0.3 ? { yaw: 74 * D, pitch: 0.24 } : { yaw: 148 * D, pitch: 0.15 }) : look === 'molten' ? { yaw: (w.veil > 0.5 ? 50 : 70) * D, pitch: 0.12 } : look === 'temperate' ? { yaw: 66 * D, pitch: 0.16 } : look === 'airless' ? { yaw: 82 * D, pitch: 0.10 } : { yaw: 68 * D, pitch: 0.12 };
   return w;
 }
 
@@ -100,7 +103,8 @@ export function rockBead(w, n, r) {
     for (let q = 0; q < 3; q++) {
       let v = frost ? w.colC[q] : w.share && h < sea ? [0.012, 0.04, 0.075][q] : mix(w.colB[q], w.colA[q], t);
       if (w.deck) v = mix(w.colC[q] * 1.5 + 0.06, v, w.cloud >= 1 ? 1 : w.cloud > 0 ? clamp((h * 0.8 + w.cloud * 1.35 - 0.42) * 4, 0, 1) : 0);
-      v = mix(v, 0.72, cloud); v = (v * w.light[q] * k + w.glow[q] * crack * (0.15 + 0.85 * k)) * e; px[o + q] = 255 * Math.pow(clamp(v / (1 + 0.28 * v), 0, 1), 1 / 2.2);
+      const fog = w.veil ? w.veil * clamp((Math.acos(clamp(x * 0.72 + z * 0.69, -1, 1)) - 0.26 + 0.12 * h) / 0.35, 0, 1) : 0; v = mix(v, [0.82, 0.80, 0.77][q], fog);
+      v = mix(v, 0.72, cloud); v = (v * w.light[q] * k + w.glow[q] * (1 - 0.85 * fog) * crack * (0.15 + 0.85 * k)) * e; px[o + q] = 255 * Math.pow(clamp(v / (1 + 0.28 * v), 0, 1), 1 / 2.2);
     }
     px[o + 3] = 255 * cover;
   }

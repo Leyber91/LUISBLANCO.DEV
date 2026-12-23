@@ -2,7 +2,7 @@
 // globe, a little at a time; ground is written once, with its slopes. giant.js and rock.js turn the catalogue's numbers
 // into wind, ground, colour, air and exposure.
 import { stage, pass, target, cube, chrome, line, reduced } from '../kit/stage.js';
-import { JUPITER, WIDTH, COMMON, giantOf, hurry, night, bead } from './giant.js';
+import { JUPITER, WIDTH, COMMON, giantOf, skyLine, hurry, night, bead } from './giant.js';
 import { rockOf, rockBead, seaLevel, OURS } from './rock.js';
 import * as FX from './shaders.js';
 
@@ -64,7 +64,7 @@ let halfway = null; const half = gl => (halfway ||= cube(gl, lands[0].n));
 function plan(gl) {
   if (w.deck) { todo = fine ? [] : cells(gl); return; }
   low = w.share ? 0 : -1;
-  todo = [...(!fine && (w.cloud || w.share) ? cells(gl) : []), ...(w.rivers ? rivers(gl) : []), ...[0, 1, 2, 3, 4, 5].map(i => [1, () => dig(gl, i)]), [0.5, () => mat.mips()], ...[0, 1, 2, 3, 4, 5].map(i => [0.5, () => G.slope({ N: slope.n, Face: i, Mat: mat, Sea: low, Steep: w.steep }, slope.face[i])]), [0.5, () => slope.mips()]];
+  todo = [...(!fine && (w.cloud || w.share || w.veil) ? cells(gl) : []), ...(w.rivers ? rivers(gl) : []), ...[0, 1, 2, 3, 4, 5].map(i => [1, () => dig(gl, i)]), [0.5, () => mat.mips()], ...[0, 1, 2, 3, 4, 5].map(i => [0.5, () => G.slope({ N: slope.n, Face: i, Mat: mat, Sea: low, Steep: w.steep }, slope.face[i])]), [0.5, () => slope.mips()]];
 }
 function make() { for (let b = 1; b > 0 && todo.length;) { const [cost, run] = todo.shift(); run(); b -= cost; } return !todo.length; }
 function begin(st) {
@@ -76,7 +76,7 @@ function begin(st) {
   if (cloudy()) { flows(flow[0]); for (let i = 0; i < 6; i++) carry(i, 1); swapDye(); } else warm = WARM;
   place(true); words();
 }
-const cloudy = () => w.kind !== 'rock' || w.deck || w.cloud > 0;
+const cloudy = () => w.kind !== 'rock' || w.deck || w.cloud > 0 || w.veil > 0;
 const S4 = new Float32Array(48), A4 = new Float32Array(48), W4 = new Float32Array(12);
 function weather() {                                     // where the storms are now
   w.storms.forEach((s, i) => { const c = Math.cos(s.lat); S4.set([c * Math.cos(s.lon), Math.sin(s.lat), c * Math.sin(s.lon), s.spin * w.pace * Math.min(s.a, s.b) * 1.25], i * 4); A4.set([s.a, s.b, s.tint, 0], i * 4); });
@@ -128,7 +128,7 @@ function draw(t, dt, st) {
   if (n % 20 === 0) meterWords();
   document.documentElement.classList.toggle('near', cam.r > 1.36);
   if (!done) { P.film({ A: T.hdr, B: T.mips[1], R: [st.px, st.py], Expo: 1, Open: 0, Raw: 0, T: n++ % 64 }); return; }
-  const rock = w.kind === 'rock', body = rock ? G['rock' + w.ground] : P.space, own = w.deck ? { A: w.colA, B: w.colB, C: w.colC, Cover: w.cloud, Fine: fine, Clock: age + f } : rock ? { Mat: mat, Nrm: slope, A: w.colA, B: w.colB, C: w.colC, Steep: w.steep, Ice: w.ice, Cover: w.cloud, Life: w.life, Locked: w.locked ? 1 : 0, Low: low, Fine: fine, Clock: age + f } : {};
+  const rock = w.kind === 'rock', body = rock ? G['rock' + w.ground] : P.space, own = w.deck ? { A: w.colA, B: w.colB, C: w.colC, Cover: w.cloud, Fine: fine, Clock: age + f } : rock ? { Mat: mat, Nrm: slope, A: w.colA, B: w.colB, C: w.colC, Steep: w.steep, Ice: w.ice, Cover: w.cloud, Life: w.life, Locked: w.locked ? 1 : 0, Low: low, Fine: fine, Clock: age + f, Veil: w.veil } : { Sil: w.clouds.silicate, Mns: w.clouds.sulphide };
   body({ ...own, R: [st.px, st.py], Off: raw ? [0, 0] : v.off, Eye: v.at, M: v.M, Turn: globe(), L, Light: raw ? [1, 1, 1] : w.light, Star: w.star, StormC: w.colC, Air: w.air, Glow: raw ? [0, 0, 0] : w.glow,
     F, Flat: w.flat, K: f, H: w.H, Tau: w.tau, Sun: Math.max(w.starAngle, 0.004), Hot: w.hottest, Cold: w.coldest, Shift: w.shift, Seen: v.seen, Haze: w.haze, Raw: raw, Relief: 0.55, Swing: w.own ? 0.045 : 0.085, Dim: 0.5 / full, N: rock && !w.deck ? mat.n : dye[0].n, Band: band, Flow: flow[0], Dye: dye[0] }, T.hdr);
   const m = T.mips, c = m.length / 2, size = x => [x.w, x.h];
@@ -169,6 +169,7 @@ function words() {
   $('name').textContent = w.name;
   const guess = w.row && w.row.measuredR === false, size = `${guess ? 'About ' : ''}${w.R.toFixed(1)} times as wide as Earth${guess ? ', worked out from its mass' : ''}`, temp = `${fmt(w.Teq)} K`;
   $('what').textContent = w.real ? `Ours, to check the others by. ${size}.` : w.own ? `${size}, ${temp}. Far from its star, and still hot from its birth.` : w.swings ? `${size}. A stretched orbit takes it from heat to cold and back.` : w.locked ? `${size}, ${temp}, one face always to its star.` : `${size}, ${temp}.`;
+  if (w.cover) $('what').textContent += ` ${skyLine(w.cover)}`;
   if (w.kind !== 'rock') $('fast').textContent = `Winds ${fmt(Number(hurry(w, STEP).toPrecision(2)))} times faster than nature`;
   if (w.kind === 'rock') { $('what').textContent = `${size}, ${temp}${w.locked ? ', one face always to its star' : ''}. ${w.line}`; $('fast').textContent = w.deck ? `Invented ${w.cloud ? 'clouds' : 'haze'}, the pattern drawn stronger than an eye would see it` : 'An invented map, with heights drawn taller than real ones'; }
   meterWords();
@@ -191,6 +192,10 @@ if (st) {
     { tag: 'ILLUSTRATIVE', text: 'Where each band, eddy and storm lies, the wind speed, and the length of the day of a world not locked to its star. They grow from the name, so each world keeps its face. Jupiter\'s bands and winds are rounded by hand from the known pattern.' },
     { tag: 'ILLUSTRATIVE', text: 'Whether a rocky world is bare, dry, frozen, molten or wet follows the survey\'s rules from its size, heat and star. Its craters, mountains, cracks, coasts and clouds are invented, and its heights are drawn taller than real ones.' },
     { tag: 'REAL', text: 'Craters keep the known shapes: deep bowls when small, shallow floors with a peak when large. The glitter on a sea follows its slopes in a light wind (Cox and Munk 1954).' },
+    { tag: 'REAL', text: 'Rock is drawn liquid where the ground passes 1,673 K, so a hotter world has a wider lake (Kite and others 2016). A world that never gets there has no lake.', href: 'https://arxiv.org/abs/1606.06740' },
+    { tag: 'ILLUSTRATIVE', text: 'The bright cloud of rock vapour on the hottest lava worlds, and the nights of hot giants, follow rules of our own fitted to measured worlds: eight lava worlds and 27 hot Jupiters. The rules miss some of them; TOI-2431 b is bare and dark where ours would make it bright.' },
+    { tag: 'ILLUSTRATIVE', text: 'Hot giants carry pale silicate cloud where their air is under 1,550 K. How bright the cloud is drawn is a choice. Seven worlds are as bright as measured; the others take a value from the spread of measured ones (Jones, Morris and Heng 2026).', href: 'https://arxiv.org/abs/2603.02409' },
+    { tag: 'ILLUSTRATIVE', text: 'The clouds of cool giants are worked out from the temperature and the pull of each world: ammonia on the coldest, then ammonium sulphide, then water, then none (Ackerman and Marley 2001; Visscher and others 2006). Jupiter set the scale. How much of the heavier elements the air holds is a guess from the mass, and the colours are drawn.', href: 'https://arxiv.org/abs/astro-ph/0103423' },
     { tag: 'ILLUSTRATIVE', text: 'Hot rocky worlds under thick air: clouds of sulphuric acid where the air is cold enough for it to condense (vapour pressure of Ayers and others 1980, read in Gao and others 2014), a broken deck near the limit and deep clear air past it. The limit is worked out from the cold top of the air and has been checked against Venus alone; the blue of the clear air is a choice.' },
     { tag: 'REAL', text: 'With the star behind you, rings of colour stand on a deck of acid cloud. Venus Express photographed this glory on Venus; its droplets measure 1.2 micrometres. The rings are drawn stronger than they would look.', href: 'https://www.esa.int/Science_Exploration/Space_Science/Venus_Express/Venus_glory' },
     { tag: 'ILLUSTRATIVE', text: 'Exposure is set for each world, as a camera would set it. The line at the foot says by how much, and switches it off.' },

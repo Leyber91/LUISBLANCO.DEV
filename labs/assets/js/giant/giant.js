@@ -4,6 +4,7 @@
 import { mulberry32, fnv1a, streamSeed } from '../kit/rng.js';
 import { toParams, physics, starColor } from '../exoplanet/data.js';
 import { ownHeat } from '../exoplanet/starlight.js';
+import { nightOf, giantClouds, sendsBack, coolClouds, metalsOf, BRIGHT } from './law.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, D = Math.PI / 180;
 const ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -98,6 +99,22 @@ export function meter(w) {
   return { exposure: e, stops: Math.log2(e / COMMON) };
 }
 
+// The three clouds a cool giant can show, top one first, as [zone, belt], over the clear air. The white of water and the blue of clear air over methane follow
+// Sudarsky and others 2000; the browns are Jupiter's, whose stain is still unnamed. The colours are drawn; how much of each is computed.
+const CLEAR = [[0.09, 0.17, 0.40], [0.05, 0.10, 0.26]], CLOUD = { water: [[0.93, 0.95, 0.97], [0.70, 0.76, 0.84]], ammoniumSulphide: [[0.90, 0.82, 0.68], [0.56, 0.41, 0.28]], ammonia: [[0.95, 0.88, 0.75], [0.60, 0.40, 0.26]] };
+/** The colours of a cool giant's zones and belts. Air rises in the zones, so cloud fills them first and the belts last. */
+export function coolLook(cover) {
+  const out = CLEAR.map(c => c.slice());
+  for (const k of ['water', 'ammoniumSulphide', 'ammonia']) [clamp(2 * cover[k], 0, 1), clamp(2 * cover[k] - 1, 0, 1)].forEach((a, i) => { out[i] = out[i].map((x, c) => mix(x, CLOUD[k][i][c], a)); });
+  return { colA: out[0], colB: out[1] };
+}
+
+/** What a cool giant's clouds are, in a sentence. */
+export function skyLine(cover) {
+  const NAMES = { ammonia: 'ammonia', ammoniumSulphide: 'ammonium sulphide', water: 'water' }, k = ['ammonia', 'ammoniumSulphide', 'water'].find(x => cover[x] > 0.1);
+  return !k ? 'Too warm for clouds of ice or water, so you look down into clear blue air.' : cover[k] > 0.9 ? `Cold enough for clouds of ${NAMES[k]}.` : `Clouds of ${NAMES[k]}, broken by the warmth.`;
+}
+
 /** Everything the picture of one world needs, from its row in the catalogue. Null for a world with a surface. */
 export function giantOf(p) {
   const q = toParams(p), ph = physics(p);
@@ -119,8 +136,17 @@ export function giantOf(p) {
     R: ph.R, Teq: ph.Teq, Teff: ph.Teff, starAngle: ph.starAngle,
     H: haze > 0.3 ? clamp(ph.Hr * 1.5, 0.0045, 0.02) : clamp(ph.Hr, 0.003, 0.008), tau: (hot ? 0.012 : 0.045) + 0.6 * haze + (icy ? 0.1 : 0),
     air: haze > 0.3 ? [0.86, 0.80, 0.74] : ph.Teq < 200 && !icy ? [0.62, 0.74, 0.98] : hot ? [0.34, 0.50, 0.95] : [0.46, 0.68, 1.0],
-    glow: q.glow, hottest: q.tsub, coldest: q.tnight, shift: hot ? 12 * D : 0,
+    glow: q.glow, hottest: q.tsub, coldest: hot && locked ? nightOf(ph.Teq) : q.tnight, shift: hot ? 12 * D : 0, clouds: hot && locked && !own ? giantClouds(ph.Teq) : { silicate: 0, sulphide: 0 },
   };
+  if (ph.domClass >= 3 && !icy && !hot && !own && !real) {             // a cool giant: its clouds are the ones its air can hold
+    w.cover = coolClouds(ph.Teq, 9.81 * ph.gRel, metalsOf(ph.M / 317.8)); Object.assign(w, coolLook(w.cover));
+    const most = Math.max(...Object.values(w.cover)), c = Math.max(w.cover.ammonia, w.cover.ammoniumSulphide);
+    w.colC = w.colA.map((x, i) => mix(x, CLOUD.water[0][i], 0.5)); w.contrast = clamp(mix(0.42, mix(0.62, 1, c), most) + 0.5 * most * (1 - most) * 4 * 0.6, 0, 1);
+  }
+  if (hot && !own && (ph.R > 7 || p.pl_name in BRIGHT)) {              // a hot Jupiter: as bright as measured, or as the measured ones are
+    const want = 1.5 * sendsBack(p.pl_name, mulberry32(streamSeed(seed, 'light'))()), k = want / luma(w.colA.map((x, i) => (x + w.colB[i]) / 2)), pale = clamp((want - 0.2) / 0.4, 0, 1);
+    for (const c of ['colA', 'colB', 'colC']) w[c] = w[c].map((x, i) => clamp(mix(x * k, want * [1.03, 1, 0.94][i] * (c === 'colA' ? 1.12 : 0.88), pale), 0, 0.95));
+  }
   // the star's colour, as an eye two fifths adapted to it sees it: at 0.75, the survey's value, a red dwarf's light barely reads
   const s = starColor(ph.Teff), top = Math.max(...s.map(x => mix(x, 1, 0.4))); w.light = s.map(x => mix(x, 1, 0.4) / top); w.star = s;
   if (own) { w.light = w.light.map(x => x * 0.03); w.coldest = w.hottest * 0.97; w.shift = 0; if (!(luma(w.glow) > 0)) w.glow = [0.05, 0.012, 0.002]; }   // far out and still hot from its birth: its star hardly lights it

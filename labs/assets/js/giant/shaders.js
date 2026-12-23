@@ -55,7 +55,7 @@ void main(){vec3 p=place();vec4 d=textureLod(Dye,back(p,1.),0.);
 
 // The view, shared by every world: sky, star, globe, air. Lengths are in planet radii; a white sheet facing the star returns 1.
 const VIEW = NOISE + ROW + BACK + `uniform vec2 R,Off;uniform vec3 Eye,L,Light,Star,StormC,Air,Glow;uniform mat3 M,Turn;
-uniform float F,Flat,K,H,Tau,Sun,Hot,Cold,Shift,Seen,Haze,Raw,Relief,N,Dim,Swing;
+uniform float F,Flat,K,H,Tau,Sun,Hot,Cold,Shift,Seen,Haze,Raw,Relief,N,Dim,Swing,Sil,Mns,Veil;
 const vec3 C2=vec3(14388.)/vec3(.610,.550,.465);
 float hash(vec3 i){return float(h3(uvec3(ivec3(i)+9000)).y>>8u)/16777216.;}
 vec3 sky(vec3 d){vec3 c=vec3(0.);
@@ -119,12 +119,14 @@ vec3 face(vec3 p,vec3 n,vec3 l,vec3 v,float px){vec3 n0=n;
     lit*=smoothstep(-s-.02,s+.05,flatm);
     float g=lit>0.?pow(max(lit,1e-4),.92)*pow(m,-.08):0.;           // Minnaert, k = 0.92
     vec3 through=exp(-Tau*vec3(.35,.62,1.15)/(max(flatm,0.)+.09));
-    vec3 ball=a*Light*g*through*mix(1.,.9,Haze);
+    vec3 heat=vec3(0.);
     if(Hot>700.){                                                  // its own heat
       vec3 h=vec3(l.x*cos(Shift)-l.z*sin(Shift),l.y,l.x*sin(Shift)+l.z*cos(Shift));float y=max(dot(p,h),0.);
-      float t4=pow(Cold/Hot,4.);float t=Hot*pow(max(t4+(1.-t4)*y,1e-6),.25)*(1.+Swing*((belt-.5)+.6*(.4-top)));
-      ball+=Glow*min(exp(C2/Hot-C2/max(t,250.)),vec3(3.));}
-    return ball;}
+      float t4=pow(Cold/Hot,4.);float t0=Hot*pow(max(t4+(1.-t4)*y,1e-6),.25),t=t0*(1.+Swing*((belt-.5)+.6*(.4-top)));
+      float at=t0*(1.+.10*(.45-top)),sil=Sil*(1.-smoothstep(1480.,1610.,at)),mns=Mns*(1.-smoothstep(1180.,1290.,at));   // cloud where the air is under the dew point: silicate at 1,550 K, manganese sulphide at 1,237 K, both at 0.03 bar
+      a=mix(mix(a,vec3(.15,.14,.13),.6*mns),vec3(.52,.50,.47)*(.72+.56*top),.7*sil);
+      heat=Glow*min(exp(C2/Hot-C2/max(t,250.)),vec3(3.))*(1.-.4*sil);}
+    return a*Light*g*through*mix(1.,.9,Haze)+heat;}
 ` + EYE;
 
 export const DOWN = HEAD + `uniform sampler2D A;uniform vec2 R;uniform float First,Expo;
@@ -277,7 +279,7 @@ vec3 face(vec3 p,vec3 n0,vec3 l,vec3 v,float px){
   if(up<.42&&up>-s-.01&&lit>0.){                                    // walk towards the star: does higher ground stand in the way?
     float t=.0022,hid=-1.;for(int i=0;i<18;i++){vec3 q=p*(1.+h*Steep)+l*t;float r=length(q);float g=textureLod(Nrm,q/r,max(0.,log2(t*N*.06))).w;hid=max(hid,(1.+g*Steep-r)/t);t*=1.32;}
     lit*=1.-smoothstep(-s*.8,s*.8+.004,hid);}
-  float tone=m.y,rays=min(m.z,1.4),crack=m.w,wet=0.;vec3 a,glow=vec3(0.);
+  float tone=m.y,rays=min(m.z,1.4),crack=m.w,wet=0.,fog=0.;vec3 a,glow=vec3(0.);
 #if LOOK==4
   a=mix(B,A,clamp(.52+tone*.95,0.,1.25));a=mix(a,C*1.15,clamp(rays*.62,0.,.85));a*=vec3(1.+.05*tone,1.,1.-.07*tone);
 #elif LOOK==5
@@ -287,6 +289,9 @@ vec3 face(vec3 p,vec3 n0,vec3 l,vec3 v,float px){
   a=mix(B,A,clamp(.66+tone*.75,0.,1.1));a=mix(a,vec3(.36,.52,.62),smoothstep(.05,-.55,tone)*.65);a=mix(a,vec3(.30,.17,.11),clamp(crack,0.,1.)*.62);a=mix(a,A*1.1,rays*.6);
 #elif LOOK==3
   a=mix(A,B,clamp(.5+tone*.6,0.,1.));a*=.085/max(dot((A+B)*.5,vec3(.21,.72,.07)),.02);   // melt and its glass are dark (Essack, Seager and Pajusalu 2020)
+  if(Veil>.01){vec3 b=back(p,K);float y=textureLod(Dye,b,max(0.,lod-.6)).y,z=billow(b,lod);       // rock vapour, frozen out as bright cloud away from the star
+    fog=Veil*smoothstep(.26,.61,acos(clamp(dot(p,l),-1.,1.))+.20*y+.10*(z-.5))*clamp(.90+.42*y+.38*(z-.5),.25,1.);
+    float soft=up>s?up:up<-s?0.:(up+s)*(up+s)/(4.*s);lit=mix(lit,soft,fog);m0=mix(m0,up,fog);a=mix(a,vec3(.82,.80,.77)*(.80+.26*z+.16*y),fog);}
 #else
   float deep=clamp((Low-m.x)*620.,0.,1.),land=smoothstep(-.00004,.00006,m.x-Low),high=clamp((h-Low)*230.,0.,1.);
   // where ice holds: by latitude, or on a locked world by the distance from the point under the star
@@ -308,9 +313,9 @@ vec3 face(vec3 p,vec3 n0,vec3 l,vec3 v,float px){
 #endif
 #if LOOK==3
   {float y=max(dot(p,l),0.),t4=pow(Cold/Hot,4.),T0=Hot*pow(max(t4+(1.-t4)*y,1e-6),.25);
-   float open=smoothstep(.30,.85,crack)*smoothstep(650.,1200.,T0),melt=smoothstep(.87,1.0,T0/Hot+crack*.09+tone*.07)*smoothstep(1350.,1600.,T0);   // plates of dark crust, liquid between them, an open sea under the star
+   float open=smoothstep(.30,.85,crack)*smoothstep(650.,1200.,T0),melt=smoothstep(1613.,1733.,T0+60.*tone+80.*(crack-.5));   // plates of dark crust, liquid between them, and an open sea wherever rock flows: 1,673 K (Kite and others 2016)
    float t=mix(mix(T0*(.66+.05*tone),max(T0*1.02,min(1500.,Hot)),open),T0*(1.+.045*tone),melt);
-   glow=Glow*min(exp(C2/Hot-C2/clamp(t,300.,Hot*1.06)),vec3(3.));o=mix(o,o*.55,melt)+glow;}
+   glow=Glow*min(exp(C2/Hot-C2/clamp(t,300.,Hot*1.06)),vec3(3.));glow*=1.-.85*fog;o=mix(o,o*.55,melt*(1.-fog))+glow;}
 #endif
 #if LOOK==0||LOOK==2
   if(Cover>.05){vec3 b=back(p,K);float x=cloudAt(b,max(0.,lod-.6),l),sh=cloudAt(back(normalize(p+l*.012),K),lod+.6,l);
