@@ -3,6 +3,42 @@
 One entry per daily run, newest first: the date, the roadmap item, what changed, the gates' results, and whether it
 merged. A run that changed nothing still writes its entry, with the reason.
 
+## 2026-12-23, the first black hole page has a main landmark (roadmap item 1)
+
+- Item 1 asks to fix what the site checks found. node tools/site_check.mjs reports 31 pages and 0 findings on main
+  today, so this run took the first finding the 2026-12-22 entry left open: the first version of the black hole
+  page (labs/bh_animation_page_v1.html) had no main landmark. Its missing h1 is a separate finding, left for a later
+  run.
+- Changed (labs/bh_animation_page_v1.html, two lines): a main element now holds the canvas, the back link, the
+  title, the hint and the controls panel. The loading veil and the script stay outside it. Every element inside is
+  fixed in place by its stylesheet, so nothing moves: in headless Chromium at 1280 px and 390 px the boxes of the
+  canvas, back link, title, hint and controls are the same on main and on the branch (at 1280 px the canvas
+  1,280 by 900 px and the controls 290 by 898 px at 974, 16), the readout is drawn, and the page has one main
+  element (none before).
+- Still open for later runs of item 1: labs/bh_animation_page_v1.html has no h1; on the AI Meme Lab
+  (labs/memes.html) the upload field and on labs/trending.html the import field have no name;
+  tools/dev/planet_sheet.html is published, is 1,368 px wide at both widths and has no main, h1 or meta description
+  (Luis may want it unpublished). labs/claude-prep/ still has no main landmark and no meta description and requests
+  seal.json, which returns 404 (its source is not in this repository; Luis decides). Item 2: as on 2026-11-28, no
+  tracked file outside _archive/ references labs/weather/; Luis may strike or close it.
+- Checks: privacy_gate.py --selftest 18 of 18; node tools/site_check.mjs 31 pages, 0 findings; levels selftest 12 of
+  12, 32 labs, 0 errors; lab tests selftest 68 of 68, and with --changed-since origin/main 0 files, 0 failed, 105
+  out of the change's reach; atlas selftest 114 of 114, stories 87 of 87 and evolution 109 of 109, and their checks
+  pass (atlas and stories print NOT_CHECKED for the ladders and the private plans); anti-tells selftest 27 of 27,
+  and node tools/anti_tells.mjs scan of the page lists 3 tells, the same 3 as on main (the em dashes in its title and
+  meta description and its default fonts, kept in tools/anti_tells.baseline.json); node tools/mutate.mjs
+  --changed-since origin/main skipped every list (no tool changed). The first run of mutate and lab tests compared
+  against a local origin/main that was one commit behind (pull request 119 had changed tools/drive.mjs), so mutate
+  began drive's list; the run stopped its own process after 20 minutes, fetched main and ran both again with the
+  results above. No script changed, so no syntax check applied. Render: labs/bh_animation_page_v1.html at 1280 px and
+  390 px in headless Chromium over a local http server: the document scroll size equal to the screen, and no
+  console errors. Forbidden-name check: runs in the gates workflow on the pull request.
+- Gates on pull request #120: privacy passed (selftest and forbidden-name scan), site passed, GitGuardian passed, on
+  the first commit of the branch, with main unchanged since the branch was made. The run applies tools/ship_pr.mjs's
+  rules by hand over the GitHub API, as on 2026-12-22: both required checks and every other check must pass on the
+  head commit, and the branch contains main.
+- Merged: yes, squash, after the gates passed on the commit that recorded these results.
+
 ## 2026-12-22, the black hole page's ids are unique (roadmap item 1)
 
 - Item 1 asks to fix what the site checks found. node tools/site_check.mjs reports 31 pages and 0 findings on main
