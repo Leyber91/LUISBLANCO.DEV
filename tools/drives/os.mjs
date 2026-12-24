@@ -23,7 +23,7 @@ export default async function os(p, { base }) {
     const c = document.querySelector('.los-consent');
     if (!c || c.offsetParent === null && getComputedStyle(c).position !== 'fixed') return null;
     const b = c.getBoundingClientRect(), d = c.querySelector('details'), q = c.querySelector('.los-ask');
-    const seen = (n) => { const r = n.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight + 1; };
+    const seen = (n) => { const r = n.getBoundingClientRect(); return n.checkVisibility() && r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight + 1; };
     return { top: b.top, bottom: b.bottom, h: b.height, vh: window.innerHeight, fixed: getComputedStyle(c).position === 'fixed',
       open: !!(d && d.open), items: d ? d.querySelectorAll('.los-sent li').length : 0, itemsSeen: d ? [...d.querySelectorAll('.los-sent li')].filter(seen).length : 0,
       question: q ? q.textContent : '', questionSeen: !!q && seen(q), answers: [...c.querySelectorAll('.los-choice button')].filter(seen).map((x) => x.textContent) };

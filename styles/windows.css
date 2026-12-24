@@ -57,10 +57,10 @@ html{ color-scheme:dark; }
 .pj-win .win-line{ grid-column:1; grid-row:3; max-width:72ch; min-height:4.65em; margin:0;
   display:flex; align-items:center; }
 .pj-win .win-act{ grid-column:2; grid-row:3; justify-self:end; }
-.pj-win .win-list{ grid-column:1 / -1; grid-row:4; display:grid; grid-template-columns:repeat(6, minmax(0, 1fr));
+.pj-win .win-list{ grid-column:1 / -1; grid-row:4; display:grid; grid-template-columns:repeat(6, auto);
   width:100%; margin-top:20px; }
 .pj-win .win-list li{ min-width:0; display:flex; }
-.pj-win .win-list button{ box-sizing:border-box; width:100%; min-width:0; min-height:3.3em; padding:14px 10px 0 0;
+.pj-win .win-list button{ box-sizing:border-box; width:100%; min-width:0; min-height:3.3em; padding:14px 24px 0 0;
   display:flex; align-items:flex-start; justify-content:flex-start; border-top:1px solid rgba(204,216,236,.36);
   font-size:clamp(18px, 1.65vw, 28px); line-height:1.16; text-align:left; overflow-wrap:anywhere;
   transition:color .3s var(--ease), border-color .3s var(--ease); }
@@ -130,7 +130,7 @@ html{ color-scheme:dark; }
 @media (min-width:761px) and (max-width:1100px){
   .ar-win .win-text{ padding-right:32px; }
   .pj-win .win-text, .wr-win .win-text, .ab-win .win-text{ padding-right:36px; padding-left:36px; }
-  .pj-win .win-list button{ padding-right:6px; }
+  .pj-win .win-list button{ padding-right:12px; }
   .wr-win .win-text{ grid-template-columns:minmax(0, 1fr) minmax(0, 42%); column-gap:28px; }
   .wr-win .win-act{ gap:0 18px; }
   .ab-win .win-title{ width:38%; }

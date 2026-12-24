@@ -73,6 +73,7 @@ body:is(.sec-opening, .sec-window) .topnav a.current{ color:var(--ink); }
   .opening::after{ background:linear-gradient(180deg, transparent 250px, rgba(3,4,7,.78) 390px, rgba(3,4,7,.94) 560px, #030407 844px); }
   .op-text{ min-height:100svh; padding:376px 22px 26px; }
   .op-head{ display:block; margin:0; min-height:0; font-size:clamp(36px, 10.6vw, 52px); line-height:1.04; max-width:15ch; }
+  .op-br{ display:none; }
   .op-head span, .op-head span:last-child{ display:inline; max-width:none; text-align:left; text-wrap:wrap; letter-spacing:inherit; }
   .op-who{ margin-top:12px; font-size:14px; max-width:46ch; }
   .op-controls{ align-items:flex-start; text-align:left; padding-top:16px; }
