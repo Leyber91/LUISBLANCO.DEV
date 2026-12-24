@@ -88,7 +88,7 @@ main {
 }
 #platform-scene::after {
   background:
-    linear-gradient(to bottom, rgb(0 0 0 / .62), rgb(0 0 0 / .46) var(--hub-bar), transparent 128px),
+    linear-gradient(to bottom, rgb(0 0 0 / .74), rgb(0 0 0 / .62) var(--hub-bar), transparent 150px),
     linear-gradient(to top, rgb(0 0 0 / .86), rgb(0 0 0 / .70) 84px, rgb(0 0 0 / .34) 142px, transparent 230px);
 }
 
@@ -358,7 +358,7 @@ body .los-consent {
   #platform-scene::before { display: none; }
   #platform-scene::after {
     background:
-      linear-gradient(to bottom, rgb(0 0 0 / .66), rgb(0 0 0 / .50) var(--hub-bar), transparent calc(var(--hub-bar) + 64px)),
+      linear-gradient(to bottom, rgb(0 0 0 / .78), rgb(0 0 0 / .67) var(--hub-bar), transparent calc(var(--hub-bar) + 64px)),
       linear-gradient(to top, var(--void), rgb(6 8 13 / .70) 24%, transparent 52%);
   }
 
