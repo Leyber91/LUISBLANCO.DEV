@@ -60,7 +60,7 @@ a.ref:hover { color: var(--text-bright); }
 .bar a:hover { color: var(--text-bright); text-decoration: underline; text-underline-offset: 3px; }
 .bar .here { color: var(--text-bright); }
 .bar .here-p { color: var(--text-dim); }
-.bar .door { margin-left: auto; }
+.bar .door { margin-left: auto; } .bar .door + .door { margin-left: 0; }
 .bar .door .narrow { display: none; }
 .brand { font-size: 11px; letter-spacing: .16em; color: var(--text-dim); white-space: nowrap; }
 .brand b { color: var(--text-bright); font-weight: 600; }

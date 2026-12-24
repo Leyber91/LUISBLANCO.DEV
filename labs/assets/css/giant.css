@@ -19,3 +19,10 @@
 #kinds button { height: 40px; padding: 0 8px; text-align: left; background: none; border: 0; font: inherit; font-size: 14px; color: var(--text-dim); cursor: pointer; text-shadow: 0 0 8px var(--void), 0 0 3px var(--void); }
 #kinds [aria-pressed="true"] { color: var(--accretion-soft); } #kinds button:hover { color: var(--text-bright); } #kinds button:focus-visible { outline: 1px solid var(--horizon); outline-offset: -2px; }
 @media (max-width: 700px) { #who { left: 20px; } #foot { left: 82px; } #kinds { left: 12px; } #name { font-size: clamp(40px, 13vw, 64px); } }
+/* The saved picture of the first world. It holds 1.4 half-windows each way, and main.js puts the live planet at the same place: 0.36 to the right on a wide window; 0.10 right, 0.24 up and a thirtieth larger on a tall one. */
+#still { position: fixed; inset: 0; z-index: 1; overflow: hidden; background: #000; container-type: size; pointer-events: none; transition: opacity .9s; } #still[hidden] { display: none; } #still.gone { opacity: 0; }
+#still img { position: absolute; left: calc(50cqw + 18cqmin); top: calc(50cqh - 1cqmin); width: 140cqmin; height: 140cqmin; transform: translate(-50%, -50%); -webkit-mask: radial-gradient(closest-side, #000 90%, transparent 99%); mask: radial-gradient(closest-side, #000 90%, transparent 99%); }
+@media (max-aspect-ratio: 1/1) { #still img { left: calc(50cqw + 5cqmin); top: calc(50cqh - 12cqmin); width: 144.7cqmin; height: 144.7cqmin; } }
+.no-gl #still { opacity: .3; } .no-gl #who, .no-gl #kinds, .no-gl #foot { display: none; }
+#rooms { position: fixed; top: max(8px, env(safe-area-inset-top)); right: calc(max(10px, env(safe-area-inset-right)) + 78px); z-index: 6; display: flex; }
+@media (max-width: 700px) { #rooms { top: calc(max(8px, env(safe-area-inset-top)) + 40px); right: auto; left: max(10px, env(safe-area-inset-left)); } }

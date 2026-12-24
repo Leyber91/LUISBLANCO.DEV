@@ -2,13 +2,14 @@
 // globe, a little at a time; ground is written once, with its slopes. giant.js and rock.js turn the catalogue's numbers
 // into wind, ground, colour, air and exposure.
 import { stage, pass, target, cube, chrome, line, reduced } from '../kit/stage.js';
-import { JUPITER, WIDTH, COMMON, giantOf, skyLine, hurry, night, bead } from './giant.js';
+import { JUPITER, WIDTH, COMMON, giantOf, night, bead } from './giant.js';
+import { FIRST, STEP, what, drawn, meter, rooms } from './words.js';
 import { rockOf, rockBead, seaLevel, OURS } from './rock.js';
 import * as FX from './shaders.js';
 
 const $ = id => document.getElementById(id), still = reduced(), q = new URLSearchParams(location.search), say = line('giant-line');
-const canvas = $('scene'), F = 2.2, STEP = 0.6, WARM = 90, L = [1, 0, 0], clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-let P = null, w = null, next = null, band = null, dye = [], flow = [], jobs = 0, f = 0, n = 0, warm = 0, age = 0, open = 0, T = {}, raw = 0, same = false, spin = 0.6, expo = 1;
+const canvas = $('scene'), F = 2.2, WARM = 90, L = [1, 0, 0], clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+let P = null, w = null, next = null, band = null, dye = [], flow = [], jobs = 0, f = 0, n = 0, warm = 0, age = 0, open = 0, T = {}, raw = 0, bake = 1, same = false, spin = 0.6, expo = 1, shown = 0;
 const G = {}, SMALL = 96; let mat = null, slope = null, tiny = null, low = -1, wait = {};   // the programs of each ground, and the ground of this world
 const cam = { yaw: 1, pitch: 0, r: 1, y: 1, p: 0, k: 1, vy: 0 };
 
@@ -100,7 +101,7 @@ function turn(st, dt) {                                  // the weather: twelve 
 }
 // ---- the eye ----------------------------------------------------------------------------------------------------------
 const wide = () => st.w > st.h, home = () => (wide() ? 1.2 : 1.24);
-function place(now) { Object.assign(cam, { yaw: wide() ? w.view.yaw : Math.min(w.view.yaw, w.deck ? 1.75 : 9), pitch: w.view.pitch, r: home(), vy: 0 }); if (now) Object.assign(cam, { y: cam.yaw - (still ? 0 : 0.22), p: cam.pitch, k: cam.r }); }
+function place(now) { Object.assign(cam, { yaw: wide() ? w.view.yaw : Math.min(w.view.yaw, w.deck ? 1.75 : 9), pitch: w.view.pitch, r: home(), vy: 0 }); if (now) Object.assign(cam, { y: cam.yaw - (still || waits() ? 0 : 0.22), p: cam.pitch, k: cam.r }); }
 function eye(st) {
   const far = Math.sqrt(1 + (F / cam.k) ** 2), a = cam.y, c = Math.cos(cam.p), e = [c * Math.cos(a), Math.sin(cam.p), c * Math.sin(a)];
   const z = e.map(x => -x), rl = Math.hypot(z[0], z[2]) || 1, x = [-z[2] / rl, 0, z[0] / rl], y = [x[1] * z[2] - x[2] * z[1], x[2] * z[0] - x[0] * z[2], x[0] * z[1] - x[1] * z[0]];
@@ -119,8 +120,8 @@ function draw(t, dt, st) {
   if (next && compiled(st.gl, next) && (!w || (open -= dt * 3) <= 0)) begin(st);
   if (!w) return;
   const done = make(); turn(st, dt);
-  if (done && warm >= WARM && !next) open = Math.min(1, open + dt / (still ? 0.01 : 1.1));
-  spin += still ? 0 : w.turn * dt;
+  if (done && warm >= WARM && !next) { open = waits() ? 1 : Math.min(1, open + dt / (still ? 0.01 : 1.1)); if (waits() && shown++ > 1) reveal(); }
+  spin += still || waits() || bake < 1 ? 0 : w.turn * dt;
   if (!st.p.held) { cam.yaw += cam.vy * dt; cam.vy *= Math.exp(-dt * 2.2); }
   const soft = still ? 1 : 1 - Math.exp(-dt * (st.p.held ? 14 : 2.4)); cam.y += (cam.yaw - cam.y) * soft; cam.p += (cam.pitch - cam.p) * soft; cam.k += (cam.r - cam.k) * soft;
   expo += ((same ? COMMON : w.exposure) / w.exposure - expo) * (still ? 1 : 1 - Math.exp(-dt * 2.5));
@@ -129,15 +130,15 @@ function draw(t, dt, st) {
   document.documentElement.classList.toggle('near', cam.r > 1.36);
   if (!done) { P.film({ A: T.hdr, B: T.mips[1], R: [st.px, st.py], Expo: 1, Open: 0, Raw: 0, T: n++ % 64 }); return; }
   const rock = w.kind === 'rock', body = rock ? G['rock' + w.ground] : P.space, own = w.deck ? { A: w.colA, B: w.colB, C: w.colC, Cover: w.cloud, Fine: fine, Clock: age + f } : rock ? { Mat: mat, Nrm: slope, A: w.colA, B: w.colB, C: w.colC, Steep: w.steep, Ice: w.ice, Cover: w.cloud, Life: w.life, Locked: w.locked ? 1 : 0, Low: low, Fine: fine, Clock: age + f, Veil: w.veil } : { Sil: w.clouds.silicate, Mns: w.clouds.sulphide };
-  body({ ...own, R: [st.px, st.py], Off: raw ? [0, 0] : v.off, Eye: v.at, M: v.M, Turn: globe(), L, Light: raw ? [1, 1, 1] : w.light, Star: w.star, StormC: w.colC, Air: w.air, Glow: raw ? [0, 0, 0] : w.glow,
-    F, Flat: w.flat, K: f, H: w.H, Tau: w.tau, Sun: Math.max(w.starAngle, 0.004), Hot: w.hottest, Cold: w.coldest, Shift: w.shift, Seen: v.seen, Haze: w.haze, Raw: raw, Relief: 0.55, Swing: w.own ? 0.045 : 0.085, Dim: 0.5 / full, N: rock && !w.deck ? mat.n : dye[0].n, Band: band, Flow: flow[0], Dye: dye[0] }, T.hdr);
+  body({ ...own, R: [st.px, st.py], Off: raw || bake < 1 ? [0, 0] : v.off, Eye: v.at, M: v.M, Turn: globe(), L, Light: raw ? [1, 1, 1] : w.light, Star: w.star, StormC: w.colC, Air: w.air, Glow: raw ? [0, 0, 0] : w.glow,
+    F: F * bake, Flat: w.flat, K: f, H: w.H, Tau: w.tau, Sun: Math.max(w.starAngle, 0.004), Hot: w.hottest, Cold: w.coldest, Shift: w.shift, Seen: v.seen, Haze: w.haze, Raw: raw, Relief: 0.55, Swing: w.own ? 0.045 : 0.085, Dim: 0.5 / full, N: rock && !w.deck ? mat.n : dye[0].n, Band: band, Flow: flow[0], Dye: dye[0] }, T.hdr);
   const m = T.mips, c = m.length / 2, size = x => [x.w, x.h];
   for (let i = 0; i < c; i++) P.down({ A: i ? m[2 * i - 2] : T.hdr, R: size(m[2 * i]), First: i ? 0 : 1, Expo: full }, m[2 * i]);
   for (let i = c - 2; i >= 0; i--) P.up({ A: i === c - 2 ? m[2 * c - 2] : m[2 * i + 3], B: m[2 * i], R: size(m[2 * i]) }, m[2 * i + 1]);
   P.film({ A: T.hdr, B: m[1], R: [st.px, st.py], Expo: full, Open: Math.max(0, open) ** 1.5, Raw: raw, T: n++ % 64 });
 }
 // ---- the page ---------------------------------------------------------------------------------------------------------
-const SHOWN = { rocks: ['TOI-700 d', 'K2-141 b', 'LHS 1140 b', 'TOI-2095 c', 'LHS 3844 b', 'HD 219134 c', 'Kepler-186 f', 'K2-316 c', 'TRAPPIST-1 e', 'HD 260655 c'], giants: ['Jupiter', 'WASP-121 b', 'GJ 1214 b', 'HD 189733 b', 'K2-18 b', 'bet Pic b', 'Kepler-51 d', 'HAT-P-11 b', 'HD 80606 b'] };
+const SHOWN = { rocks: [FIRST, 'K2-141 b', 'LHS 1140 b', 'TOI-2095 c', 'LHS 3844 b', 'HD 219134 c', 'Kepler-186 f', 'K2-316 c', 'TRAPPIST-1 e', 'HD 260655 c'], giants: ['Jupiter', 'WASP-121 b', 'GJ 1214 b', 'HD 189733 b', 'K2-18 b', 'bet Pic b', 'Kepler-51 d', 'HAT-P-11 b', 'HD 80606 b'] };
 const BEAD = { rocks: 13, giants: 27 / 21 };             // CSS pixels of radius for one Earth radius: each strip is a ruler, the rocks' ten times finer
 let kind = 'rocks';
 const worldOf = p => giantOf(p) || rockOf(p), kindOf = g => g.kind === 'rock' ? 'rocks' : 'giants';
@@ -158,26 +159,20 @@ async function show(name) {
   try {
     const p = name === 'Jupiter' ? JUPITER : (await rows()).find(x => x.name.toLowerCase() === name.toLowerCase()), g = p && worldOf(p);
     if (!g) { say(p ? `This view cannot draw ${p.name}.` : `The catalogue has no world called ${name}.`); if (!w) show('Jupiter'); return; }
-    next = g; g.row = p; say(''); pick(kindOf(g));
+    next = g; g.row = p; say(''); pick(kindOf(g)); if (p.name !== FIRST) reveal(true);
+    const to = rooms(p.name); for (const k in to) if (p !== JUPITER) document.querySelector(`[data-room="${k}"]`).href = to[k];
     const u = new URL(location.href); u.searchParams.set('p', p.name); history.replaceState(null, '', u);
     document.querySelectorAll('[data-world]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.world === p.name)));
     const on = $('foot').querySelector('[aria-pressed="true"][data-world]'), foot = $('foot'); if (on) { const a = on.getBoundingClientRect(), f = foot.getBoundingClientRect(); if (a.right > f.right || a.left < f.left) foot.scrollLeft += a.left - f.left - f.width / 2; }
   } catch { say('The catalogue did not load. Jupiter is still here.'); if (!w) show('Jupiter'); }
 }
-const fmt = x => Math.round(x).toLocaleString('en-US');
 function words() {
-  $('name').textContent = w.name;
-  const guess = w.row && w.row.measuredR === false, size = `${guess ? 'About ' : ''}${w.R.toFixed(1)} times as wide as Earth${guess ? ', worked out from its mass' : ''}`, temp = `${fmt(w.Teq)} K`;
-  $('what').textContent = w.real ? `Ours, to check the others by. ${size}.` : w.own ? `${size}, ${temp}. Far from its star, and still hot from its birth.` : w.swings ? `${size}. A stretched orbit takes it from heat to cold and back.` : w.locked ? `${size}, ${temp}, one face always to its star.` : `${size}, ${temp}.`;
-  if (w.cover) $('what').textContent += ` ${skyLine(w.cover)}`;
-  if (w.kind !== 'rock') $('fast').textContent = `Winds ${fmt(Number(hurry(w, STEP).toPrecision(2)))} times faster than nature`;
-  if (w.kind === 'rock') { $('what').textContent = `${size}, ${temp}${w.locked ? ', one face always to its star' : ''}. ${w.line}`; $('fast').textContent = w.deck ? `Invented ${w.cloud ? 'clouds' : 'haze'}, the pattern drawn stronger than an eye would see it` : 'An invented map, with heights drawn taller than real ones'; }
-  meterWords();
+  $('name').textContent = w.name; $('what').textContent = what(w); $('fast').textContent = drawn(w); meterWords();
 }
-function meterWords() {
-  const s = w.stops + night(w, cam.y), a = Math.abs(s).toFixed(1); $('meter').setAttribute('aria-pressed', String(same));
-  $('meter').textContent = same ? 'One exposure for every world' : a === '0.0' ? 'Exposure unchanged' : `Exposure ${s > 0 ? 'opened' : 'closed'} ${a} stops`;
-}
+function meterWords() { $('meter').setAttribute('aria-pressed', String(same)); $('meter').textContent = meter(w, cam.y, same); }
+// The first world has a saved picture, seen while the real one is made. It lies where the real one will be, and gives way to it.
+const saved = $('still'), waits = () => !!saved && !saved.hidden;
+function reveal(now) { if (!waits()) return; if (now || still) { saved.hidden = true; return; } saved.classList.add('gone'); setTimeout(() => { saved.hidden = true; }, 1000); }
 const st = stage({ canvas, gl: true, resize: sizes, frame: draw, start: 0, scales: [1] , maxDpr: 1.5 });
 if (st) {
   let from = null;
@@ -200,12 +195,12 @@ if (st) {
     { tag: 'REAL', text: 'With the star behind you, rings of colour stand on a deck of acid cloud. Venus Express photographed this glory on Venus; its droplets measure 1.2 micrometres. The rings are drawn stronger than they would look.', href: 'https://www.esa.int/Science_Exploration/Space_Science/Venus_Express/Venus_glory' },
     { tag: 'ILLUSTRATIVE', text: 'Exposure is set for each world, as a camera would set it. The line at the foot says by how much, and switches it off.' },
     { tag: 'ILLUSTRATIVE', text: 'The air above the clouds is drawn thicker than it is, and the stars of the sky are invented.' }] });
-  c.soundButton.remove();                                // nothing here makes a sound
+ c.soundButton.remove();                                // nothing here makes a sound
   strip(); rows().then(strip, () => {});
   $('other').onclick = async () => { const all = (await rows()).filter(p => p.pl_rade && p.pl_eqt); for (let i = 0; i < 400; i++) { const p = all[Math.floor(Math.random() * all.length)], g = worldOf(p); if (g && kindOf(g) === kind) return show(p.name); } };
   $('meter').onclick = () => { same = !same; meterWords(); };
   document.querySelectorAll('[data-kind]').forEach(b => { b.onclick = () => pick(b.dataset.kind); });
-  show(q.get('p') || SHOWN.rocks[0]);
+  show(q.get('p') || FIRST);
 }
-window.lab = { st, cam, show, wait, ours(name) { next = rockOf(OURS[name]); }, get ready() { return !!w && !next && !todo.length && warm >= WARM && open >= 1; }, get w() { return w; }, raw(v) { raw = v ? 1 : 0; }, same(v) { same = v; meterWords(); },
+window.lab = { st, cam, show, wait, ours(name) { next = rockOf(OURS[name]); }, get ready() { return !!w && !next && !todo.length && warm >= WARM && open >= 1; }, get w() { return w; }, raw(v) { raw = v ? 1 : 0; }, bake(v) { bake = v; Object.assign(cam, { r: 1.2, k: 1.2, y: cam.yaw, p: cam.pitch, vy: 0 }); spin = w.from ? w.from[0] : spin; }, same(v) { same = v; meterWords(); },
   look(yaw, pitch, r) { cam.yaw = cam.y = yaw * Math.PI / 180; cam.pitch = cam.p = pitch; cam.vy = 0; if (r) cam.r = cam.k = r; } };
