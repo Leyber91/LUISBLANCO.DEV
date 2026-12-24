@@ -230,7 +230,8 @@ input[type=range] { width: 100%; accent-color: var(--accretion); margin: var(--s
 .evidence code { font-size: .74rem; color: var(--text); }
 .t { font-weight: 500; letter-spacing: .06em; margin-right: 6px; }
 .t.real { color: var(--horizon); }
-.t.ill { color: var(--text-faint); }
+/* the tag says the line it opens is illustrative, so it is read: --text-dim at least, never --text-faint (2026-12-24) */
+.t.ill { color: var(--text-dim); }
 
 /* footer */
 .foot {
