@@ -4,10 +4,10 @@ import { pass, target, volume } from '../kit/stage.js';
 import { airAt, fall, way, flash, DECKS, SECONDS } from './dive.js';
 
 const up = p => -airAt(p).depth / 1000, TILE = 1536, COVER = 1024;      // km above 1 bar; km before the pattern of the decks repeats; texels across it
-// thick: how much light a km of it stops. keep: the share of red, green and blue each bounce keeps. size: km across a billow. low: how high the common cloud stands beside the tallest.
-const LOOK = [{ thick: 1.5, keep: [0.9995, 0.9965, 0.988], size: 26, seed: 0.13, low: 0.36 }, { thick: 1.8, keep: [0.9985, 0.985, 0.945], size: 32, seed: 0.41, low: 0.4 }, { thick: 2.2, keep: [0.9985, 0.9982, 0.9975], size: 44, seed: 0.77, low: 0.3 }];
+// thick: how much light a km of it stops. keep: the share of red, green and blue each bounce keeps. size: km across a billow. low: how high the common cloud stands beside the tallest. sag: how far the thickest cloud hangs below the thinnest, as a share of the deck.
+const LOOK = [{ thick: 1.5, keep: [0.9995, 0.9965, 0.988], size: 26, seed: 0.13, low: 0.36, sag: 0.22 }, { thick: 1.8, keep: [0.9985, 0.985, 0.945], size: 32, seed: 0.41, low: 0.4, sag: 0.22 }, { thick: 2.2, keep: [0.9985, 0.9982, 0.9975], size: 44, seed: 0.77, low: 0.3, sag: 0.26 }];
 const flat = (f, n) => ({ v: new Float32Array(LOOK.flatMap(f)), n });
-const SKY = { Deck: flat((d, i) => [up(DECKS[i].p), up(DECKS[i].p) + DECKS[i].top, d.thick, d.size], 4), Keep: flat(d => d.keep, 3), Low: flat(d => [d.low, d.seed], 2) };
+const SKY = { Deck: flat((d, i) => [up(DECKS[i].p), up(DECKS[i].p) + DECKS[i].top, d.thick, d.size], 4), Keep: flat(d => d.keep, 3), Low: flat(d => [d.low, d.seed, d.sag], 3) };
 export const SUN = [24, 62].map(a => a * Math.PI / 180);                // height above the horizon, and how far to the right of the way in
 const sun = [Math.sin(SUN[1]) * Math.cos(SUN[0]), Math.sin(SUN[0]), Math.cos(SUN[1]) * Math.cos(SUN[0])];
 
@@ -34,10 +34,10 @@ return clamp(textureLod(V,vec3(u.x*a.z+s*3.,s*5.+.2*w,u.y*a.w+.35*w),0.).r*.62+t
 void main(){vec2 u=gl_FragCoord.xy/N;O=vec4(one(u,vec4(5,9,3,8),vec2(11,20),.13,.45),one(u,vec4(4,8,3,7),vec2(9,16),.41,.52),one(u,vec4(3,6,2,5),vec2(6,12),.77,.42),1.);}`;
 /** What the window sees. rgb: light. a: how far away most of it came from, in km. */
 export const LOOKING = HEAD + `uniform sampler3D V;uniform sampler2D Sheet;uniform vec2 R;uniform vec3 At,Sun;uniform mat3 M;uniform float Fov,T,Tile,Texels;uniform int Steps;
-uniform vec4 Deck[3],Flash;uniform vec3 Keep[3];uniform vec2 Low[3];
+uniform vec4 Deck[3],Flash;uniform vec3 Keep[3];uniform vec3 Low[3];
 const vec3 GAS=vec3(.0017,.0039,.0095);const float RP=71492.,PI=3.14159265;      // hydrogen's own scattering per km at 1 bar
 vec3 cover(vec2 x,float st){return textureLod(Sheet,x/Tile,log2(max(st*Texels/Tile,1.))).rgb;}
-float dens(int i,vec3 p,float c,float st,bool fine){vec4 d=Deck[i];float h=(p.y-d.x)/(d.y-d.x);if(h<=0.||h>=1.)return 0.;
+float dens(int i,vec3 p,float c,float st,bool fine){vec4 d=Deck[i];float b=d.x+(d.y-d.x)*Low[i].z*(1.-smoothstep(.30,.80,c)),h=(p.y-b)/(d.y-b);if(h<=0.||h>=1.)return 0.;      // flat undersides read as a lid, so thick cloud hangs lower
   float tall=mix(Low[i].x,1.,smoothstep(.42,.85,c));if(h>tall)return 0.;
   float r=h/tall,foot=1.-smoothstep(0.,.14,r),crown=smoothstep(.35,1.,r),s=d.w,l=log2(max(st*26./s,1e-3));      // finer than the step along the view: the frames laid over each other take out the grain
   float n=textureLod(V,p/s*vec3(1.,1.15,1.)+vec3(Low[i].y,0.,0.),l).r*.64+textureLod(V,p/(s*.37)+vec3(.2,0.,Low[i].y),l+1.43).r*.36;

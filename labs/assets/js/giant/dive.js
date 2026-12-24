@@ -45,7 +45,7 @@ export function where(p) {
   return p < bands[1][1] ? 'Clear hydrogen, under the first cloud.' : p < bands[2][0] ? 'Clear hydrogen, under the second cloud.' : 'Under the last cloud. Its rain dries up on the way down.';
 }
 /** The pilot's way down, in km across the cloud pattern of dive-view.js, one point every five seconds. A search over that pattern chose it: of all the ways the ship could steer, the one that is never blind. */
-const WAY = [[750, 523.8], [750, 534.2], [750, 546.6], [750, 559.1], [750, 566.7], [750, 567.8], [750, 576], [750, 586], [750, 589.7], [750, 594], [744.6, 595.9], [741, 602.8], [741, 609.3], [741, 624], [741, 637]];
+const WAY = [[750, 523.8], [750, 534.2], [747.6, 549], [747, 563.2], [747, 571.3], [747, 573], [747, 576.3], [747, 585.3], [747, 588], [747, 588], [745.8, 591.8], [744, 596.8], [744, 603.3], [744, 618], [744, 631]];
 export function way(t) {                                 // a smooth curve through the points
   const x = Math.max(0, Math.min(WAY.length - 1, t / SECONDS * (WAY.length - 1))), i = Math.min(WAY.length - 2, Math.floor(x)), u = x - i, p = k => WAY[Math.max(0, Math.min(WAY.length - 1, k))];
   return [0, 1].map(k => { const [a, b, c, d] = [p(i - 1)[k], p(i)[k], p(i + 1)[k], p(i + 2)[k]]; return b + 0.5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a))); });
