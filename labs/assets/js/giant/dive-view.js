@@ -90,7 +90,7 @@ export function dive(st, { share = 0.5, steps = 96, calm = false } = {}) {
   const s = { t: 0, yaw: 0, pitch: -0.16, y: 0, p: -0.16, on: true, ship: f.at(0), faster: f.faster, at: [0, 0, 0] };
   const ready = () => Object.values(G).every(g => g.ready());
   function size() {                                      // a coarser picture of the same view keeps the frames before it; a window of another shape does not
-    const k = share * FINE[rung][0], w = Math.max(2, Math.round(st.px * k)), h = Math.max(2, Math.round(st.py * k)); if (A && A.w === w && A.h === h) return;
+    const k = share * FINE[rung], w = Math.max(2, Math.round(st.px * k)), h = Math.max(2, Math.round(st.py * k)); if (A && A.w === w && A.h === h) return;
     if (!A || Math.abs(A.w * h / (A.h * w) - 1) > 0.02) fresh = true; if (A) A.free(); A = target(gl, w, h, { linear: false }); if (!H.length) H = [target(gl, w, h), target(gl, w, h)];
   }
   function make() {                                      // the noise, eight slices a frame, then the decks
@@ -104,7 +104,7 @@ export function dive(st, { share = 0.5, steps = 96, calm = false } = {}) {
     if (s.on) { if (s.t < SECONDS) s.t = Math.min(SECONDS, s.t + dt); else rest += dt; } s.ship = f.at(s.t); const [x0, z0] = way(s.t); s.at = [x0, -s.ship.depth / 1000, z0 + Math.min(rest, 60) * 0.25];      // at the end it hangs there and drifts
     const k = 1 - Math.exp(-dt * 6); s.y += (s.yaw - s.y) * k; s.p += (s.pitch - s.p) * k;
     const c = Math.cos(s.p), z = [Math.sin(s.y) * c, Math.sin(s.p), Math.cos(s.y) * c], x = [Math.cos(s.y), 0, -Math.sin(s.y)], y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]], M = new Float32Array([...x, ...y, ...z]), Fov = st.w > st.h ? 1.54 : 1.15, R = [A.w, A.h], At = s.at.slice();
-    G.looking({ ...SKY, V, Sheet: sheet, R, At, Sun: sun, M, Fov, T: n % 32, Tile: TILE, Texels: COVER, Steps: Math.round(steps * FINE[rung][1]), Flash: calm ? [0, 0, 0, 0] : flash(s.t) }, A);
+    G.looking({ ...SKY, V, Sheet: sheet, R, At, Sun: sun, M, Fov, T: n % 32, Tile: TILE, Texels: COVER, Steps: steps, Flash: calm ? [0, 0, 0, 0] : flash(s.t) }, A);
     G.settle({ A, H: H[0], R, M, M0: was ? was.M : M, Move: was ? At.map((v, i) => v - was.At[i]) : [0, 0, 0], Fov, New: fresh ? 1 : 0.1 }, H[1]); H.reverse();
     G.iris({ A: H[0], H: iris[0], New: sent ? 1 : 1 - Math.exp(-dt * 1.6) }, iris[1]); iris.reverse(); sent = false;
     G.develop({ A: H[0], E: iris[0], R: [to.w, to.h], Key: 0.155 }, to); was = { M, At }; fresh = false; n++; return true;

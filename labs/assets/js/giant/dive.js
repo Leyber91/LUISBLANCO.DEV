@@ -60,15 +60,14 @@ const two = x => Number(x.toPrecision(2)).toLocaleString('en-US');
 /** The instruments: three readings, in units a visitor can feel. */
 export const readings = s => [`${s.p.toFixed(1)} times the air you breathe`, `${Math.round(s.T - 273.15)} \u00b0C outside`, `sound moves at ${two(s.c)} m/s`];
 
-/** How finely the window is drawn, from the first choice down: the share of the width, and the share of the steps through the cloud. */
-export const FINE = [[1, 1], [0.8, 0.9], [0.64, 0.8], [0.5, 0.7]], SLOW = 36;      // milliseconds a frame: slower than this looks like stutter; a phone saving its battery gives 33
-/** Told how long each frame took, answers which of FINE to draw with. It goes down for a machine that cannot keep up and never back, so the picture does not swing between two. */
+/** How finely the window is drawn, from the first choice down, as a share of the width. The steps through the cloud stay: with fewer the ship sees less far, and the clouds at the horizon were gone. */
+export const FINE = [1, 0.78, 0.6, 0.46], SLOW = 36;      // milliseconds a frame: slower than this looks like stutter; a phone saving its battery gives 33
+/** Told how long each frame took, answers which of FINE to draw with. For a machine that cannot keep up it goes down as far as it needs, and never back, so the picture does not swing between two. A page that slept gives one long frame, and the middle one decides. */
 export function easing() {
   let rung = 0, seen = [], took = 0;
   return ms => {
-    if (ms > 2000) return rung;                          // the page was asleep
     seen.push(ms); took += ms; if (seen.length < 20 && (took < 1500 || seen.length < 4)) return rung;
-    const mid = seen.sort((a, b) => a - b)[seen.length >> 1]; seen = []; took = 0;
-    if (mid > SLOW && rung < FINE.length - 1) rung++; return rung;
+    let mid = seen.sort((a, b) => a - b)[seen.length >> 1]; seen = []; took = 0;
+    while (mid > SLOW && rung < FINE.length - 1) { mid *= (FINE[rung + 1] / FINE[rung]) ** 2; rung++; } return rung;
   };
 }

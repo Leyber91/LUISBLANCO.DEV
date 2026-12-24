@@ -34,14 +34,15 @@ test('lightning strikes in the water cloud and under it, softly: never two at on
   let rises = 0, last = 0; for (let t = 0; t <= SECONDS; t += 0.01) { const k = flash(t)[3]; if (k > 1 && last <= 1) rises++; last = k; } assert.equal(rises, STROKES.length);
 });
 test('thunder follows its lightning by its distance over the speed of sound, and most of it is heard before the fall ends', () => { const f = fall(), h = thunder(f); h.forEach(([t, km], i) => { const s = f.at(STROKES[i][0]); near((t - STROKES[i][0]) * f.faster * s.c, km * 1000, 1e-9); assert(km > 14 && km < 40, `${km}`); assert(t - STROKES[i][0] > 1.5 && t - STROKES[i][0] < 6); }); assert(h.filter(x => x[0] < SECONDS).length >= 5); console.log('   thunder after', h.map(([t, km], i) => `${(t - STROKES[i][0]).toFixed(1)} s (${km.toFixed(0)} km)`).join(', ')); });
-test('a machine that keeps up draws at the first choice, and one that cannot goes down one rung at a time and stays there', () => {
+test('a machine that keeps up draws at the first choice, and one that cannot goes down as far as it needs and stays there', () => {
   const run = (ms, n, e = easing()) => { let r = 0; for (let i = 0; i < n; i++) r = e(ms); return [r, e]; };
   assert.equal(run(SLOW, 400)[0], 0); assert.equal(run(33.4, 400)[0], 0); assert.equal(run(SLOW + 0.5, 19)[0], 0); assert.equal(run(SLOW + 0.5, 20)[0], 1); assert.equal(run(SLOW + 0.5, 40)[0], 2);
+  assert.equal(run(SLOW / FINE[1] ** 2 - 0.1, 20)[0], 1); assert.equal(run(SLOW / FINE[1] ** 2 + 0.1, 20)[0], 2);      // the time goes with the number of points
   const [low, e] = run(80, 400); assert.equal(low, FINE.length - 1); assert.equal(run(8, 400, e)[0], low);
-  assert.equal(run(500, 3)[0], 0); assert.equal(run(500, 4)[0], 1);                    // a very slow one is not asked for twenty frames
+  assert.equal(run(5000, 3)[0], 0); assert.equal(run(5000, 4)[0], 3);                  // a very slow one is not asked for twenty frames
   const f = easing(); for (let i = 0; i < 400; i++) assert.equal(f(i % 5 ? 16.7 : 120), 0);      // single hitches do not count
-  const g = easing(); for (let i = 0; i < 40; i++) assert.equal(g(2001), 0);                      // neither does a page that slept
-  for (let i = 1; i < FINE.length; i++) assert(FINE[i][0] < FINE[i - 1][0] && FINE[i][1] < FINE[i - 1][1]);
+  const g = easing(); for (let i = 0; i < 400; i++) assert.equal(g(i % 50 === 9 ? 3.6e6 : 16.7), 0);      // neither does a page that slept
+  for (let i = 1; i < FINE.length; i++) assert(FINE[i] < FINE[i - 1]);
 });
 test('the page quotes the numbers the code gives', () => { const src = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), a = airAt(22); assert(src.includes(`it gives ${Math.round(a.T)} K and ${Math.round(a.depth / 1000)} km`), `${a.T} ${a.depth}`); assert.equal(Math.round(fall().faster), 6); });
 const f = fall(); console.log('   real minutes', (f.whole / 60).toFixed(1), 'times faster', f.faster.toFixed(1), '\n  ', [0, 10, 20, 35, 50, 70].map(t => { const s = f.at(t); return `${t}s ${s.p.toFixed(2)}bar ${s.T.toFixed(0)}K ${s.rail.toFixed(0)}/${s.hollow.toFixed(0)}Hz`; }).join('\n   ')); console.log(`${ok} pass`);
