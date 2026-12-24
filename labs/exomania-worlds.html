@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Exomania, the worlds</title>
+<meta name="description" content="Go round a planet of another star: a molten one, a cratered one, one with a sea, or any of the giants, drawn from the numbers astronomers measured.">
+<link rel="icon" href="../favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="preload" as="image" type="image/webp" href="assets/img/exomania/first.webp" fetchpriority="high">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/stage.css">
+<link rel="stylesheet" href="assets/css/giant.css">
+</head>
+<body>
+<canvas id="scene" class="st-scene" tabindex="0" aria-label="A planet lit by its star. Drag or use the arrow keys to go round it; the wheel, plus and minus bring it nearer."></canvas>
+<!-- the first world, saved: it is seen at once, and the live one takes its place. The words are checked against the code by door.test.mjs -->
+<div id="still" aria-hidden="true"><img src="assets/img/exomania/first.webp" alt="" width="1400" height="1400"></div>
+<p class="st-nogl">This world is drawn by the graphics card, and this browser does not offer it. The survey lists every planet: <a href="exomania-survey.html">open it</a>.</p>
+<section id="who" aria-live="polite"><h2 id="name">TOI-700 d</h2><p id="what">1.1 times as wide as Earth, 269 K, one face always to its star. Warm enough for a sea.</p><p id="fast">An invented map, with heights drawn taller than real ones</p><button type="button" id="meter" aria-pressed="false">Exposure opened 0.8 stops</button></section>
+<script>{ const p = new URLSearchParams(location.search).get('p'); if (p && p.toLowerCase() !== 'toi-700 d') { document.getElementById('still').hidden = true; for (const id of ['name', 'what', 'fast', 'meter']) document.getElementById(id).textContent = ''; } }</script>
+<nav id="rooms" aria-label="The other rooms of Exomania"><a class="st-mark" data-room="survey" href="exomania-survey.html?p=TOI-700%20d">Survey</a><a class="st-mark" data-room="clocks" href="exomania.html?planet=TOI-700%20d">Clocks</a><a class="st-mark" href="exomania-air.html">Air</a></nav>
+<div id="kinds" role="group" aria-label="Which worlds"><button type="button" data-kind="rocks" aria-pressed="true">Rocky</button><button type="button" data-kind="giants" aria-pressed="false">Giant</button></div>
+<nav id="foot" aria-label="Worlds, each strip at one scale"><button type="button" id="other">Another</button></nav>
+<script type="module" src="assets/js/giant/main.js"></script>
+</body>
+</html>

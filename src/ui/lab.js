@@ -34,8 +34,8 @@
     },
     {
       name: 'Exomania', tag: 'exoplanet survey',
-      blurb: 'A starship-window survey of real Kepler exoplanets — each world ray-traced from its own measured radius, temperature and host star, live in WebGL.',
-      href: 'labs/exomania.html',
+      blurb: 'Go round a planet of another star. Each world is drawn live from its measured size, its temperature and the light of its star; the maps and the clouds are invented, and the page says so.',
+      href: 'labs/exomania-worlds.html',
     },
     {
       name: 'Black Hole', tag: 'general relativity',
