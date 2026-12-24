@@ -1,7 +1,7 @@
 // node labs/assets/js/giant/dive.test.mjs : the fall into Jupiter against what the Galileo probe measured
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { airAt, shipAt, fall, readings, barAt, bands, where, way, flash, thunder, STROKES, TOP, END, PUSH, SECONDS, DECKS } from './dive.js';
+import { airAt, shipAt, fall, readings, barAt, bands, where, way, flash, thunder, easing, FINE, SLOW, STROKES, TOP, END, PUSH, SECONDS, DECKS } from './dive.js';
 let ok = 0; const test = (name, f) => { f(); ok++; console.log('ok', name); }, near = (a, b, share, what = '') => assert(Math.abs(a / b - 1) <= share, `${what} ${a} is not ${b} within ${share * 100}%`);
 test('at 22 bar it is as hot and as deep as the probe found: 429 K, 133 km, within 5%', () => { const a = airAt(22); near(a.T, 429, 0.05, 'T'); near(a.depth / 1000, 133, 0.05, 'depth'); });
 test('the air at 1 bar is where depth starts, and it is colder and higher above', () => { assert.equal(airAt(1).depth, 0); assert(airAt(0.5).depth < 0 && airAt(0.5).T < 166); });
@@ -34,5 +34,14 @@ test('lightning strikes in the water cloud and under it, softly: never two at on
   let rises = 0, last = 0; for (let t = 0; t <= SECONDS; t += 0.01) { const k = flash(t)[3]; if (k > 1 && last <= 1) rises++; last = k; } assert.equal(rises, STROKES.length);
 });
 test('thunder follows its lightning by its distance over the speed of sound, and most of it is heard before the fall ends', () => { const f = fall(), h = thunder(f); h.forEach(([t, km], i) => { const s = f.at(STROKES[i][0]); near((t - STROKES[i][0]) * f.faster * s.c, km * 1000, 1e-9); assert(km > 14 && km < 40, `${km}`); assert(t - STROKES[i][0] > 1.5 && t - STROKES[i][0] < 6); }); assert(h.filter(x => x[0] < SECONDS).length >= 5); console.log('   thunder after', h.map(([t, km], i) => `${(t - STROKES[i][0]).toFixed(1)} s (${km.toFixed(0)} km)`).join(', ')); });
+test('a machine that keeps up draws at the first choice, and one that cannot goes down one rung at a time and stays there', () => {
+  const run = (ms, n, e = easing()) => { let r = 0; for (let i = 0; i < n; i++) r = e(ms); return [r, e]; };
+  assert.equal(run(SLOW, 400)[0], 0); assert.equal(run(33.4, 400)[0], 0); assert.equal(run(SLOW + 0.5, 19)[0], 0); assert.equal(run(SLOW + 0.5, 20)[0], 1); assert.equal(run(SLOW + 0.5, 40)[0], 2);
+  const [low, e] = run(80, 400); assert.equal(low, FINE.length - 1); assert.equal(run(8, 400, e)[0], low);
+  assert.equal(run(500, 3)[0], 0); assert.equal(run(500, 4)[0], 1);                    // a very slow one is not asked for twenty frames
+  const f = easing(); for (let i = 0; i < 400; i++) assert.equal(f(i % 5 ? 16.7 : 120), 0);      // single hitches do not count
+  const g = easing(); for (let i = 0; i < 40; i++) assert.equal(g(2001), 0);                      // neither does a page that slept
+  for (let i = 1; i < FINE.length; i++) assert(FINE[i][0] < FINE[i - 1][0] && FINE[i][1] < FINE[i - 1][1]);
+});
 test('the page quotes the numbers the code gives', () => { const src = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), a = airAt(22); assert(src.includes(`it gives ${Math.round(a.T)} K and ${Math.round(a.depth / 1000)} km`), `${a.T} ${a.depth}`); assert.equal(Math.round(fall().faster), 6); });
 const f = fall(); console.log('   real minutes', (f.whole / 60).toFixed(1), 'times faster', f.faster.toFixed(1), '\n  ', [0, 10, 20, 35, 50, 70].map(t => { const s = f.at(t); return `${t}s ${s.p.toFixed(2)}bar ${s.T.toFixed(0)}K ${s.rail.toFixed(0)}/${s.hollow.toFixed(0)}Hz`; }).join('\n   ')); console.log(`${ok} pass`);
