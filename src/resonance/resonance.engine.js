@@ -282,8 +282,8 @@
   }
 
   // ── Engine factory ────────────────────────────────────────────────────
-  function create(profileKey){
-    const rand    = prng(Date.now() & 0xFFFF);
+  function create(profileKey, seed = Date.now() & 0xFFFF){      // the same seed draws the same stream
+    const rand    = prng(seed);
     let profile   = CFG.PROFILES[profileKey] || CFG.PROFILES[CFG.DEFAULT_PROFILE];
     const sim     = makeSimulator(() => profile, rand);
     const spectral= makeSpectral();
