@@ -267,5 +267,5 @@ if (st) {
   document.addEventListener('visibilitychange', () => { if (document.hidden || !settled) return; recall(); if (kind === 'now') crossers(); });
   show(q.get('p') || FIRST);
 }
-window.lab = { st, cam, show, wait, ours(name) { next = rockOf(OURS[name]); }, get ready() { return !!w && !next && !todo.length && warm >= WARM && open >= 1; }, get w() { return w; }, raw(v) { raw = v ? 1 : 0; }, bake(v) { bake = v; Object.assign(cam, { r: 1.2, k: 1.2, y: cam.yaw, p: cam.pitch, vy: 0 }); spin = w.from ? w.from[0] : spin; }, same(v) { same = v; meterWords(); },
+window.lab = { st, cam, show, wait, enter, get ship() { return ship; }, ours(name) { next = rockOf(OURS[name]); }, get ready() { return !!w && !next && !todo.length && warm >= WARM && open >= 1; }, get w() { return w; }, raw(v) { raw = v ? 1 : 0; }, bake(v) { bake = v; Object.assign(cam, { r: 1.2, k: 1.2, y: cam.yaw, p: cam.pitch, vy: 0 }); spin = w.from ? w.from[0] : spin; }, same(v) { same = v; meterWords(); },
   look(yaw, pitch, r) { cam.yaw = cam.y = yaw * Math.PI / 180; cam.pitch = cam.p = pitch; cam.vy = 0; if (r) cam.r = cam.k = r; } };
