@@ -155,16 +155,14 @@
   <button type="button" class="ar-close">Close</button>
   <section class="inside" id="inside" data-screen-label="02 mission">
       <div class="mission-lead">
-        <div class="ml-eyebrow"><span class="ml-num">02</span> · what's inside</div>
-        <h2 class="ml-thesis">AI is pitched as magic or dismissed as autocomplete. The truth sits between — a probabilistic node you wire into a program, where the real work is the <span class="em">system you build around it</span>.</h2>
-        <div class="ml-sig">demystify <span class="sep">·</span> don't dunk <span class="sep">·</span> keep the wonder</div>
+        <h2 class="ml-thesis">By itself, a model does one thing: it guesses the next word, then the one after.</h2>
       </div>
 
       <!-- the node itself, made visible: a model's raw output as a live signal -->
       <div class="mission-model">
         <div class="mm-head">
-          <span class="mm-title">the node, made visible</span>
-          <span class="mm-sub">a simulated token stream, in four rhythms typical of real models. everything else on this site is the program around it</span>
+          <span class="mm-title">Words as they arrive</span>
+          <span class="mm-sub">A simulated stream, in four rhythms typical of real models.</span>
         </div>
         <div class="rs-controls">
           <span class="rs-ctl-label">profile</span>
@@ -188,16 +186,16 @@
       <!-- was / wasn't / can be — legible, no dust -->
       <div class="mission-triptych">
         <figure class="mt-cell">
-          <figcaption><span class="mt-zone mt-was">was</span></figcaption>
-          <p>Rules we wrote, then learned from data instead — knowable machinery: weights, attention, next-token probability over a compressed map of human text. No ghost in it. That it works anyway is the marvel.</p>
+          <figcaption><span class="mt-zone mt-was">what it is made of</span></figcaption>
+          <p>People wrote the rules first. Then the rules were learned from data: weights, attention, and a probability for every next word over a compressed map of human text. All of it can be opened and read. That it works this well is the marvel.</p>
         </figure>
         <figure class="mt-cell">
-          <figcaption><span class="mt-zone mt-wasnt">wasn't</span></figcaption>
-          <p>Not a mind in a box. The model alone completes text — it doesn't remember, act, or hold a goal. What looked like agency was the architecture around it; strip that and the agency goes.</p>
+          <figcaption><span class="mt-zone mt-wasnt">what it lacks</span></figcaption>
+          <p>Alone, a model completes text. It remembers nothing between calls, takes no action and holds no goal. What looked like agency was the program around it. Take that away and the agency goes.</p>
         </figure>
         <figure class="mt-cell mt-canbe">
-          <figcaption><span class="mt-zone mt-can">can be</span></figcaption>
-          <p>Wire that node into memory, tools, feedback, recovery — and behaviour appears that none of the parts have alone. The question isn't "does it think"; it's which structures let it grow without collapsing.</p>
+          <figcaption><span class="mt-zone mt-can">what it can become</span></figcaption>
+          <p>Wire it to memory, tools, feedback and recovery, and it does what none of the parts can do alone. The useful question is which structures let it grow without collapsing.</p>
         </figure>
       </div>
     </section>
@@ -208,7 +206,7 @@
     <div class="arch-head" data-reveal>
       <div class="ttl">the architecture</div>
       <div class="sub">autonomous entity architecture (AEA)</div>
-      <p class="intro">The minimum viable shape an AI system must contain to run itself — to keep improving without an operator, and without falling apart. Not a tool I use: a <span class="em">framework for understanding what AI actually is</span>. Read it in plain words on the left; turn the structure on the right and switch on a layer to go deeper.</p>
+      <p class="intro">The least an AI system must contain to run itself, to keep improving without an operator and to stay whole while it does. The plain words are on the left. Turn the structure on the right, and switch on a layer to go deeper.</p>
       <div class="arch-status">
         <span class="pill"><span class="v">v0.2</span></span>
         <span class="pill">39 versions</span>
@@ -222,15 +220,15 @@
     <div class="aea-panel" data-reveal>
       <div class="aea-text">
         <h1 class="at-h1">what makes AI run itself</h1>
-        <p class="at-lede">A model on its own is just <b>very good autocomplete</b> — it guesses the next word. No memory, no actions, no decisions. <span class="g">An "entity" is everything you wire around it</span> so it can remember, act, decide, and improve. This is the map of that wiring.</p>
-        <p class="at-law">THE ONE IDEA — watch what it does, freeze the parts that repeat into code, shrink the cost to almost nothing. Make the hidden parts visible, then drive the waste toward zero.</p>
+        <p class="at-lede">A model on its own is <b>very good autocomplete</b>: it guesses the next word. It has no memory, takes no actions and makes no decisions. <span class="g">An "entity" is everything you wire around it</span> so that it can remember, act, decide and improve. This is the map of that wiring.</p>
+        <p class="at-law">The one idea: watch what it does, freeze the parts that repeat into code, and shrink the cost to almost nothing.</p>
         <h2 class="at-h2">five questions that place any AI</h2>
-        <div class="at-row"><b>PATH</b> — <span class="d">who decides the next step — you, or it?</span></div>
-        <div class="at-row"><b>MULTIPLICITY</b> — <span class="d">one AI, or several working together?</span></div>
-        <div class="at-row"><b>ABSTRACTION</b> — <span class="d">what can it reach beyond its own words — memory? tools? writing its own tools?</span></div>
-        <div class="at-row"><b>pROMPTING</b> — <span class="d">how is it told what to do?</span></div>
-        <div class="at-row"><b>aSYNC</b> — <span class="d">does it wait in lockstep, or run on its own clock?</span></div>
-        <div class="at-mini">each question has levels, from "barely" to "fully on its own." The gold rung is the highest level actually proven — not just hoped for.</div>
+        <div class="at-row"><b>PATH</b>: <span class="d">who decides the next step, you or it?</span></div>
+        <div class="at-row"><b>MULTIPLICITY</b>: <span class="d">one AI, or several working together?</span></div>
+        <div class="at-row"><b>ABSTRACTION</b>: <span class="d">what can it reach beyond its own words: a memory, tools, tools it writes itself?</span></div>
+        <div class="at-row"><b>pROMPTING</b>: <span class="d">how is it told what to do?</span></div>
+        <div class="at-row"><b>aSYNC</b>: <span class="d">does it wait in lockstep, or run on its own clock?</span></div>
+        <div class="at-mini">each question has levels, from "barely" to "fully on its own." The gold rung is the highest level proven so far.</div>
         <h2 class="at-h2">ten parts it can't live without</h2>
         <div class="at-row"><span class="d">take any one away and the whole thing falls apart:</span></div>
         <div class="at-row">somewhere to run · a clear goal · turning repeated work into code · falling back to the model when something's new · building its own next version · knowing what it's made of · sensing when it's stuck · a way past the wall · lines it must never cross · a path to roll back</div>
@@ -242,7 +240,7 @@
       <div class="aea-stage" id="aeaMount"></div>
     </div>
 
-    <div class="cracks-head" data-reveal>open cracks <span class="ch-note">— the honest edges, and the direction I'm taking on each</span></div>
+    <div class="cracks-head" data-reveal>open cracks <span class="ch-note">where the framework is unfinished, and the direction I'm taking on each</span></div>
     <div class="cracks" data-reveal>
       <div class="crack">
         <div class="ckey">identity <span class="cstate">(open)</span></div>
