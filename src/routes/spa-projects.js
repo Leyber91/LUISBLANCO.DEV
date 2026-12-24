@@ -13,8 +13,18 @@
   function init(scope){
     const box = scope.querySelector('.pj-win'); if(!box) return;
     const list = box.querySelector('.win-list'), line = box.querySelector('.win-line'), act = box.querySelector('.win-act'); let dust = null, cur = -1;
-    const names = P.map((p, i) => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = p.name; li.append(b); list.append(li);
-      for(const e of ['pointerenter', 'focus', 'click']) b.addEventListener(e, () => show(i)); return b; });
+    const names = P.map((p, i) => {
+      const li = document.createElement('li'), b = document.createElement('button'), name = document.createElement('span');
+      b.type = 'button'; name.textContent = p.name;
+      // A compound name can break at its capitals without changing the text read or copied.
+      const parts = p.name.split(/(?<=[a-z])(?=[A-Z])/);
+      if(parts.length > 1){
+        name.textContent = parts[0];
+        for(const part of parts.slice(1)) name.append(document.createElement('wbr'), document.createTextNode(part));
+      }
+      b.append(name); li.append(b); list.append(li);
+      for(const e of ['pointerenter', 'focus', 'click']) b.addEventListener(e, () => show(i)); return b;
+    });
     function show(i){
       if(i === cur) return; cur = i; const p = P[i];
       names.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); line.textContent = p.line; act.textContent = '';

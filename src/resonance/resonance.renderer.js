@@ -98,7 +98,7 @@
   function drawTokenStream(ctx, sig, x, y, w, h){
     panelBg(ctx, x, y, w, h);
     hdrBg(ctx, x, y, w);
-    lbl(ctx, 'TOKEN STREAM', x + 8, y + 13, 8, C.textBright);
+    lbl(ctx, 'TOKEN STREAM, SIMULATED', x + 8, y + 13, 8, C.textBright);
     lbl(ctx, sig.profile_label, x + w - 8, y + 13, 8, sig.color, 'right');
 
     const stream = sig.token_stream || [];
@@ -245,7 +245,7 @@
     // metrics
     const mean = sig.timing_pattern.mean_interval.toFixed(0);
     const coh  = (sig.radar.coherence * 100).toFixed(0);
-    lbl(ctx, `Dom.Freq · ${(sig.radar.processing * 10).toFixed(2)}Hz`, x + 8, y + h - 2, 7, C.text);
+    lbl(ctx, sig.beat ? `strongest beat every ${sig.beat.toFixed(0)} tokens` : 'listening', x + 8, y + h - 2, 7, C.text);
     lbl(ctx, `Coh ${coh}%`, x + w - 8, y + h - 2, 7, sig.color, 'right');
   }
 
@@ -253,7 +253,7 @@
   function drawRadar(ctx, sig, x, y, w, h){
     panelBg(ctx, x, y, w, h);
     hdrBg(ctx, x, y, w);
-    lbl(ctx, 'COGNITIVE RADAR', x + 8, y + 13, 8, C.textBright);
+    lbl(ctx, 'TIMING RADAR', x + 8, y + 13, 8, C.textBright);
 
     const radar  = sig.radar;
     const vals   = AXES.map(a => radar[a.id] || 0);
@@ -337,7 +337,7 @@
     const frac = Math.max(0, Math.min(1, hp / 100));
 
     // HEALTH label + value
-    lbl(ctx, 'HEALTH', x + 10, y + 14, 8, C.text);
+    lbl(ctx, 'EVENNESS', x + 10, y + 14, 8, C.text);
     glow(ctx, sig.glow, 6);
     lbl(ctx, hp.toFixed(0) + '%', x + 76, y + 14, 9, sig.color);
     noGlow(ctx);
@@ -348,7 +348,7 @@
     ctx.fillRect(barX, barY, barW, barH);
     // fill
     glow(ctx, sig.glow, 8);
-    ctx.fillStyle = hp > 65 ? sig.color : hp > 35 ? '#C07830' : '#8B3A3A';
+    ctx.fillStyle = sig.color;
     ctx.fillRect(barX, barY, barW * frac, barH);
     noGlow(ctx);
     ctx.strokeStyle = C.border;

@@ -27,7 +27,7 @@ vec3 shape(int n){
   float f=fract(a2+uTime*.045), th=floor(a4*14.), w=.26*sin(f*3.14159)+.012, an=th*.4488+f*5.; vec3 m=c*(1.-f), s=normalize(vec3(-c.y,c.x,0.));
   return m+s*(cos(an)*w+g1*sp*.4)+vec3(0.,0.,sin(an)*w+g2*sp*.4);
 }`;
-  window.LB_SHAPES.about = { glsl, angle: [[.25, .62], [.4, .50], [.3, .95], [.2, .46]], view: { D: 5.3, mx: .71, my: .5 }, phone: { D: 7.8, mx: .5, my: .735 } };
+  window.LB_SHAPES.about = { glsl, angle: [[.25, .62], [.4, .50], [.3, .95], [.2, .46]], view: { D: 5.3, mx: .5, my: .53 }, phone: { D: 7.8, mx: .5, my: .5 } };
 
   /* the sea under the light, for the last window; a press sends a ring across it */
   const sea = `

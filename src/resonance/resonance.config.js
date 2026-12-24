@@ -88,7 +88,7 @@
       ['The','system','observes','its','own','token','stream','as','a','signal','.'],
       ['Sparse','attention','reduces','the','quadratic','cost','of','long','contexts','.'],
       ['The','prompt','seeds','the','generation','path','with','intent','.'],
-      ['Model','confidence','correlates','with','output','fluency','and','rhythm','.'],
+      ['The','gap','before','a','token','depends','on','the','machine','too','.'],
       ['Semantic','density','rises','in','knowledge-dense','passages','.'],
       ['The','agent','composes','its','next','action','step','by','step','.'],
       ['Depth','of','reasoning','trades','against','token','throughput','.'],
@@ -96,8 +96,8 @@
       ['Forking','paths','are','scored','and','pruned','by','the','verifier','.'],
       ['Memory','is','serialised','back','into','the','context','string','.'],
       ['Navigation','through','latent','space','defines','the','final','output','.'],
-      ['Each','pause','is','a','deliberate','gap','—','the','model','is','thinking','.'],
-      ['A','burst','of','tokens','signals','high-confidence','decoding','in','progress','.'],
+      ['A','pause','is','a','gap','in','the','stream',',','long','or','short','.'],
+      ['A','burst','can','come','from','several','tokens','sent','in','one','packet','.'],
     ],
     // ── flat fallback vocab (legacy compat for cached engine builds) ─────────
     TOKEN_VOCAB: [

@@ -99,13 +99,10 @@
   function startSpy(){
     const secs = [...document.querySelectorAll('.plate-sec')];
     if(!('IntersectionObserver' in window) || !secs.length) return;
-    const ratios = new Map();
+    // the section on the middle line of the window is the active one, however tall it or its neighbours are
     const io = new IntersectionObserver(entries=>{
-      entries.forEach(e=> ratios.set(e.target.dataset.sec, e.isIntersecting ? e.intersectionRatio : 0));
-      let best=null, bestR=0;
-      ratios.forEach((r,k)=>{ if(r>bestR){ bestR=r; best=k; } });
-      if(best) setActive(best);
-    },{ threshold:[0, .12, .25, .5, .75] });
+      entries.forEach(e=>{ if(e.isIntersecting) setActive(e.target.dataset.sec); });
+    },{ rootMargin:'-50% 0px -50% 0px' });
     secs.forEach(s=>io.observe(s));
   }
 

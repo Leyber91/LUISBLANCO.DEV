@@ -1,0 +1,21 @@
+// Run: node src/resonance/resonance.test.mjs   The instrument draws the stream its button names, and the page says what the numbers are.
+import { readFileSync } from 'node:fs'; import assert from 'node:assert/strict';
+const at = p => new URL(p, import.meta.url), read = p => readFileSync(at(p), 'utf8'), w = {};
+for (const f of ['config', 'engine']) new Function('window', read(`./resonance.${f}.js`))(w);
+const { CONFIG: C, Engine } = w.RESONANCE, page = read('../../index.html'), keys = Object.keys(C.PROFILES);
+// what a profile's own numbers make the average gap and the share of tokens in bursts
+const inBurst = p => 1 + (1 + p.burst_len) / 2, share = p => p.burst_prob * inBurst(p) / (1 - p.burst_prob + p.burst_prob * inBurst(p));
+const expected = p => (p.burst_prob * inBurst(p) * 0.35 * p.mean_ms + p.pause_prob * (p.pause_ms[0] + p.pause_ms[1]) / 2 + (1 - p.burst_prob - p.pause_prob) * p.mean_ms) / (1 - p.burst_prob + p.burst_prob * inBurst(p));
+let done = 0; const test = (name, run) => { run(); done++; console.log('ok', name); };
+const play = (e, ticks) => { const s = []; for (let i = 0; i < ticks; i++) { e.tick(16); if (i > 600) s.push(e.getSignature()); } return s; }, mean = (s, f) => s.reduce((a, x) => a + f(x), 0) / s.length;
+const seen = {}, one = Engine.create('council', 7); for (const k of [...keys, 'council']) { one.setProfile(k); (seen[k] ||= []).push(play(one, 5000)); }
+test('each button draws its own stream, whichever was pressed before it', () => { const gap = k => mean(seen[k][0], s => s.timing_pattern.mean_interval), g = keys.map(gap); g.forEach((x, i) => { const p = C.PROFILES[keys[i]]; assert(Math.abs(x / expected(p) - 1) < 0.12, `${keys[i]} ${x.toFixed(0)} ms, expected ${expected(p).toFixed(0)}`); assert(!i || x > g[i - 1] * 1.2, `${keys[i]} is slower than ${keys[i - 1]}`); }); console.log('   mean gap', keys.map((k, i) => `${k} ${g[i].toFixed(0)} ms`).join(', ')); assert(Math.abs(mean(seen.council[1], s => s.timing_pattern.mean_interval) / g[keys.indexOf('council')] - 1) < 0.15); });
+test('the radar compares the four on one scale', () => { const r = keys.map(k => mean(seen[k][0], s => s.radar.processing)); r.forEach((x, i) => assert(!i || x < r[i - 1], keys[i])); for (const k of keys) for (const s of seen[k][0]) { for (const v of Object.values(s.radar)) assert(v >= 0 && v <= 1); assert(s.health >= 0 && s.health <= 100); } });
+test('the beat is a real period of the spectrum: from 2 tokens to the whole window', () => { for (const k of keys) for (const s of seen[k][0]) assert(s.beat > 2 && s.beat <= C.SPECTRAL.FFT_SIZE, `${s.beat}`); });
+test('a change of stream carries nothing over', () => { const e = Engine.create('deep', 7); play(e, 2000); e.setProfile('lightning'); assert.equal(e.getSignature().timing_pattern.mean_interval, C.PROFILES.lightning.mean_ms); let i = 0; while (!e.getSignature().beat && i++ < 500) e.tick(16); assert(e.getSignature().timing_pattern.mean_interval < C.PROFILES.deep.mean_ms); });
+test('the window a visitor opens quotes the timings the code uses, and calls them simulated', () => {
+  const win = page.split('ar-model"')[1].split('</dialog>')[0]; for (const k of keys) { const p = C.PROFILES[k], line = win.split(`<b>${p.label}</b>`)[1].split('</span>')[0]; assert(line.startsWith(` ${p.mean_ms} ms apart`), k); const up = line.match(/pauses up to ([\d.]+) s/); if (k === 'lightning') assert(line.includes('half in bursts three times as fast')); else assert.equal(up[1], (p.pause_ms[1] / 1000).toFixed(1)); }
+  assert(/A simulated stream at two fifths of its speed.*chosen by hand/.test(win));
+});
+test('the older block kept in the page says the same', () => { for (const k of keys) { const p = C.PROFILES[k], line = page.split(`"rs-leg-key">${p.label}<`)[1].split('</div>')[0]; assert(line.includes(`>${p.mean_ms} ms between tokens`), k); const up = line.match(/pauses up to ([\d.]+) s/); if (k === 'lightning') { assert(Math.abs(share(p) - 0.5) < 0.05 && line.includes('half of them arrive in bursts three times as fast')); assert.equal(Math.round(1 / 0.35), 3); } else assert.equal(up[1], (p.pause_ms[1] / 1000).toFixed(1)); } assert(page.includes('The four streams are simulated')); assert.equal(C.SIM_SPEED, 0.4); assert(page.includes('two fifths of their speed')); });
+console.log(`${done} pass`);

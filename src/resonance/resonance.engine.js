@@ -37,19 +37,15 @@
   }
 
   // ── TokenStreamSimulator ───────────────────────────────────────────────
-  // Produces a stream of inter-token intervals (ms) from a model profile.
+  // Produces a stream of inter-token intervals (ms) from the profile in force.
+  // `now` is asked at every token, so a change of profile is heard at once.
   // Returns the interval of the next token when budget (virtualMs) exhausted.
-  function makeSimulator(profile, rand){
+  function makeSimulator(now, rand){
     let budget   = 0;   // virtual ms until next token fires
     let inBurst  = 0;   // remaining burst tokens
-    let inPause  = 0;   // virtual ms remaining in pause
 
     function nextInterval(){
-      if(inPause > 0){
-        const amt = Math.min(inPause, profile.mean_ms * 3);
-        inPause -= amt;
-        return amt;
-      }
+      const profile = now();
       if(inBurst > 0){
         inBurst--;
         return Math.max(8, gauss(rand, profile.mean_ms * 0.35, profile.std_ms * 0.3));
@@ -57,8 +53,7 @@
       const r = rand();
       if(r < profile.pause_prob){
         const lo = profile.pause_ms[0], hi = profile.pause_ms[1];
-        inPause = lo + rand() * (hi - lo);
-        return inPause;
+        return lo + rand() * (hi - lo);
       }
       if(r < profile.pause_prob + profile.burst_prob){
         inBurst = Math.round(1 + rand() * (profile.burst_len - 1));
@@ -79,7 +74,7 @@
         }
         return fired;
       },
-      reset(){ budget = 0; inBurst = 0; inPause = 0; },
+      reset(){ budget = 0; inBurst = 0; },
     };
   }
 
@@ -186,6 +181,8 @@
     return { push, detect, reset };
   }
 
+  const MEANS = Object.values(CFG.PROFILES).map(p => p.mean_ms), FASTEST = Math.min(...MEANS), SLOWEST = Math.max(...MEANS);
+
   // ── RadarComputer ─────────────────────────────────────────────────────
   // Maps spectral metrics + timing stats to the 6 Cognitive Radar axes.
   // All output values are in [0, 1].
@@ -208,14 +205,14 @@
 
     const { domFreq, bandwidth, complexity } = spectral;
 
-    // Processing: high token rate → high processing score
-    const processing   = Math.min(1, profileMean / Math.max(1, mean));
+    // Processing: tokens per second, against the fastest profile (one scale for all, so the four can be compared)
+    const processing   = Math.min(1, FASTEST / Math.max(1, mean));
     // Latency: inverse of mean interval (fast = high latency score here means low latency)
-    const latency      = 1 - Math.min(1, mean / (profileMean * 2));
+    const latency      = 1 - Math.min(1, mean / (SLOWEST * 2));
     // Throughput: sustained rate (penalised by pauses)
     const throughput   = Math.max(0, processing * (1 - pauseFrac));
     // Coherence: rhythmic regularity; low CV = high coherence
-    const coherence    = Math.max(0, 1 - Math.min(1, cv * 1.5));
+    const coherence    = 1 / (1 + cv);
     // Efficiency: signal energy vs pause energy (non-pause intervals / total)
     const efficiency   = 1 - pauseFrac;
     // Stochasticity: measured non-determinism via spectral complexity + CV
@@ -231,11 +228,9 @@
     const a = CFG.SPECTRAL.HEALTH_ALPHA;
     function update(radar, spectral){
       const raw = (
-        radar.coherence   * 30 +
-        radar.efficiency  * 25 +
-        radar.throughput  * 20 +
-        (1 - spectral.complexity) * 15 +
-        radar.processing  * 10
+        radar.coherence   * 45 +
+        radar.efficiency  * 35 +
+        (1 - spectral.complexity) * 20      // speed is left out: a slow stream can be an even one
       );
       health = health + a * (raw - health);
       return health;
@@ -287,10 +282,10 @@
   }
 
   // ── Engine factory ────────────────────────────────────────────────────
-  function create(profileKey){
-    const rand    = prng(Date.now() & 0xFFFF);
+  function create(profileKey, seed = Date.now() & 0xFFFF){      // the same seed draws the same stream
+    const rand    = prng(seed);
     let profile   = CFG.PROFILES[profileKey] || CFG.PROFILES[CFG.DEFAULT_PROFILE];
-    const sim     = makeSimulator(profile, rand);
+    const sim     = makeSimulator(() => profile, rand);
     const spectral= makeSpectral();
     const bursts  = makeBurstDetector(SP.HISTORY_LEN);
     const health  = makeHealth();
@@ -310,6 +305,7 @@
         confidence_flow:   0.5,
         energy_density:    0,
         resonance_potential: 0,
+        beat: 0,
         radar: { processing:0, latency:0, throughput:0, coherence:0, efficiency:0, stochasticity:0 },
         health: 50,
         energy_type: p.energy_type,
@@ -367,6 +363,7 @@
         confidence_flow,
         energy_density,
         resonance_potential,
+        beat: sp.domFreq > 0 ? 2 / sp.domFreq : 0,      // the strongest rhythm, in tokens from one beat to the next
         radar,
         health: hp,
         energy_type:  profile.energy_type,
@@ -385,7 +382,7 @@
       const p = CFG.PROFILES[key];
       if(!p) return;
       profile = p;
-      sim.reset(); words.reset();
+      sim.reset(); words.reset(); spectral.reset(); bursts.reset(); health.reset(); intervalHistory.length = 0;      // nothing of the last stream is measured as this one
       signature = _emptySignature(p);
     }
 
