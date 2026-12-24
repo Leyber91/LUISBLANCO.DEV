@@ -32,7 +32,8 @@ export function renderPlot(svg, data, opts) {
   const { W, H, mini = false, sel, cmp, onPick, showBase = true, showBand = true, yLabel = 'distortion' } = opts;
   while (svg.firstChild) svg.removeChild(svg.firstChild);
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const m = mini ? { l: 30, r: 8, t: 8, b: 24 } : { l: 52, r: 16, t: W < 600 ? 40 : 14, b: 44 };
+  // the mini plot's right margin holds half of its last tick label, centred on the edge: at 8 px "0.6" was cut (2026-12-24)
+  const m = mini ? { l: 30, r: 14, t: 8, b: 24 } : { l: 52, r: 16, t: W < 600 ? 40 : 14, b: 44 };
   const xs = data.points.map((p) => p.x).concat(data.floor ? [data.floor.x] : []);
   const xMax = Math.max(0.2, Math.min(1.6, Math.ceil((Math.max(...xs, 0.2) * 1.12) * 10) / 10));
   const X = (x) => m.l + (Math.min(x, xMax) / xMax) * (W - m.l - m.r);
