@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Primordial Seed — a kernel that writes its own rules</title>
+<title>Primordial Seed: a kernel that writes its own rules</title>
 <meta name="description" content="One symbol and four rules, rewritten all at once each generation (a Lindenmayer system), until a whole structure unfolds. The seed then finds a motif it keeps repeating, turns it into a new rule and reuses it, so the growth gets cheaper. The picture is the deterministic output of rules you can read, with no model and no network." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,7 +26,7 @@
   h1{font-size:27px;line-height:1.08;letter-spacing:-.01em;font-weight:600} h1 .lo{color:var(--blue)}
   .sub{font-size:12px;line-height:1.5;color:#97A2AB;max-width:88ch;margin-top:7px}
   .cols{display:grid;grid-template-columns:300px 1fr 312px;gap:22px;min-height:0;align-items:stretch}
-  .panel{pointer-events:auto;border:1px solid var(--hair);background:var(--panel);backdrop-filter:blur(3px);padding:15px 16px;display:flex;flex-direction:column;min-height:0}
+  .panel{pointer-events:auto;border:1px solid var(--hair);background:var(--panel);padding:15px 16px;display:flex;flex-direction:column;min-height:0}
   .pt{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
   /* left console */
   .row{display:flex;flex-direction:column;gap:5px;margin-bottom:13px}
@@ -89,12 +89,12 @@
   <div class="bar">
     <div class="left"><button class="back" id="back" type="button">&larr; back</button>
       <div class="label">PRIMORDIAL SEED <span class="on">/ ouroboros line</span></div></div>
-    <div class="brand">THE LAB — <b>L212</b></div>
+    <div class="brand">THE LAB &middot; <b>L212</b></div>
   </div>
   <div class="head">
     <div class="kick">the kernel that grows itself</div>
     <h1>A seed that <span class="lo">writes its own rules.</span></h1>
-    <p class="sub">One symbol, four rules, no orchestrator. Each generation every symbol is rewritten at once (a Lindenmayer system) until a whole structure unfolds. Then it does what no fractal does: it finds a motif it keeps repeating, crystallises that motif into a NEW rule, and reuses it — and the growth gets cheaper. The picture is nothing but the deterministic output of the rules you can see. No model. No network.</p>
+    <p class="sub">One symbol, four rules, no orchestrator. Each generation every symbol is rewritten at once (a Lindenmayer system) until a whole structure unfolds. Then it does what no fractal does: it finds a motif it keeps repeating, crystallises that motif into a NEW rule, and reuses it, so the growth gets cheaper. The picture is nothing but the deterministic output of the rules you can see. No model. No network.</p>
   </div>
   <div class="cols">
     <!-- left: the seed console -->
@@ -345,7 +345,7 @@
     el('r_ops').textContent=fmt(g.ops);
     el('r_ent').innerHTML=g.ent.toFixed(2)+' <small>bits</small>';
     var pl=plateau();
-    el('r_ceil').textContent= S.cur>=MAX_GEN? 'ceiling · max depth reached' : (pl? 'ceiling · entropy plateau — stop growing' : 'growing · no plateau');
+    el('r_ceil').textContent= S.cur>=MAX_GEN? 'ceiling · max depth reached' : (pl? 'ceiling · entropy plateau, stop growing' : 'growing · no plateau');
     el('r_ceil').className='ceil'+(pl||S.cur>=MAX_GEN?' plateau':'');
     el('genin').value=S.cur;
     // scrubber
@@ -371,7 +371,7 @@
       host.appendChild(d);
     });
     if(!minted.length){ var e=document.createElement('div'); e.className='empty';
-      e.textContent='no crystallised rules yet — grow a few generations, then press crystallise to lock the recurring motif that saves the most symbols into a reusable skill.'; host.appendChild(e); }
+      e.textContent='no crystallised rules yet: grow a few generations, then press crystallise to lock the recurring motif that saves the most symbols into a reusable skill.'; host.appendChild(e); }
     el('rl_count').textContent='· '+baseKeys.length+' base + '+minted.length+' built';
   }
   function esc(s){ return s.replace(/[<>&]/g,function(c){return({'<':'&lt;','>':'&gt;','&':'&amp;'})[c];}); }
@@ -384,7 +384,7 @@
     var guard=0;
     while(guard++<MAX_GEN){ if(!grow()) break; if(plateau()) break; }   // grow to the ceiling first,
     crystallise(); crystallise(); crystallise();                        // then crystallise the mature structure
-    syncAfter();                                                        // (distinct, composing skills — like the poster)
+    syncAfter();                                                        // (distinct, composing skills, like the poster)
   });
   el('axiom').addEventListener('change',function(){ S.axiom=el('axiom').value||'F';
     S.gens=[{str:S.axiom,ops:0,ent:entropy(S.axiom),mint:null}]; S.minted={}; S.mintOrder=0; S.cur=0; syncAfter(); });
