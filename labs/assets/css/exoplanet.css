@@ -206,6 +206,10 @@ a.ref:hover { color: var(--text-bright); }
 .nums tr.ax td { padding-top: 4px; }
 .nums .sw-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; background: var(--star-col, var(--text)); }
 .nums tr.albedo td { padding-top: 0; vertical-align: middle; }
+/* a table too narrow for the wide interval drawing (views/target.js ivWidth) gives its column the narrow drawing's width,
+   and the range what is left, on two lines if it needs them */
+.nums.narrow col.c-iv { width: 66px; }
+.nums.narrow td.pm { white-space: normal; line-height: 14px; }
 .albedo-scale { display: flex; align-items: center; gap: 8px; }
 .albedo-scale input[type=range] { flex: 1; min-width: 80px; }
 .tnotes { margin-top: 4px; font-size: 10px; line-height: 1.5; color: var(--text-dim); }
