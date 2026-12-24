@@ -29,7 +29,7 @@ window.LB_CONCEPTS = [
   { term:"multi-agent", axes:[{axis:"M",level:3},{axis:"S",level:3}],
     explanation:"Role-differentiated and event-driven — Multiplicity L3, Async L3. Several nodes with distinct roles, reacting rather than locked in step." },
   { term:"mixture-of-agents", axes:[{axis:"M",level:3},{axis:"R",level:4}],
-    explanation:"Role-differentiated multiplicity with parameterized prompting — Multiplicity L3, Prompting L4. (See groq_html in projects.)" },
+    explanation:"Role-differentiated multiplicity with parameterized prompting — Multiplicity L3, Prompting L4." },
   { term:"vector search", axes:[{axis:"A",level:2}],
     explanation:"Memory retrieval: Abstraction L2. Embedding lookup as a memory layer for the node." },
   { term:"prompt engineering", axes:[{axis:"R",level:2},{axis:"R",level:3}],
