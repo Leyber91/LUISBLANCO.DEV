@@ -1,31 +1,24 @@
-/* Primordial Seed: determinism by two independent loads, and the minted rules. */
-const read = (f) => ({ gen: f.text('#r_gen'), seg: f.text('#r_seg'), carry: f.text('#r_carry'), rules: f.text('#rl_count') });
+/* Primordial Seed: one number, one world; and a world without an edge that repeats. */
+import { genome, NAMES } from '../../../seed/genome.js';
+import { field } from '../../../seed/field.js';
 
 export const PROBES = {
-  'ps-determinism': {
-    what: 'loading the lab (?still) twice in separate frames and comparing every readout',
-    fails: 'fails if two loads of the same preset disagree on any count',
-    async run(ctx) {
-      const ready = (a) => a.text('#r_seg') && a.text('#r_seg') !== '0';
-      const a = read(await ctx.frame('seed.html?still', { ready }));
-      ctx.runner.disposeFrames();
-      const b = read(await ctx.frame('seed.html?still', { ready }));
-      const same = JSON.stringify(a) === JSON.stringify(b);
-      return { status: 'pass', verdict: same ? 'supported' : 'unsupported', detail: `two loads: generation ${a.gen} and ${b.gen}, segments ${a.seg} and ${b.seg}, carried ${a.carry} and ${b.carry}` };
+  'se-genome': {
+    what: 'growing 200 seeds twice each and comparing every gene',
+    fails: 'unsupported if a seed gives two different worlds, or if two seeds give the same one',
+    async run() {
+      const seen = new Set(); let same = true;
+      for (let s = 1; s <= 200; s++) { const a = genome(s), b = genome(s); if (NAMES.some((k) => a[k] !== b[k])) same = false; seen.add(NAMES.map((k) => a[k]).join()); }
+      return { status: 'pass', verdict: same && seen.size === 200 ? 'supported' : 'unsupported', detail: `200 seeds gave ${seen.size} worlds; the second growth was ${same ? 'identical' : 'different'}` };
     },
   },
-  'ps-minted': {
-    what: 'loading the lab (?still) and counting the rules it crystallised',
-    fails: 'unsupported if no rule is minted; partial while minted rules are frozen and never re-grown',
-    async run(ctx) {
-      const f = await ctx.frame('seed.html?still', { ready: (a) => a.count('#rules .rule') > 0 });
-      const minted = f.count('#rules .rule.cr'), label = f.text('#rl_count');
-      const { text } = await ctx.file('labs/seed.html');
-      const frozen = text.includes('if(S.minted[c]) out.push(c);');
-      return {
-        status: 'pass', verdict: minted === 0 ? 'unsupported' : frozen ? 'partial' : 'supported',
-        detail: `${minted} minted rules (${label.replace(/^·\s*/, '')}); ${frozen ? 'rewrite() copies minted symbols unchanged, so they are frozen' : 'minted symbols are rewritten'}`,
-      };
+  'se-repeats': {
+    what: 'measuring the distance to the wall at 60 places and again four half rooms further on',
+    fails: 'partial while the space repeats; supported if it stops repeating',
+    async run() {
+      const g = genome(3), f = field(g); let worst = 0;
+      for (let i = 0; i < 60; i++) { const p = [i * 0.07 - 2, i * 0.031, 0.4 - i * 0.05]; worst = Math.max(worst, Math.abs(f(...p) - f(p[0] + 4 * g.cx, p[1], p[2]))); }
+      return { status: 'pass', verdict: worst < 1e-6 ? 'partial' : 'supported', detail: `largest difference ${worst.toExponential(1)}: the space has no edge and repeats every ${(4 * g.cx).toFixed(2)} units` };
     },
   },
 };
