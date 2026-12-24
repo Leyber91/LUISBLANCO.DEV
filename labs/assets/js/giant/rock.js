@@ -92,18 +92,18 @@ export function seaLevel(faces, n, share) {
 }
 
 /** A small globe of the same world, lit from the right, as pixels: size n, a disc of radius r. The full map is drawn by the graphics card; this keeps its colours. */
-export function rockBead(w, n, r) {
+export function rockBead(w, n, r, [s0, s1, s2] = [0.72, 0, 0.69]) {
   const px = new Uint8ClampedArray(n * n * 4), e = w.exposure * 1.25, half = n / 2, [a, b, c] = w.from, sea = w.share > 0 ? mix(0.6, -0.9, 1 - w.share) : -9;
   const bump = (x, y, z) => { let s = 0, k = 2.1, v = 0.6; for (let i = 0; i < 4; i++) { s += v * Math.sin(k * x + a + 2.2 * Math.sin(k * 0.8 * z + b)) * Math.sin(k * 1.1 * y + c + 1.7 * Math.sin(k * 0.9 * x + a)); k *= 2.05; v *= 0.62; } return s; };
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const x = (i + 0.5 - half) / r, y = (half - j - 0.5) / r, d = Math.hypot(x, y), cover = clamp((1 - d) * r + 0.5, 0, 1); if (!cover) continue;
-    const z = Math.sqrt(Math.max(0, 1 - d * d)), k = Math.max(0, x * 0.72 + z * 0.69), h = bump(x, y, z), o = (j * n + i) * 4, t = clamp(0.5 + h * 0.6, 0, 1);
-    const frost = w.ice < 1.2 && (w.locked ? Math.sqrt(Math.max(0, 0.5 - 0.5 * (x * 0.72 + z * 0.69))) : Math.abs(y)) > w.ice + 0.05 * h, cloud = w.cloud && !w.deck ? clamp((bump(x * 1.7 + 3, y * 2.6, z * 1.7) - 0.05) * 1.6, 0, 1) * 0.8 : 0;
+    const z = Math.sqrt(Math.max(0, 1 - d * d)), k = Math.max(0, x * s0 + y * s1 + z * s2), h = bump(x, y, z), o = (j * n + i) * 4, t = clamp(0.5 + h * 0.6, 0, 1);
+    const frost = w.ice < 1.2 && (w.locked ? Math.sqrt(Math.max(0, 0.5 - 0.5 * (x * s0 + y * s1 + z * s2))) : Math.abs(y)) > w.ice + 0.05 * h, cloud = w.cloud && !w.deck ? clamp((bump(x * 1.7 + 3, y * 2.6, z * 1.7) - 0.05) * 1.6, 0, 1) * 0.8 : 0;
     const crack = w.look === 'molten' ? Math.exp(-((h / 0.10) ** 2)) * 0.8 + 0.2 : 0;
     for (let q = 0; q < 3; q++) {
       let v = frost ? w.colC[q] : w.share && h < sea ? [0.012, 0.04, 0.075][q] : mix(w.colB[q], w.colA[q], t);
       if (w.deck) v = mix(w.colC[q] * 1.5 + 0.06, v, w.cloud >= 1 ? 1 : w.cloud > 0 ? clamp((h * 0.8 + w.cloud * 1.35 - 0.42) * 4, 0, 1) : 0);
-      const fog = w.veil ? w.veil * clamp((Math.acos(clamp(x * 0.72 + z * 0.69, -1, 1)) - 0.26 + 0.12 * h) / 0.35, 0, 1) : 0; v = mix(v, [0.82, 0.80, 0.77][q], fog);
+      const fog = w.veil ? w.veil * clamp((Math.acos(clamp(x * s0 + y * s1 + z * s2, -1, 1)) - 0.26 + 0.12 * h) / 0.35, 0, 1) : 0; v = mix(v, [0.82, 0.80, 0.77][q], fog);
       v = mix(v, 0.72, cloud); v = (v * w.light[q] * k + w.glow[q] * (1 - 0.85 * fog) * crack * (0.15 + 0.85 * k)) * e; px[o + q] = 255 * Math.pow(clamp(v / (1 + 0.28 * v), 0, 1), 1 / 2.2);
     }
     px[o + 3] = 255 * cover;

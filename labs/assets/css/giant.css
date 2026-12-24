@@ -2,7 +2,7 @@
 #who { position: fixed; left: max(28px, env(safe-area-inset-left)); z-index: 4; pointer-events: none; }
 #name { margin: 0; font: 400 clamp(44px, 6.4vw, 92px)/1 'Fraunces', Georgia, serif; letter-spacing: -.02em; color: var(--text-bright); text-shadow: 0 0 24px var(--void); }
 #what { margin: 12px 0 0; color: var(--text); text-shadow: 0 0 10px var(--void), 0 0 3px var(--void); }
-#foot { position: fixed; left: 104px; right: 0; bottom: max(8px, env(safe-area-inset-bottom)); display: flex; align-items: center; z-index: 5; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; pointer-events: none; }
+#foot { position: fixed; left: 206px; right: 0; bottom: max(8px, env(safe-area-inset-bottom)); display: flex; align-items: center; z-index: 5; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; pointer-events: none; }
 #foot button { position: relative; flex: none; height: 78px; min-width: 62px; padding: 0 2px; display: grid; justify-items: center; align-content: start; background: none; border: 0; font: inherit; font-size: 12px; color: var(--text); cursor: pointer; pointer-events: auto; white-space: nowrap; text-shadow: 0 0 8px var(--void), 0 0 3px var(--void); }
 #foot canvas { width: 58px; height: 58px; display: block; } #foot #other { align-content: center; font-size: 14px; padding: 0 14px; }
 #foot span { opacity: 0; transition: opacity .25s; } #foot button:hover span, #foot button:focus-visible span, #foot [aria-pressed="true"] span { opacity: 1; }
@@ -11,18 +11,38 @@
 #foot button:focus-visible { outline: 1px solid var(--horizon); outline-offset: -2px; } #other:hover { color: var(--text-bright); }
 .st-mark { background: radial-gradient(closest-side, rgba(6, 8, 13, .55), rgba(6, 8, 13, 0)); }
 #who { transition: opacity .5s; } .near #who { opacity: 0; } .near #meter { pointer-events: none; }
-#who { bottom: max(100px, calc(env(safe-area-inset-bottom) + 92px)); max-width: 42ch; }
+#who { bottom: max(138px, calc(env(safe-area-inset-bottom) + 130px)); max-width: 42ch; }
 #name { white-space: nowrap; } #fast { margin: 10px 0 0; font-size: 14px; color: var(--text); text-shadow: 0 0 8px var(--void), 0 0 3px var(--void); }
 #meter { min-height: 44px; margin-left: -8px; padding: 0 8px; background: none; border: 0; font: inherit; font-size: 14px; color: var(--text); cursor: pointer; pointer-events: auto; text-decoration: underline; text-decoration-color: var(--horizon-dim); text-underline-offset: 5px; text-shadow: 0 0 8px var(--void), 0 0 3px var(--void); }
 #meter:hover { color: var(--text-bright); } #meter:focus-visible { outline: 1px solid var(--horizon); outline-offset: -4px; }
-#kinds { position: fixed; left: 20px; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 5; display: grid; }
+#when { margin: 10px 0 0; font-size: 14px; color: var(--text); text-shadow: 0 0 8px var(--void), 0 0 3px var(--void); } #when:empty { display: none; } #when.live { color: var(--accretion-soft); }
+/* what you can do with the world on screen. It stays when you are close, where the words about the world leave */
+#mine { position: fixed; left: 20px; bottom: max(94px, calc(env(safe-area-inset-bottom) + 86px)); z-index: 5; display: flex; }
+#mine button { min-height: 44px; padding: 0 8px; background: none; border: 0; font: inherit; font-size: 14px; color: var(--text-bright); cursor: pointer; text-decoration: underline; text-decoration-color: var(--horizon); text-underline-offset: 5px; text-shadow: 0 0 8px var(--void), 0 0 3px var(--void); }
+#mine [aria-pressed="true"] { color: var(--accretion-soft); } #mine button:focus-visible { outline: 1px solid var(--horizon); outline-offset: -4px; }
+#kinds { position: fixed; left: 20px; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 5; display: grid; grid-template-rows: auto auto; grid-auto-flow: column; }
 #kinds button { height: 40px; padding: 0 8px; text-align: left; background: none; border: 0; font: inherit; font-size: 14px; color: var(--text-dim); cursor: pointer; text-shadow: 0 0 8px var(--void), 0 0 3px var(--void); }
 #kinds [aria-pressed="true"] { color: var(--accretion-soft); } #kinds button:hover { color: var(--text-bright); } #kinds button:focus-visible { outline: 1px solid var(--horizon); outline-offset: -2px; }
-@media (max-width: 700px) { #who { left: 20px; } #foot { left: 82px; } #kinds { left: 12px; } #name { font-size: clamp(40px, 13vw, 64px); } }
+/* on a phone the strip takes the whole width, the choice of strip lies above it, and the two buttons go to the top, clear of the planet */
+@media (max-width: 700px) { #who { left: 20px; right: 20px; bottom: max(132px, calc(env(safe-area-inset-bottom) + 124px)); } #foot { left: 6px; } #kinds { left: 6px; bottom: max(86px, calc(env(safe-area-inset-bottom) + 78px)); display: flex; } #kinds button { height: 44px; } #mine { left: auto; right: max(4px, env(safe-area-inset-right)); bottom: auto; top: calc(max(8px, env(safe-area-inset-top)) + 40px); } #name { font-size: clamp(40px, 13vw, 64px); } }
 /* The saved picture of the first world. It holds 1.4 half-windows each way, and main.js puts the live planet at the same place: 0.36 to the right on a wide window; 0.10 right, 0.24 up and a thirtieth larger on a tall one. */
 #still { position: fixed; inset: 0; z-index: 1; overflow: hidden; background: #000; container-type: size; pointer-events: none; transition: opacity .9s; } #still[hidden] { display: none; } #still.gone { opacity: 0; }
 #still img { position: absolute; left: calc(50cqw + 18cqmin); top: calc(50cqh - 1cqmin); width: 140cqmin; height: 140cqmin; transform: translate(-50%, -50%); -webkit-mask: radial-gradient(closest-side, #000 90%, transparent 99%); mask: radial-gradient(closest-side, #000 90%, transparent 99%); }
+#still [hidden] { display: none; } #far { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); filter: blur(2.4cqmin); opacity: .85; }
 @media (max-aspect-ratio: 1/1) { #still img { left: calc(50cqw + 5cqmin); top: calc(50cqh - 12cqmin); width: 144.7cqmin; height: 144.7cqmin; } }
-.no-gl #still { opacity: .3; } .no-gl #who, .no-gl #kinds, .no-gl #foot { display: none; }
+.no-gl #still { opacity: .3; } /* ---- inside: the window of the ship. The globe's words leave; one line says where you are, three numbers say what is outside,
+   and the gauge at the right is both how deep you are and how you go deeper. The bands on it are the clouds. ---- */
+.inside #who, .inside #kinds, .inside #foot, .inside #mine, .inside .giant-line { display: none; }
+.inside #still { opacity: 0; } /* gone in before the world was drawn: its first picture steps aside, and is there again on the way out */
+#ship button { min-height: 44px; padding: 0 8px; margin-left: -8px; background: none; border: 0; font: inherit; font-size: 14px; color: var(--text-bright); cursor: pointer; text-decoration: underline; text-decoration-color: var(--horizon); text-underline-offset: 5px; }
+#ship button + button { margin-left: 14px; } #ship [aria-pressed="true"] { color: var(--accretion-soft); } #ship :focus-visible { outline: 1px solid var(--horizon); outline-offset: -2px; }
+#ship { position: fixed; z-index: 5; left: 20px; right: 84px; bottom: max(14px, env(safe-area-inset-bottom)); text-shadow: 0 0 10px var(--void), 0 0 3px var(--void); pointer-events: none; } #ship > * { pointer-events: auto; }
+#place { margin: 0; max-width: 34ch; font-family: 'Fraunces', Georgia, serif; font-size: clamp(20px, 2.1vw, 30px); line-height: 1.25; color: var(--text-bright); text-wrap: balance; }
+#dial { margin: 12px 0 6px; display: flex; flex-wrap: wrap; gap: 2px 26px; font-size: 14px; color: var(--text); font-variant-numeric: tabular-nums; }
+#gauge { position: fixed; right: max(18px, env(safe-area-inset-right)); top: 22vh; bottom: 18vh; width: 44px; } #gauge::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid var(--horizon); opacity: .7; }
+#gauge i { position: absolute; left: calc(50% - 7px); width: 14px; border: solid var(--horizon); border-width: 1px 0; background: rgba(159, 179, 214, .20); }
+#depth { position: absolute; inset: 0; width: 44px; height: 100%; margin: 0; appearance: none; background: none; writing-mode: vertical-lr; direction: ltr; cursor: grab; touch-action: none; }
+#depth::-webkit-slider-thumb { appearance: none; width: 30px; height: 3px; border: 0; background: var(--accretion-soft); box-shadow: 0 0 0 20px transparent; } #depth::-moz-range-thumb { width: 30px; height: 3px; border: 0; border-radius: 0; background: var(--accretion-soft); } #depth::-moz-range-track { background: none; }
+.no-gl #who, .no-gl #kinds, .no-gl #foot, .no-gl #mine { display: none; }
 #rooms { position: fixed; top: max(8px, env(safe-area-inset-top)); right: calc(max(10px, env(safe-area-inset-right)) + 78px); z-index: 6; display: flex; }
 @media (max-width: 700px) { #rooms { top: calc(max(8px, env(safe-area-inset-top)) + 40px); right: auto; left: max(10px, env(safe-area-inset-left)); } }

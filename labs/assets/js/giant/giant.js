@@ -167,11 +167,11 @@ export function opening(w) {
 export const night = (w, yaw) => w.hot && !w.own && luma(w.glow) > 0.06 ? 2 * ((1 - Math.cos(yaw)) / 2) ** 2 : 0;
 
 /** A small globe of the same world, lit from the right, as pixels: size n, a disc of radius r. Its bands are its own. */
-export function bead(w, n, r) {
-  const px = new Uint8ClampedArray(n * n * 4), e = w.exposure * 1.25, half = n / 2, lx = 0.72, lz = 0.69;
+export function bead(w, n, r, [lx, ly, lz] = [0.72, 0, 0.69]) {
+  const px = new Uint8ClampedArray(n * n * 4), e = w.exposure * 1.25, half = n / 2;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const x = (i + 0.5 - half) / r, y = (half - j - 0.5) / r, d = Math.hypot(x, y), cover = clamp((1 - d) * r + 0.5, 0, 1); if (!cover) continue;
-    const z = Math.sqrt(Math.max(0, 1 - d * d)), k = Math.max(0, x * lx + z * lz), t = Math.min(WIDTH - 1, Math.floor((clamp(y, -1, 1) + 1) / 2 * WIDTH)) * 4, o = (j * n + i) * 4;
+    const z = Math.sqrt(Math.max(0, 1 - d * d)), k = Math.max(0, x * lx + y * ly + z * lz), t = Math.min(WIDTH - 1, Math.floor((clamp(y, -1, 1) + 1) / 2 * WIDTH)) * 4, o = (j * n + i) * 4;
     for (let c = 0; c < 3; c++) { const v = (w.table[t + c] * w.light[c] * k + w.glow[c] * Math.pow(k, 1.6)) * e; px[o + c] = 255 * Math.pow(clamp(v / (1 + 0.28 * v), 0, 1), 1 / 2.2); }
     px[o + 3] = 255 * cover;
   }

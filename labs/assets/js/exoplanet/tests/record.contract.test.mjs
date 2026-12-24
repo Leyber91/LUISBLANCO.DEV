@@ -92,8 +92,8 @@ const surveyKnown = ((s) => (n) => s.has(n))(new Set([...surveyNames, ...rosterN
 {
   const files = [];
   const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) { if (f !== 'tests') walk(p); } else if (/\.m?js$/.test(f)) files.push(p); } };
-  walk(lab);
-  const rooms = ['labs/exomania.html', 'labs/exomania-survey.html'].map((p) => join(root, p));
+  walk(lab); walk(join(root, 'labs/assets/js/giant'));      // the worlds are a third room of the same lab
+  const rooms = ['labs/exomania.html', 'labs/exomania-survey.html', 'labs/exomania-worlds.html'].map((p) => join(root, p));
   const STORAGE = /\blocalStorage\b|\bsessionStorage\b|\bindexedDB\b|\bIDBFactory\b|document\.cookie|\bcaches\.|\.progress\b|os\/store\.js|\bopenStore\b|\bmemoryStore\b/;
   const others = [...files.filter((p) => !p.endsWith(join('exoplanet', 'record.js'))), ...rooms];
   const hits = others.flatMap((p) => read(p).split('\n').map((l, i) => [p, i + 1, l]).filter(([, , l]) => STORAGE.test(l)));
@@ -101,8 +101,8 @@ const surveyKnown = ((s) => (n) => s.has(n))(new Set([...surveyNames, ...rosterN
     hits.slice(0, 5).map(([p, n, l]) => `${relative(root, p)}:${n} ${l.trim().slice(0, 80)}`).join(' | '));
   const own = read(join(lab, 'record.js'));
   yes('P1: and record.js is where the record is read, written, upgraded and checked', /os\.progress\.get\(/.test(own) && /os\.progress\.set\(/.test(own) && /removeItem\(LEGACY_SEEN\)/.test(own));
-  const importers = files.filter((p) => /from '\.\.?\/(\.\.\/)?record\.js'|from '\.\/record\.js'/.test(read(p))).map((p) => relative(lab, p).replace(/\\/g, '/')).sort();
-  yes('P1: the rooms reach the record through record.js: the survey\'s log and page, and the sky', same(importers, ['log.js', 'main.js', 'overdue/main.js']), importers.join(', '));
+  const importers = files.filter((p) => /from '\.\.?\/(\.\.\/|exoplanet\/)?record\.js'|from '\.\/record\.js'/.test(read(p))).map((p) => relative(lab, p).replace(/\\/g, '/')).sort();
+  yes('P1: the rooms reach the record through record.js: the survey\'s log and page, the sky, and the worlds', same(importers, ['../giant/keep.js', 'log.js', 'main.js', 'overdue/main.js']), importers.join(', '));
 }
 
 /* ---- P2 typed ---- */
