@@ -31,6 +31,11 @@ site already knows), then builds it on the next run. It never adds more than one
 
 (The routine moves items here with the date and the commit.)
 
+- 2026-12-24: Item 1, one improvement for each lab: 13 of the 16 labs with a page changed, one commit each
+  (Dimensions, Exomania, Alternate Reality, Heptapod, The Figure, Token EKG, DATASPACE, Glass Ward, Honesty Decoder,
+  The Roaster, Personalized Plans, AI Meme Lab, Trending Topics); Black Hole and Primordial Seed were looked at and
+  left; Claude Prep's needs are in the log. Item 1 stays in "Next". Pull request "evolve 2026-12-24: one improvement
+  for each lab".
 - 2026-12-23: Item 1, one finding: the first version of the black hole page (labs/bh_animation_page_v1.html) had
   no main landmark; a main element now holds its canvas, back link, title, hint and controls, and nothing moves.
   Item 1 stays in "Next". Pull request "evolve 2026-12-23: first black hole page has a main landmark".
