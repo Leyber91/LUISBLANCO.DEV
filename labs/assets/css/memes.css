@@ -218,7 +218,8 @@ select {
   text-align: center; min-height: 412px; color: var(--text-dim); padding: var(--s-6);
 }
 .resting p { max-width: 48ch; margin: 0 0 var(--s-3); }
-.resting .sub { font-size: var(--t-stamp); color: var(--text-faint); }
+/* where the jokes come from is read, so it is never fainter than --text-dim (it was --text-faint, 2.3 to 1, until 2026-12-24) */
+.resting .sub { font-size: var(--t-stamp); color: var(--text-dim); }
 .resting-mark { display: flex; gap: var(--s-2); margin-bottom: var(--s-5); }
 .resting-mark span { width: 10px; height: 10px; border-radius: 2px; background: var(--line-bright); animation: breathe 3.2s var(--ease-out) infinite; }
 .resting-mark span:nth-child(2) { animation-delay: .35s; }
