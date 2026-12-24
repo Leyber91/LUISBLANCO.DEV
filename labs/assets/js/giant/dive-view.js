@@ -82,11 +82,11 @@ O=vec4((exp(mix(h,log(1.+a.rgb*8.),lost?1.:New))-1.)/8.,a.a);}`;
 export const IRIS = HEAD + `uniform sampler2D A,H;uniform float New;void main(){float s=0.;for(int x=0;x<16;x++)for(int y=0;y<12;y++)s+=log(dot(textureLod(A,(vec2(x,y)+.5)/vec2(16.,12.),0.).rgb,vec3(.21,.72,.07))+1e-5);O=vec4(mix(texelFetch(H,ivec2(0),0).r,s/192.,New));}`;
 export const DEVELOP = HEAD + `uniform sampler2D A,E;uniform vec2 R;uniform float Key;void main(){float m=exp(texelFetch(E,ivec2(0),0).r);O=vec4(texture(A,gl_FragCoord.xy/R).rgb*Key/m*pow(min(1.,m/.25),.22),1.);}`;
 
-/** The ship. draw() writes light for the page's own film into `to`; go(t) puts it t seconds into the fall. */
+/** The ship. draw() writes light for the page's own film into `to`; go(t) puts it t seconds into the fall, the eye already used to the light there: on a slow machine it took ten seconds of black. */
 export function dive(st, { share = 0.5, steps = 96, calm = false } = {}) {
   const gl = st.gl, f = fall(), P = { grain: GRAIN, sheet: SHEET, looking: LOOKING, settle: SETTLE, iris: IRIS, develop: DEVELOP }, G = {}; for (const k in P) G[k] = pass(gl, P[k]);
   const V = volume(gl, 64), sheet = target(gl, COVER, COVER, { repeat: true }), iris = [target(gl, 1, 1, { linear: false }), target(gl, 1, 1, { linear: false })];
-  let slice = 0, made = false, A = null, H = [], n = 0, was = null, fresh = true, rest = 0;
+  let slice = 0, made = false, A = null, H = [], n = 0, was = null, fresh = true, sent = false, rest = 0;
   const s = { t: 0, yaw: 0, pitch: -0.16, y: 0, p: -0.16, on: true, ship: f.at(0), faster: f.faster, at: [0, 0, 0] };
   const ready = () => Object.values(G).every(g => g.ready());
   function size() { const w = Math.max(2, Math.round(st.px * share)), h = Math.max(2, Math.round(st.py * share)); if (A && A.w === w && A.h === h) return; for (const t of [A, ...H]) if (t) t.free(); A = target(gl, w, h, { linear: false }); H = [target(gl, w, h), target(gl, w, h)]; fresh = true; }
@@ -103,9 +103,9 @@ export function dive(st, { share = 0.5, steps = 96, calm = false } = {}) {
     const c = Math.cos(s.p), z = [Math.sin(s.y) * c, Math.sin(s.p), Math.cos(s.y) * c], x = [Math.cos(s.y), 0, -Math.sin(s.y)], y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]], M = new Float32Array([...x, ...y, ...z]), Fov = st.w > st.h ? 1.54 : 1.15, R = [A.w, A.h], At = s.at.slice();
     G.looking({ ...SKY, V, Sheet: sheet, R, At, Sun: sun, M, Fov, T: n % 32, Tile: TILE, Texels: COVER, Steps: steps, Flash: calm ? [0, 0, 0, 0] : flash(s.t) }, A);
     G.settle({ A, H: H[0], R, M, M0: was ? was.M : M, Move: was ? At.map((v, i) => v - was.At[i]) : [0, 0, 0], Fov, New: fresh ? 1 : 0.1 }, H[1]); H.reverse();
-    G.iris({ A: H[0], H: iris[0], New: fresh ? 1 : 1 - Math.exp(-dt * 1.6) }, iris[1]); iris.reverse();
+    G.iris({ A: H[0], H: iris[0], New: fresh || sent ? 1 : 1 - Math.exp(-dt * 1.6) }, iris[1]); iris.reverse(); sent = false;
     G.develop({ A: H[0], E: iris[0], R: [to.w, to.h], Key: 0.155 }, to); was = { M, At }; fresh = false; n++; return true;
   }
-  return Object.assign(s, { draw, make, done: () => made, frames: () => n, go(t) { s.t = Math.max(0, Math.min(SECONDS, t)); rest = 0; }, cut() { fresh = true; was = null; }, seconds: SECONDS,
+  return Object.assign(s, { draw, make, done: () => made, frames: () => n, go(t) { s.t = Math.max(0, Math.min(SECONDS, t)); rest = 0; sent = true; }, cut() { fresh = true; was = null; }, seconds: SECONDS,
     free() { for (const k in G) G[k].free(); V.free(); sheet.free(); for (const t of [A, ...H, ...iris]) if (t) t.free(); } });
 }
