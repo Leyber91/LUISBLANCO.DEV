@@ -53,6 +53,9 @@ body::before { background: radial-gradient(60% 55% at 50% 45%, rgba(159, 179, 21
 /* ---------- header ---------- */
 .head { grid-area: head; padding: 4px 0 4px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0 24px; }
 .head-main { min-width: 0; }
+/* on a wide sheet the title column gives way to the back link and the title block, which stand at its right; sized by
+   its long thesis it took the whole line, and they wrapped under it, at its left (1280 px, 2026-12-24) */
+@media (min-width: 1000px) { .head-main { flex: 1 1 0; } }
 .head-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: none; }
 .kick-line { margin: 0; font-size: 11px; color: var(--text-dim); }
 .kick-line .earlier { color: var(--text-dim); text-decoration: underline; text-underline-offset: 2px; }
