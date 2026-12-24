@@ -12,6 +12,7 @@ test('one note falls while the other climbs, and they cross once, near 1.1 bar a
   for (let p = TOP + 0.01; p <= END; p += 0.01) { const s = shipAt(p); assert(s.rail < last.rail && s.hollow > last.hollow && s.loud < last.loud); if ((s.rail > s.hollow) !== (last.rail > last.hollow)) { cross++; at = s; } last = s; }
   assert.equal(cross, 1); near(at.p, 1.1, 0.05); near(at.rail, 470, 0.02);
 });
+test('gone in before the world is drawn, the first picture steps aside', () => assert.match(readFileSync(new URL('../../css/giant.css', import.meta.url), 'utf8'), /^\.inside #still \{ opacity: 0; \}/m));
 test('the rail starts at 0 dB', () => assert(Math.abs(shipAt(TOP).loud) < 1e-9));
 test('the fall starts and ends where it says, never goes back up, and keeps to the speed of the ship', () => {
   const f = fall(), dt = 0.25; near(f.at(0).p, TOP, 1e-9); near(f.at(SECONDS).p, END, 1e-9); near(f.at(-5).p, TOP, 1e-9); near(f.at(SECONDS + 5).p, END, 1e-9);
