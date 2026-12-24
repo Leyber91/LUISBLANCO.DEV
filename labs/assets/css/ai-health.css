@@ -150,6 +150,7 @@ h2 { font-size: var(--fs-l); line-height: 1.2; max-width: 52ch; }
 .bed-btn { pointer-events: auto; cursor: pointer; background: transparent; border: 0; border-left: 2px solid transparent; color: var(--text-dim);
   text-align: left; padding: 0 0 0 var(--s-2); font-size: var(--fs-xs); letter-spacing: .04em; line-height: 1.15; display: flex; flex-direction: column; justify-content: center; }
 .bed-btn b { color: var(--text); font-weight: 500; letter-spacing: .1em; }
+.bed-btn span { white-space: nowrap; }
 .bed-btn:hover b, .bed.sel .bed-btn b { color: var(--text-bright); }
 .bed.sel .bed-btn { border-left-color: var(--accretion); }
 .bed-lane { flex: 1; pointer-events: auto; cursor: crosshair; background: transparent; border: 0; padding: 0; }
