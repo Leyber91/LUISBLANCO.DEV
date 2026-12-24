@@ -34,7 +34,8 @@ export default async function os(p, { base }) {
   p.check('on a first visit the hub asks the sharing question', await p.until('!!document.querySelector(".los-consent")', 15000));
   await p.sleep(600);
   const closed = await ask();
-  p.check('it is a strip at the foot of the window, no taller than a fifth of it', !!closed && closed.fixed && closed.h <= closed.vh / 5 && closed.bottom <= closed.vh && closed.top >= closed.vh * 0.75, closed ? `${Math.round(closed.h)} px of ${closed.vh}, from ${Math.round(closed.top)}` : 'no question');
+  const places = await p.ev(`(() => { const c = document.querySelector('.los-consent').getBoundingClientRect(); return ['#platform-tabs', '#platform-panels', '.site-header'].filter((s) => { const b = document.querySelector(s).getBoundingClientRect(); return c.left < b.right && c.right > b.left && c.top < b.bottom - 1 && c.bottom > b.top + 1; }); })()`);
+  p.check('it is a strip under the header, no taller than a fifth of the window, and covers neither the nine places nor the words of the one open', !!closed && closed.fixed && closed.h <= closed.vh / 5 && closed.bottom <= closed.vh && places.length === 0, closed ? `${Math.round(closed.h)} px of ${closed.vh}, from ${Math.round(closed.top)}; over: ${places.join(', ') || 'nothing'}` : 'no question');
   p.check('the question and both answers are in view without a press', !!closed && closed.questionSeen && /^Send usage of the labs to their author\? Nothing is sent before you choose Allow\.$/.test(closed.question) && closed.answers.join('|') === 'Allow|No thanks', closed ? `${closed.question} / ${closed.answers.join(', ')}` : '');
   p.check('what is sent is closed until asked for', !!closed && !closed.open && closed.items === 4 && closed.itemsSeen === 0, closed ? `${closed.items} items, ${closed.itemsSeen} in view` : '');
   await p.shot('01-question-closed');

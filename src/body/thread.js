@@ -30,6 +30,8 @@ vec3 grain(uint id, out int ring, out float here, out float glow, out float jit)
   const BIT = { P: 1, M: 2, A: 4, R: 8, S: 16 };
   function start(cv, pieces, opt){
     const bits = pieces.map(p => [...p.ax].reduce((s, c) => s | (BIT[c] || 0), 0)); let cur = opt.first, want = cur, time = 0, yaw = .1, pitch = .92, hand = null, moved = -9, reach = 0, hover = -1, dust = null, down = null;
+    const wide = { D: 5.0, mx: .5, my: .47 }, phone = { D: 7.0, mx: .5, my: .5 };
+    const view = () => innerWidth <= 760 ? phone : wide;
     const arm = s => { const r = 1.30 * s / (1 + .30 * Math.abs(s)), t = Math.abs(s) * .60; return [Math.cos(t) * r, Math.sin(t) * r, .09 * Math.sin(s * 1.1)]; };
     function pick(x, y){ let best = 46, k = -1; for(let i = 0; i < pieces.length; i++){ const s = i - cur; if(s < -5.5 || s > 11) continue; const p = dust.toWindow(arm(s)), d = Math.hypot(p[0] - x, p[1] - y) - (Math.abs(s) < .5 ? 60 : 0); if(d < best){ best = d; k = i; } } return k; }
     cv.addEventListener('pointermove', e => { hand = dust.at(e); moved = time; const h = e.pointerType === 'touch' ? -1 : pick(hand[0], hand[1]); if(h !== hover){ hover = h; cv.style.cursor = h < 0 ? '' : 'pointer'; if(opt.hover) opt.hover(h); } dust.wake(); });
@@ -37,11 +39,11 @@ vec3 grain(uint id, out int ring, out float here, out float glow, out float jit)
     cv.addEventListener('pointerdown', e => { down = dust.at(e); });
     cv.addEventListener('pointerup', e => { const p = dust.at(e); if(down && Math.hypot(p[0] - down[0], p[1] - down[1]) < 8){ const k = pick(p[0], p[1]); if(k >= 0) opt.pick(k); } down = null; });
     function step(dt){
-      if(!dust.still) time += dt; const ease = r => dust.still ? 1 : 1 - Math.exp(-dt * r), [w, h] = dust.size(), a = hand && w && !dust.still ? [.1 + (hand[0] / w - .6) * .4, .92 + (hand[1] / h - .5) * -.25] : [.1 + Math.sin(time * .1) * .06, .92];
+      if(!dust.still) time += dt; const ease = r => dust.still ? 1 : 1 - Math.exp(-dt * r), [w, h] = dust.size(), a = hand && w && !dust.still ? [.1 + (hand[0] / w - view().mx) * .4, .92 + (hand[1] / h - .5) * -.25] : [.1 + Math.sin(time * .1) * .06, .92];
       cur += (want - cur) * ease(2.2); yaw += (a[0] - yaw) * ease(1.5); pitch += (a[1] - pitch) * ease(1.5); reach += ((hand && time - moved < 1.2 ? 1 : 0) - reach) * ease(3);
     }
     dust = window.LB_DUST.open(cv, { grain: GRAIN, step, up: opt.up, lost: opt.lost, angle: () => [yaw, pitch],
-      view: () => innerWidth < 760 ? { D: 7.0, mx: .5, my: .735 } : { D: 5.6, mx: .70, my: .5 },
+      view,
       look: () => ({ pick: -1, light: 1, core: .7, deep: [2.7, 5.4, .45], gold: .8 }),
       uniforms(gl, u){ gl.uniform1f(u('uTime'), time); gl.uniform1f(u('uCur'), cur); gl.uniform1f(u('uDone'), opt.out); gl.uniform1f(u('uReach'), reach); gl.uniform1iv(u('uAx[0]'), bits); gl.uniform3fv(u('uPt'), hand ? dust.toWorld(hand[0], hand[1], -.3) : [9, 9, 9]); } });
     if(!dust) return null;

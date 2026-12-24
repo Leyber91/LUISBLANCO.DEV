@@ -1,25 +1,54 @@
-/* opening.css: the first screen. One picture fills the window; the words stand on its dark side and are its controls. */
-.opening{ position:relative; z-index:5; height:100vh; height:100svh; min-height:620px; overflow:hidden;
-  background:#030407 url(../assets/home/body.webp) calc(71.5vw - 140.8vh) 0 / auto 100% no-repeat; }
+/* opening.css: the two halves of the headline stand either side of the light. */
+.opening{
+  --still-w:1920;
+  --still-h:900;
+  --still-x:1267;
+  --still-bottom:432;
+  --still-d:4.9;
+  --eye:5;
+  --light-x:50%;
+  --light-y:43%;
+  --head-size:clamp(38px, 4.3vw, 76px);
+  position:relative; z-index:5; isolation:isolate; overflow:hidden; background:#030407;
+  min-height:100vh; min-height:max(720px, 100svh);
+}
+/* Place the photographed light at the live light, using the same projected scale. */
+.opening::before{
+  content:""; position:absolute; left:var(--light-x); top:var(--light-y);
+  height:calc(100% * var(--still-d) / var(--eye));
+  aspect-ratio:var(--still-w) / var(--still-h);
+  transform:translate(calc(-100% * var(--still-x) / var(--still-w)), calc(100% * var(--still-bottom) / var(--still-h) - 100%));
+  background:url(../assets/home/body.webp) center / 100% 100% no-repeat;
+  pointer-events:none;
+}
 .op-body{ position:absolute; inset:0; width:100%; height:100%; display:block; opacity:0; transition:opacity .9s var(--ease); }
 .opening.live .op-body{ opacity:1; }
 .opening::after{ content:""; position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(90deg, rgba(3,4,7,.72) 0%, rgba(3,4,7,.5) 30%, rgba(3,4,7,0) 56%); }
-.op-text{ position:absolute; z-index:1; inset:0; padding:0 64px 54px; display:flex; flex-direction:column; justify-content:flex-end;
-  align-items:flex-start; pointer-events:none; }
+  background:
+    linear-gradient(0deg, rgba(3,4,7,.94), rgba(3,4,7,.76) 160px, rgba(3,4,7,0) 310px),
+    linear-gradient(90deg, rgba(3,4,7,.76), rgba(3,4,7,.58) 27%, transparent 42%, transparent 58%, rgba(3,4,7,.58) 73%, rgba(3,4,7,.76)); }
+.op-text{ position:relative; z-index:1; box-sizing:border-box; min-height:100vh; min-height:max(720px, 100svh);
+  display:flex; flex-direction:column; align-items:stretch; padding:0 64px 36px; pointer-events:none; }
 .op-text :is(a, button){ pointer-events:auto; }
-.op-head{ font-family:var(--serif); font-weight:500; font-size:clamp(44px,5.7vw,96px); line-height:1; letter-spacing:-.018em;
-  color:var(--ink); margin:auto 0 0; padding-top:90px; max-width:11.5ch; }
-.op-who{ margin:22px 0 0; font-size:15px; line-height:1.55; color:var(--ink); max-width:46ch; }
-.op-parts{ list-style:none; margin:auto 0 0; padding:0; display:flex; flex-wrap:wrap; gap:2px 26px; }
+.op-head{ display:grid; grid-template-columns:repeat(2, minmax(0, 25vw)); justify-content:space-between; align-items:center;
+  margin:max(96px, calc(max(720px, 100svh) * .43 - var(--head-size) * 1.56)) 0 0;
+  min-height:3.12em; padding:0; font-family:var(--serif); font-weight:500; font-size:var(--head-size);
+  line-height:1.04; letter-spacing:-.018em; color:var(--ink); }
+.op-head span{ min-width:0; max-width:25vw; text-wrap:balance; overflow-wrap:anywhere; }
+.op-head span:last-child{ text-align:right; }
+.op-who{ margin:18px 0 0; font-size:15px; line-height:1.55; color:var(--ink); max-width:25vw; }
+.op-controls{ width:100%; margin-top:auto; padding-top:24px;
+  display:flex; flex-direction:column; align-items:center; text-align:center; }
+.op-parts{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:nowrap; justify-content:center; gap:0 clamp(16px, 2.25vw, 40px); }
 .op-parts button{ font-family:var(--serif); font-size:25px; font-weight:400; line-height:1.2; color:var(--ink); background:none; border:0;
-  padding:8px 0; cursor:pointer; text-decoration:underline; text-decoration-color:transparent; text-decoration-thickness:1px; text-underline-offset:6px; transition:color .3s var(--ease); }
+  padding:8px 0; cursor:pointer; text-decoration:underline; text-decoration-color:transparent; text-decoration-thickness:1px;
+  text-underline-offset:6px; transition:color .3s var(--ease); }
 .op-parts button.lit, .op-parts button:hover{ text-decoration-color:var(--gold-hi); }
-.op-parts button[aria-pressed="false"]{ color:var(--ink-dim); text-decoration:line-through; text-decoration-color:currentColor; }
+.op-parts button[aria-pressed="false"]{ color:#c1cada; text-decoration:line-through; text-decoration-color:currentColor; }
 .op-text :focus-visible{ outline:1px solid var(--gold-hi); outline-offset:5px; }
-.op-line{ margin:10px 0 0; font-size:15px; line-height:1.55; min-height:3.1em; color:var(--ink); max-width:52ch; }
-.op-acts{ display:flex; flex-wrap:wrap; gap:4px 28px; margin-top:14px; font-size:15px; }
-.op-acts :is(a, button){ font:inherit; color:var(--ink); background:none; border:0; padding:8px 0; cursor:pointer;
+.op-line{ margin:8px 0 0; font-size:15px; line-height:1.55; min-height:3.1em; color:var(--ink); width:min(100%, 60ch); }
+.op-acts{ display:flex; flex-wrap:wrap; justify-content:center; gap:4px 28px; margin-top:10px; font-size:15px; }
+.op-acts :is(a, button){ font:inherit; line-height:1.55; color:var(--ink); background:none; border:0; padding:8px 0; cursor:pointer;
   text-decoration:underline; text-decoration-color:var(--faint); text-underline-offset:5px; }
 .op-acts :is(a, button):hover{ text-decoration-color:var(--ink); }
 .opening.no-body .op-all{ display:none; }
@@ -31,17 +60,34 @@ body:is(.sec-opening, .sec-window) .topnav{ background:rgba(3,4,7,.6); }
 body:is(.sec-opening, .sec-window) .topnav a{ color:var(--ink-dim); }
 body:is(.sec-opening, .sec-window) .topnav a.current{ color:var(--ink); }
 
-@media (max-width:760px){
-  .opening{ background-image:url(../assets/home/body-phone.webp); background-position:50% 0; min-height:640px; }
-  .opening::after{ background:linear-gradient(180deg, rgba(3,4,7,0) 34%, rgba(3,4,7,.86) 66%); }
-  .op-text{ padding:0 22px 26px; }
-  .op-head{ font-size:clamp(36px,10.6vw,52px); padding-top:0; }
-  .op-who{ margin-top:12px; font-size:14px; }
-  .op-parts{ margin-top:16px; gap:0 20px; }
-  .op-parts button{ font-size:21px; padding:9px 0; }
-  .op-line{ margin-top:6px; font-size:14px; min-height:4.65em; }
-  .op-acts{ margin-top:4px; font-size:14px; }
+@media (min-width:761px) and (max-width:1000px){
+  .op-parts{ gap:0 16px; }
+  .op-parts button{ font-size:22px; }
+  .op-acts{ gap:4px 20px; }
+  .op-head span{ letter-spacing:-.03em; }
 }
-@media (prefers-reduced-motion:reduce){ .op-body, .op-parts button{ transition:none; } }
-/* on a phone the two round buttons would print over the actions; they return under this screen */
-@media (max-width:760px){ body:is(.sec-opening, .sec-window) :is(#codexRing, #labRing){ opacity:0 !important; visibility:hidden; pointer-events:none; } }
+@media (max-width:760px){
+  .opening{ min-height:100svh; background:#030407 url(../assets/home/body-phone.webp) 50% 0 / auto 844px no-repeat; }
+  .opening::before{ content:none; }
+  .op-body{ height:844px; }
+  .opening::after{ background:linear-gradient(180deg, transparent 250px, rgba(3,4,7,.78) 390px, rgba(3,4,7,.94) 560px, #030407 844px); }
+  .op-text{ min-height:100svh; padding:376px 22px 26px; }
+  .op-head{ display:block; margin:0; min-height:0; font-size:clamp(36px, 10.6vw, 52px); line-height:1.04; max-width:15ch; }
+  .op-head span, .op-head span:last-child{ display:inline; max-width:none; text-align:left; text-wrap:wrap; letter-spacing:inherit; }
+  .op-who{ margin-top:12px; font-size:14px; max-width:46ch; }
+  .op-controls{ align-items:flex-start; text-align:left; padding-top:16px; }
+  .op-parts{ flex-wrap:wrap; justify-content:flex-start; gap:0 20px; }
+  .op-parts button{ font-size:21px; padding:9px 0; min-height:44px; }
+  .op-line{ margin-top:6px; font-size:14px; min-height:4.65em; }
+  .op-acts{ justify-content:flex-start; margin-top:4px; font-size:14px; gap:0 24px; }
+  .op-acts :is(a, button){ box-sizing:border-box; display:inline-flex; align-items:center; min-height:44px; }
+  body:is(.sec-opening, .sec-window) :is(#codexRing, #labRing){ opacity:0 !important; visibility:hidden; pointer-events:none; }
+}
+@media (max-width:350px){
+  .op-line{ min-height:6.2em; }
+  .op-parts{ gap:0 16px; }
+}
+@media (prefers-reduced-motion:reduce){
+  .op-body, .op-text *, .opening::before, .opening::after{ transition:none !important; }
+}
+html.reduced-motion :is(.op-body, .op-text *){ transition:none !important; }

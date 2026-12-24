@@ -110,29 +110,31 @@
     <section class="opening" data-screen-label="01 hero">
       <canvas class="op-body" aria-hidden="true"></canvas>
       <div class="op-text">
-        <h1 class="op-head">Intelligence isn't the&nbsp;model. It's the system around&nbsp;it.</h1>
+        <h1 class="op-head"><span>Intelligence isn't the&nbsp;model.</span> <span>It's the system around&nbsp;it.</span></h1>
         <p class="op-who">Luis Blanco, AI systems architect. I build the parts that let a model remember, act and recover.</p>
-        <ul class="op-parts" aria-label="the six parts of the system">
-          <li><button type="button" aria-pressed="true">memory</button></li>
-          <li><button type="button" aria-pressed="true">goal</button></li>
-          <li><button type="button" aria-pressed="true">tools</button></li>
-          <li><button type="button" aria-pressed="true">loop</button></li>
-          <li><button type="button" aria-pressed="true">recovery</button></li>
-          <li><button type="button" aria-pressed="true">self-model</button></li>
-        </ul>
-        <p class="op-line" role="status"></p>
-        <div class="op-acts">
-          <a href="#/work">Work with me</a>
-          <a href="#/architecture">See the architecture</a>
-          <button type="button" class="op-all">Take everything out</button>
+        <div class="op-controls">
+          <ul class="op-parts" aria-label="the six parts of the system">
+            <li><button type="button" aria-pressed="true">memory</button></li>
+            <li><button type="button" aria-pressed="true">goal</button></li>
+            <li><button type="button" aria-pressed="true">tools</button></li>
+            <li><button type="button" aria-pressed="true">loop</button></li>
+            <li><button type="button" aria-pressed="true">recovery</button></li>
+            <li><button type="button" aria-pressed="true">self-model</button></li>
+          </ul>
+          <p class="op-line" role="status"></p>
+          <div class="op-acts">
+            <a href="#/work">Work with me</a>
+            <a href="#/architecture">See the architecture</a>
+            <button type="button" class="op-all">Take everything out</button>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- the labs, filled by spa-labs-front.js from src/data/labs-front.js -->
     <section class="labs-front" aria-label="the labs" hidden>
-      <ul class="lf-list"></ul>
       <a class="lf-all" href="labs/index.html">All the labs</a>
+      <ul class="lf-list"></ul>
     </section>
 
 
@@ -319,12 +321,14 @@
       <h2 class="win-title">One series on what AI actually is, twenty-six pieces on one thread.</h2>
       <div class="wr-one">
         <h3 class="wr-name" tabindex="-1"></h3>
-        <p class="win-line" role="status"></p>
-        <p class="win-title wr-state"></p>
+        <div class="wr-copy">
+          <p class="win-line" role="status"></p>
+          <p class="win-title wr-state"></p>
+        </div>
         <div class="win-act"><button type="button" class="wr-step">Previous</button><button type="button" class="wr-step">Next</button><a class="wr-link" target="_blank" rel="noopener">Find it on LinkedIn</a></div>
       </div>
       <ol class="wr-all" hidden></ol>
-      <div class="win-act"><button type="button" class="wr-swap" aria-expanded="false">All twenty-six</button></div>
+      <div class="win-act wr-switch"><button type="button" class="wr-swap" aria-expanded="false">All twenty-six</button></div>
     </div>
   </section>
 </template>
