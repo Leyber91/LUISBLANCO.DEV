@@ -59,3 +59,4 @@
 .flash{position:fixed;inset:0;background:radial-gradient(circle at 32% 42%,rgba(240,198,116,.45),transparent 60%);z-index:60;pointer-events:none;opacity:0}
 @media (max-width:920px){.cards{grid-template-columns:1fr}.body{grid-template-columns:1fr;grid-template-rows:1.1fr 1.3fr}.viz{border-right:0;border-bottom:1px solid var(--line-soft)}.win-foot{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body:has(.ov.on) :is(#codexRing, #labRing){ visibility:hidden; }   /* they sat on the close button */

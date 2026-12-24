@@ -75,17 +75,13 @@
   }
   function initSections(){
     const sec = r => document.querySelector(`.plate-sec[data-sec="${r}"]`);
-    const aeaMount = document.getElementById('aeaMount');
-    if(window.LB_AEA3D && aeaMount) window.LB_AEA3D.init(aeaMount);
-    const heroEntity = document.getElementById('heroEntity');
-    if(window.LB_HEROENT && heroEntity) window.LB_HEROENT.init(heroEntity);
+    if(window.LB_ARCH && sec('architecture')) window.LB_ARCH.mount(sec('architecture'));
+    if(window.LB_OPENING) window.LB_OPENING.init(document.getElementById('page'));
     if(sec('projects')) wireProjects(sec('projects'));
     if(window.LB_WRITING && sec('writing')) window.LB_WRITING.init(sec('writing'));
     if(window.LB_HOME)  window.LB_HOME.init();
     if(window.LB_ABOUT) window.LB_ABOUT.init();
     if(window.LB_WORK && sec('work')) window.LB_WORK.init(sec('work'));
-    // RESONANCE instrument now lives in the home mission beat ("the model, made visible")
-    if(window.LB_RESONANCE) window.LB_RESONANCE.init(sec('home'));
     // revealOnEnter: arm every [data-reveal] across the mounted poster (once)
     if(window.LB_REVEAL) window.LB_REVEAL.arm(document.getElementById('page'));
   }
@@ -120,7 +116,7 @@
     const el = document.querySelector(`.plate-sec[data-sec="${route}"]`);
     if(!el) return;
     const top = (route===ORDER[0]) ? 0
-      : el.getBoundingClientRect().top + (window.scrollY||document.documentElement.scrollTop) - TOPPAD;
+      : el.getBoundingClientRect().top + (window.scrollY||document.documentElement.scrollTop) - (el.querySelector('[data-window]') ? 0 : TOPPAD);
     try{ window.scrollTo({ top, behavior:(instant||reduced())?'auto':'smooth' }); }
     catch(e){ window.scrollTo(0, top); }
   }
@@ -177,7 +173,7 @@
 
     const sysReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let seen=false; try{ seen = localStorage.getItem('lbr_seen_intro')==='1'; }catch(e){}
-    if(route==='home' && !seen && !sysReduced && window.LB_INTRO){
+    if(route==='home' && !seen && !sysReduced && window.LB_INTRO && !document.querySelector('.opening')){   // the opening is its own arrival
       try{ localStorage.setItem('lbr_seen_intro','1'); }catch(e){}
       document.body.classList.add('intro-playing');
       window.LB_INTRO.play(()=>{

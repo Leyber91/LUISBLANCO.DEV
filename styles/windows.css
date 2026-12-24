@@ -1,0 +1,77 @@
+/* windows.css: a section that fills the window with one picture. The words stand on the dark side in two sizes: names in
+   the serif, everything else in the mono. The dust owns the rest. */
+.plate-sec:has([data-window]){ border-top:0 !important; }
+.pane{ position:relative; z-index:5; height:100vh; height:100svh; min-height:660px; overflow:hidden; background:#030407; }
+.win-dust{ position:absolute; inset:0; width:100%; height:100%; display:block; opacity:0; transition:opacity .9s var(--ease); }
+.pane.live .win-dust{ opacity:1; }
+.pane::after{ content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(90deg, rgba(3,4,7,.78) 0%, rgba(3,4,7,.5) 30%, rgba(3,4,7,0) 54%); }
+.win-text{ position:absolute; z-index:2; inset:0; padding:84px 64px 48px; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; pointer-events:none; }
+.win-text :is(a, button){ pointer-events:auto; }
+.win-title{ margin:0 0 14px; font:inherit; font-size:15px; line-height:1.55; color:var(--ink-dim); max-width:min(38vw, 500px); }
+.win-list{ list-style:none; margin:0; padding:0; }
+.win-list button{ display:block; background:none; border:0; padding:3px 0; cursor:pointer; text-align:left; font-family:var(--serif); font-weight:500;
+  font-size:clamp(32px,3.9vw,62px); line-height:1.12; letter-spacing:-.014em; color:var(--ink-dim); transition:color .3s var(--ease); }
+.win-list button[aria-pressed="true"], .win-list button:hover{ color:var(--ink); }
+.win-line{ margin:22px 0 0; font-size:15px; line-height:1.55; min-height:6.2em; color:var(--ink); max-width:min(38vw, 500px); }
+.win-act{ display:flex; flex-wrap:wrap; align-items:center; gap:0 26px; min-height:40px; }
+.win-act :is(a, button){ font:inherit; font-size:15px; line-height:1.55; color:var(--ink); background:none; border:0; padding:8px 0; cursor:pointer;
+  text-decoration:underline; text-decoration-color:var(--faint); text-underline-offset:5px; }
+.win-act :is(a, button):hover{ text-decoration-color:var(--ink); }
+.win-act button:disabled{ color:var(--faint); text-decoration:none; cursor:default; }
+.win-text :focus-visible{ outline:1px solid var(--gold-hi); outline-offset:4px; }
+
+/* architecture: five questions, and the levels of the one asked */
+.ar-win .win-list button{ font-size:clamp(28px,3.1vw,50px); line-height:1.18; }
+.ar-steps{ display:flex; gap:4px; margin:24px 0 0 -12px; }
+.ar-steps button{ min-width:44px; min-height:44px; background:none; border:0; cursor:pointer; font-family:var(--serif); font-size:24px; color:var(--ink-dim); font-variant-numeric:lining-nums; }
+.ar-steps button.done{ color:var(--gold-hi); }
+.ar-steps button[aria-pressed="true"]{ text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:7px; }
+.ar-steps button[aria-pressed="true"]:not(.done){ color:var(--ink); }
+.ar-win .win-line{ margin-top:12px; min-height:4.7em; }
+.ar-map{ width:100vw; height:100vh; height:100dvh; max-width:none; max-height:none; margin:0; padding:72px 0 40px; border:0; background:#05070E; color:var(--ink); overflow:auto; overscroll-behavior:contain; }
+.ar-close{ position:fixed; z-index:3; top:20px; right:28px; font:inherit; font-size:15px; color:var(--ink); background:#05070E; border:0; padding:10px 0; cursor:pointer; text-decoration:underline; text-decoration-color:var(--faint); text-underline-offset:5px; }
+
+/* writing: the piece at the light, or all of them */
+.wr-one[hidden], .wr-all[hidden], .wr-link[hidden]{ display:none; }
+.wr-name{ margin:0; font-family:var(--serif); font-weight:500; font-size:clamp(38px,4.6vw,76px); line-height:1.04; letter-spacing:-.018em; color:var(--ink); max-width:min(42vw, 640px); min-height:2.08em; display:flex; align-items:flex-end; outline:none; }
+.pane.listing .win-dust{ opacity:.22; }
+.wr-all{ list-style:none; margin:0 0 18px; padding:0; columns:2; column-gap:40px; }
+.wr-all button{ background:none; border:0; padding:4px 0; cursor:pointer; text-align:left; font-family:var(--serif); font-size:19px; line-height:1.3; color:var(--ink); }
+.wr-all button.later{ color:var(--ink-dim); }
+.wr-all button:is(:hover, [aria-current="true"]){ text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px; }
+
+/* contact: the last window */
+.ct-win::after{ background:linear-gradient(0deg, rgba(3,4,7,.82) 0%, rgba(3,4,7,.45) 34%, rgba(3,4,7,0) 56%); }
+.ct-win .win-text{ justify-content:flex-end; padding-bottom:64px; }
+.ct-head{ margin:0; font-family:var(--serif); font-weight:500; font-size:clamp(38px,5.4vw,92px); line-height:1.02; letter-spacing:-.02em; color:var(--ink); }
+.ct-links{ display:flex; flex-wrap:wrap; gap:6px 40px; margin-top:22px; }
+.ct-links a{ font-family:var(--serif); font-size:clamp(20px,1.9vw,28px); line-height:1.5; color:var(--ink); text-decoration:underline; text-decoration-color:var(--faint); text-decoration-thickness:1px; text-underline-offset:6px; }
+.ct-links a:hover{ text-decoration-color:var(--ink); }
+
+@media (max-width:760px){
+  .pane{ height:auto; }
+  .win-dust{ height:844px; }
+  .pane::after{ background:linear-gradient(180deg, rgba(3,4,7,0) 250px, rgba(3,4,7,.86) 460px, #030407 844px); }
+  .pane{ min-height:100svh; }
+  .win-text{ position:relative; inset:auto; padding:392px 22px 36px; }
+  .win-title, .win-line, .wr-name{ max-width:none; }
+  .win-list button{ font-size:33px; padding:4px 0; }
+  .win-line{ font-size:14px; margin-top:14px; min-height:7.8em; }
+  .ar-win .win-list button{ font-size:27px; padding:5px 0; }
+  .ar-win .win-line{ min-height:4.7em; }
+  .wr-name{ font-size:38px; }
+  .wr-all{ columns:1; }
+  .wr-all button{ font-size:20px; padding:7px 0; }
+  .ct-win{ height:100svh; min-height:640px; }
+  .ct-win .win-dust{ height:100%; }
+  .ct-win::after{ background:linear-gradient(0deg, rgba(3,4,7,.88) 0%, rgba(3,4,7,.5) 42%, rgba(3,4,7,0) 62%); }
+  .ct-win .win-text{ position:absolute; inset:0; padding:0 22px 44px; }
+  .ct-links{ flex-direction:column; }
+}
+@media (prefers-reduced-motion:reduce){ .win-dust, .win-list button{ transition:none; } }
+
+/* what changed, under the last window */
+#siteFooter{ background:#030407; }
+.plate-sec .changelog{ max-width:none; margin:0; padding:40px 64px 24px; border-top:0; background:#030407; position:relative; z-index:5; }
+@media (max-width:760px){ .plate-sec .changelog{ padding:32px 22px 20px; } }
