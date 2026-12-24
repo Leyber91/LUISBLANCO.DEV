@@ -25,6 +25,10 @@ body { font: 400 15px/1.5 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monosp
 .st-about { margin: 0 0 14px; color: var(--text-bright); max-width: 62ch; }
 .st-sheet .st-mark { margin: 8px 0 0 -10px; }
 
+/* the picture a visitor sends (kit/share.js) */
+.st-send { padding: 0; background: none; border: 0; max-width: 96vw; text-align: center; } .st-send::backdrop { background: rgba(6, 8, 13, .86); }
+.st-send img { display: block; max-width: 92vw; max-height: 74vh; margin: 0 auto; border: 1px solid var(--line-bright); } .st-send-row { display: flex; flex-wrap: wrap; justify-content: center; } .st-send-row [hidden] { display: none; }
+
 .st-nogl { display: none; position: fixed; inset: 0; place-content: center; text-align: center; padding: 30px; }
 .no-gl .st-nogl { display: grid; }
 @media (prefers-reduced-motion: reduce) { .st-line { transition: none; } }
