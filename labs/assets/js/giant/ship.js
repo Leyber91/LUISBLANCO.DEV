@@ -25,7 +25,7 @@ export function board(st, { home }) {
   const key = e => { if (e.key === 'Escape') { home(); return; } if (e.target.id === 'depth') return; const d = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, 0.08], ArrowDown: [0, -0.08] }[e.key]; if (d) { look(v.yaw + d[0], v.pitch + d[1]); e.preventDefault(); } };
   const look = (yaw, pitch) => { v.yaw = yaw; v.pitch = Math.max(-1.2, Math.min(1.2, pitch)); };
   return {
-    make: () => v.make(), get made() { return v.made; }, view: v,
+    make: () => v.make(), done: () => v.done(), view: v,
     start() { html.classList.add('inside'); v.on = !still; shown(); addEventListener('keydown', key); },
     hold(p) { held = [p.x, p.y, v.yaw, v.pitch]; },
     turn(p, s) { if (!p.held || !held) return; const k = Math.min(s.w, s.h); look(held[2] - (p.x - held[0]) * s.w / k * 0.8, held[3] - (p.y - held[1]) * s.h / k * 0.8); },

@@ -146,7 +146,7 @@ function draw(t, dt, st) {
   if (!w) return;
   if (flown(dt)) return;
   const done = make(); turn(st, dt);
-  if (done && warm >= WARM && !next && !(ship && ship.made)) { open = waits() ? 1 : Math.min(1, open + dt / (still ? 0.01 : 1.1)); if (waits() && shown++ > 1) reveal(); }
+  if (done && warm >= WARM && !next && !(ship && ship.done && ship.done())) { open = waits() ? 1 : Math.min(1, open + dt / (still ? 0.01 : 1.1)); if (waits() && shown++ > 1) reveal(); }
   spin += still || waits() || bake < 1 ? 0 : w.turn * dt;
   if (!st.p.held) { cam.yaw += cam.vy * dt; cam.vy *= Math.exp(-dt * 2.2); }
   const soft = still ? 1 : 1 - Math.exp(-dt * (st.p.held ? 14 : 2.4)); cam.y += (cam.yaw - cam.y) * soft; cam.p += (cam.pitch - cam.p) * soft; cam.k += (cam.r - cam.k) * soft;

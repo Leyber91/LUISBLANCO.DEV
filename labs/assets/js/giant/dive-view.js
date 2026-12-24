@@ -39,7 +39,7 @@ const vec3 GAS=vec3(.0017,.0039,.0095);const float RP=71492.,PI=3.14159265;     
 vec3 cover(vec2 x,float st){return textureLod(Sheet,x/Tile,log2(max(st*Texels/Tile,1.))).rgb;}
 float dens(int i,vec3 p,float c,float st,bool fine){vec4 d=Deck[i];float h=(p.y-d.x)/(d.y-d.x);if(h<=0.||h>=1.)return 0.;
   float tall=mix(Low[i].x,1.,smoothstep(.42,.85,c));if(h>tall)return 0.;
-  float r=h/tall,foot=1.-smoothstep(0.,.14,r),crown=smoothstep(.35,1.,r),s=d.w,l=log2(max(st*64./s,1e-3));
+  float r=h/tall,foot=1.-smoothstep(0.,.14,r),crown=smoothstep(.35,1.,r),s=d.w,l=log2(max(st*26./s,1e-3));      // finer than the step along the view: the frames laid over each other take out the grain
   float n=textureLod(V,p/s*vec3(1.,1.15,1.)+vec3(Low[i].y,0.,0.),l).r*.64+textureLod(V,p/(s*.37)+vec3(.2,0.,Low[i].y),l+1.43).r*.36;
   float e=clamp((n*.75+c*.75-foot*.62-crown*crown*1.05-.36)*1.9,0.,1.);if(!fine)return clamp((e-.36)*3.4,0.,1.);if(e<=0.)return 0.;
   float w=(1.-textureLod(V,p/(s*.24),l+2.06).g)*.60+(1.-textureLod(V,p/(s*.062)+vec3(.3,0.,0.),l+4.01).g)*.27+(1.-textureLod(V,p/(s*.017)+vec3(.6,0.,0.),l+5.88).g)*.13;
@@ -58,10 +58,10 @@ void main(){vec2 q=(gl_FragCoord.xy*2.-R)/R.y;vec3 d=normalize(M*vec3(q,Fov));fl
     if(any>0.&&!in_&&n>0){in_=true;clear=0;t=max(.05,t-st*.4);continue;}
     if(in_&&any<=0.&&++clear>3)in_=false;if(any>0.)clear=0;
     float T_=temp(p.y),g=bar(p.y)*166./T_,low=exp(min(0.,p.y+60.)/13.);
-    vec3 S=lit(p)*vec3(low,pow(low,1.25),pow(low,1.7));
+    vec3 S=lit(p)*vec3(low,pow(low,1.12),pow(low,1.3));
     float open=1.,above=0.;for(int i=0;i<3;i++){above+=clamp((mix(Deck[i].x,Deck[i].y,.3)-p.y)/8.,0.,1.)*.55;if(p.y<Deck[i].x+2.)open*=mix(1.,.3+.9*(1.-smoothstep(.36,.60,cv[i])),clamp((Deck[i].x+2.-p.y)/6.,0.,1.));}
     float amb=exp(-above)*.5*open*low;
-    vec3 gas=GAS*g,ext=gas+.0012*g*vec3(1.,1.,1.15),src=gas*(S*ray*9.+amb*vec3(.40,.42,.46))+.0012*g*vec3(1.,1.,1.15)*(S*wide*9.+amb*.5);
+    float murk=.0012*g*mix(.35,1.,low);vec3 gas=GAS*g,ext=gas+murk*vec3(1.,1.,1.15),src=gas*(S*ray*9.+amb*vec3(.40,.42,.46))+murk*vec3(1.,1.,1.15)*(S*wide*9.+amb*.5);
     {float b=Deck[2].x-p.y;if(b>0.&&b<16.){float f=b/16.,a=textureLod(V,vec3(p.x/31.+b*.016,.3+p.y/300.,p.z/31.),2.).r*.6+textureLod(V,vec3(p.x/13.+b*.038,.6+p.y/300.,p.z/17.),2.).g*.4;
       float r=.20*smoothstep(.52,.72,cover(p.xz+vec2(b*.5,0.),dt).z)*(1.-f)*smoothstep(.22,.55,a)*smoothstep(0.,.08,f);ext+=r;src+=r*(S*wide*9.+amb*vec3(.45,.46,.48));}}
     for(int i=0;i<3;i++)if(e[i]>0.){float od=0.,ls=.8,a=.4;for(int m=0;m<4;m++){vec3 o=p+Sun*a;od+=dens(i,o,cover(o.xz,ls)[i],dt+ls*.6,false)*ls;ls*=2.2;a+=ls;}od*=Deck[i].z;
@@ -103,8 +103,8 @@ export function dive(st, { share = 0.5, steps = 96 } = {}) {
     G.looking({ ...SKY, V, Sheet: sheet, R, At, Sun: sun, M, Fov, T: n % 32, Tile: TILE, Texels: COVER, Steps: steps }, A);
     G.settle({ A, H: H[0], R, M, M0: was ? was.M : M, Move: was ? At.map((v, i) => v - was.At[i]) : [0, 0, 0], Fov, New: fresh ? 1 : 0.1 }, H[1]); H.reverse();
     G.iris({ A: H[0], H: iris[0], New: fresh ? 1 : 1 - Math.exp(-dt * 1.6) }, iris[1]); iris.reverse();
-    G.develop({ A: H[0], E: iris[0], R: [to.w, to.h], Key: 0.30 }, to); was = { M, At }; fresh = false; n++; return true;
+    G.develop({ A: H[0], E: iris[0], R: [to.w, to.h], Key: 0.155 }, to); was = { M, At }; fresh = false; n++; return true;
   }
-  return Object.assign(s, { draw, make, get made() { return made; }, frames: () => n, go(t) { s.t = Math.max(0, Math.min(SECONDS, t)); }, cut() { fresh = true; was = null; }, seconds: SECONDS,
+  return Object.assign(s, { draw, make, done: () => made, frames: () => n, go(t) { s.t = Math.max(0, Math.min(SECONDS, t)); }, cut() { fresh = true; was = null; }, seconds: SECONDS,
     free() { for (const k in G) G[k].free(); V.free(); sheet.free(); for (const t of [A, ...H, ...iris]) if (t) t.free(); } });
 }
