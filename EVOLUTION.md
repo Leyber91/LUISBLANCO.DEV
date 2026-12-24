@@ -63,6 +63,11 @@ merged. A run that changed nothing still writes its entry, with the reason.
   on pages this branch does not touch: Seed's frames did not come back on the software renderer, Low Water
   (labs/heptapod-marl.html) shows 31 characters of text, and the localhost:11434 requests. Forbidden-name check: runs
   in the gates workflow on the pull request.
+- Gates on pull request #124: privacy passed (selftest and forbidden-name scan), site passed, GitGuardian passed, on
+  the commit that wrote this entry's checks, with main unchanged since the branch was made. The run applies
+  tools/ship_pr.mjs's rules by hand over the GitHub API, as on 2026-12-23: both required checks and every other
+  check must pass on the head commit, and the branch contains main.
+- Merged: yes, squash, after the gates passed on the commit that recorded these results.
 
 ## 2026-12-23, the first black hole page has a main landmark (roadmap item 1)
 
