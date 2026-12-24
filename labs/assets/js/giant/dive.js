@@ -44,6 +44,16 @@ export function where(p) {
   if (i === 2) return 'Over water cloud, the only one here that Earth also has.';
   return p < bands[1][1] ? 'Clear hydrogen, under the first cloud.' : p < bands[2][0] ? 'Clear hydrogen, under the second cloud.' : 'Under the last cloud. Its rain dries up on the way down.';
 }
+/** The pilot's way down, in km across the cloud pattern of dive-view.js, one point every five seconds. A search over that pattern chose it: of all the ways the ship could steer, the one that is never blind. */
+const WAY = [[750, 523.8], [750, 534.2], [750, 546.6], [750, 559.1], [750, 566.7], [750, 567.8], [750, 576], [750, 586], [750, 589.7], [750, 594], [744.6, 595.9], [741, 602.8], [741, 609.3], [741, 624], [741, 637]];
+export function way(t) {                                 // a smooth curve through the points
+  const x = Math.max(0, Math.min(WAY.length - 1, t / SECONDS * (WAY.length - 1))), i = Math.min(WAY.length - 2, Math.floor(x)), u = x - i, p = k => WAY[Math.max(0, Math.min(WAY.length - 1, k))];
+  return [0, 1].map(k => { const [a, b, c, d] = [p(i - 1)[k], p(i)[k], p(i + 1)[k], p(i + 2)[k]]; return b + 0.5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a))); });
+}
+/** Lightning in the water cloud: the second it strikes; where from the ship, in km to the right, up from 1 bar, and ahead; how strong. Real on Jupiter, but these strokes are invented. */
+export const STROKES = Object.freeze([[42, 9, -42, 15, 15], [47.5, -8, -46, 13, 14], [53.5, 6, -46, 17, 16], [59, -14, -47, 24, 15], [64.5, 11, -49, 27, 14], [69.4, -9, -50, 26, 14]]);
+/** The light of a stroke at a time: where it is, and how bright. It rises in a twentieth of a second and dies in one, and no two overlap. */
+export function flash(t) { for (const [at, x, y, z, k] of STROKES) { const u = t - at; if (u >= 0 && u < 1.2) { const [X, Z] = way(at); return [X + x, y, Z + z, k * Math.min(1, u / 0.05) * Math.exp(-u * 4.2)]; } } return [0, 0, 0, 0]; }
 const two = x => Number(x.toPrecision(2)).toLocaleString('en-US');
 /** The instruments: three readings, in units a visitor can feel. */
 export const readings = s => [`${s.p.toFixed(1)} times the air you breathe`, `${Math.round(s.T - 273.15)} \u00b0C outside`, `sound moves at ${two(s.c)} m/s`];

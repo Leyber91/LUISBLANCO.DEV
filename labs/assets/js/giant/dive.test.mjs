@@ -1,7 +1,7 @@
 // node labs/assets/js/giant/dive.test.mjs : the fall into Jupiter against what the Galileo probe measured
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { airAt, shipAt, fall, readings, barAt, bands, where, TOP, END, PUSH, SECONDS, DECKS } from './dive.js';
+import { airAt, shipAt, fall, readings, barAt, bands, where, way, flash, STROKES, TOP, END, PUSH, SECONDS, DECKS } from './dive.js';
 let ok = 0; const test = (name, f) => { f(); ok++; console.log('ok', name); }, near = (a, b, share, what = '') => assert(Math.abs(a / b - 1) <= share, `${what} ${a} is not ${b} within ${share * 100}%`);
 test('at 22 bar it is as hot and as deep as the probe found: 429 K, 133 km, within 5%', () => { const a = airAt(22); near(a.T, 429, 0.05, 'T'); near(a.depth / 1000, 133, 0.05, 'depth'); });
 test('the air at 1 bar is where depth starts, and it is colder and higher above', () => { assert.equal(airAt(1).depth, 0); assert(airAt(0.5).depth < 0 && airAt(0.5).T < 166); });
@@ -25,6 +25,12 @@ test('the clouds do not overlap, and the words name the one the ship is in', () 
   bands.forEach(([a, b], i) => { assert(a < b && (!i || a > bands[i - 1][1])); assert.equal(b, DECKS[i].p); });
   const say = [[0.5, /^Over the first cloud/], [0.55, /^Over the first/], [0.57, /^In the ammonia/], [0.69, /^In the ammonia/], [0.7, /under the first/], [bands[1][0] - 0.01, /under the first/], [bands[1][0], /hydrosulphide/], [1.99, /hydrosulphide/], [2, /under the second/], [bands[2][0], /^Over water/], [4.99, /^Over water/], [5, /^Under the last/], [6.47, /^Under the last/], [6.49, /^As warm as a room/], [6.5, /^As warm as a room/]];
   for (const [p, r] of say) assert.match(where(p), r, String(p));
+});
+test('the way down has no jump, and the ship never steers faster than 4 km a second', () => { for (let t = 0.05; t <= SECONDS; t += 0.05) { const a = way(t - 0.05), b = way(t); assert(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.05 < 4, `${t} s`); } assert.deepEqual(way(0), [750, 523.8]); assert.deepEqual(way(SECONDS), [741, 637]); assert.deepEqual(way(35), [750, 586]); assert.deepEqual(way(-9), way(0)); assert.deepEqual(way(999), way(SECONDS)); });
+test('lightning strikes in the water cloud and under it, softly: never two at once, three seconds apart at least', () => {
+  const f = fall(), hi = -airAt(bands[2][0]).depth / 1000, lo = -airAt(DECKS[2].p).depth / 1000;
+  STROKES.forEach(([t, , y], i) => { assert(y > lo && y < hi, 'inside the cloud'); assert(f.at(t).p > bands[2][0]); assert(!i || t - STROKES[i - 1][0] > 3); assert.equal(flash(t - 0.001)[3], 0); assert(flash(t + 0.05)[3] > 9); assert(flash(t + 1.19)[3] < 0.2); assert.equal(flash(t + 1.21)[3], 0); });
+  let rises = 0, last = 0; for (let t = 0; t <= SECONDS; t += 0.01) { const k = flash(t)[3]; if (k > 1 && last <= 1) rises++; last = k; } assert.equal(rises, STROKES.length);
 });
 test('the page quotes the numbers the code gives', () => { const src = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), a = airAt(22); assert(src.includes(`it gives ${Math.round(a.T)} K and ${Math.round(a.depth / 1000)} km`), `${a.T} ${a.depth}`); assert.equal(Math.round(fall().faster), 6); });
 const f = fall(); console.log('   real minutes', (f.whole / 60).toFixed(1), 'times faster', f.faster.toFixed(1), '\n  ', [0, 10, 20, 35, 50, 70].map(t => { const s = f.at(t); return `${t}s ${s.p.toFixed(2)}bar ${s.T.toFixed(0)}K ${s.rail.toFixed(0)}/${s.hollow.toFixed(0)}Hz`; }).join('\n   ')); console.log(`${ok} pass`);

@@ -1,7 +1,7 @@
 // The fall into Jupiter, drawn. Three decks of cloud with clear gas between them, marched from the ship's window. The
 // height of each deck and the thickness of the gas come from dive.js; the shapes of the clouds are invented.
 import { pass, target, volume } from '../kit/stage.js';
-import { airAt, fall, DECKS, SECONDS } from './dive.js';
+import { airAt, fall, way, flash, DECKS, SECONDS } from './dive.js';
 
 const up = p => -airAt(p).depth / 1000, TILE = 1536, COVER = 1024;      // km above 1 bar; km before the pattern of the decks repeats; texels across it
 // thick: how much light a km of it stops. keep: the share of red, green and blue each bounce keeps. size: km across a billow. low: how high the common cloud stands beside the tallest.
@@ -31,10 +31,10 @@ O=vec4(clamp((v-(1.-w)*.62+.12)*1.9,0.,1.),cells(p,6,51)*.55+cells(p,12,61)*.3+c
 export const SHEET = HEAD + `uniform sampler3D V;uniform float N;
 float one(vec2 u,vec4 a,vec2 b,float s,float cover){float w=textureLod(V,vec3(u.x*a.x+s,s,u.y*a.y),0.).r-.4;
 return clamp(textureLod(V,vec3(u.x*a.z+s*3.,s*5.+.2*w,u.y*a.w+.35*w),0.).r*.62+textureLod(V,vec3(u.x*b.x+s*7.,s*2.,u.y*b.y),0.).r*.38+cover-.38,0.,1.);}
-void main(){vec2 u=gl_FragCoord.xy/N;O=vec4(one(u,vec4(5,9,3,8),vec2(11,20),.13,.45),one(u,vec4(4,8,3,7),vec2(9,16),.41,.52),one(u,vec4(3,6,2,5),vec2(6,12),.77,.47),1.);}`;
+void main(){vec2 u=gl_FragCoord.xy/N;O=vec4(one(u,vec4(5,9,3,8),vec2(11,20),.13,.45),one(u,vec4(4,8,3,7),vec2(9,16),.41,.52),one(u,vec4(3,6,2,5),vec2(6,12),.77,.42),1.);}`;
 /** What the window sees. rgb: light. a: how far away most of it came from, in km. */
 export const LOOKING = HEAD + `uniform sampler3D V;uniform sampler2D Sheet;uniform vec2 R;uniform vec3 At,Sun;uniform mat3 M;uniform float Fov,T,Tile,Texels;uniform int Steps;
-uniform vec4 Deck[3];uniform vec3 Keep[3];uniform vec2 Low[3];
+uniform vec4 Deck[3],Flash;uniform vec3 Keep[3];uniform vec2 Low[3];
 const vec3 GAS=vec3(.0017,.0039,.0095);const float RP=71492.,PI=3.14159265;      // hydrogen's own scattering per km at 1 bar
 vec3 cover(vec2 x,float st){return textureLod(Sheet,x/Tile,log2(max(st*Texels/Tile,1.))).rgb;}
 float dens(int i,vec3 p,float c,float st,bool fine){vec4 d=Deck[i];float h=(p.y-d.x)/(d.y-d.x);if(h<=0.||h>=1.)return 0.;
@@ -60,13 +60,14 @@ void main(){vec2 q=(gl_FragCoord.xy*2.-R)/R.y;vec3 d=normalize(M*vec3(q,Fov));fl
     float T_=temp(p.y),g=bar(p.y)*166./T_,low=exp(min(0.,p.y+60.)/13.);
     vec3 S=lit(p)*vec3(low,pow(low,1.12),pow(low,1.3));
     float open=1.,above=0.;for(int i=0;i<3;i++){above+=clamp((mix(Deck[i].x,Deck[i].y,.3)-p.y)/8.,0.,1.)*.55;if(p.y<Deck[i].x+2.)open*=mix(1.,.3+.9*(1.-smoothstep(.36,.60,cv[i])),clamp((Deck[i].x+2.-p.y)/6.,0.,1.));}
-    float amb=exp(-above)*.5*open*low;
+    vec3 amb=exp(-above)*.5*open*low*exp(-GAS*bar(p.y)*21.);      // skylight reddens on the way down, as sunlight does
     float murk=.0012*g*mix(.35,1.,low);vec3 gas=GAS*g,ext=gas+murk*vec3(1.,1.,1.15),src=gas*(S*ray*9.+amb*vec3(.40,.42,.46))+murk*vec3(1.,1.,1.15)*(S*wide*9.+amb*.5);
     {float b=Deck[2].x-p.y;if(b>0.&&b<16.){float f=b/16.,a=textureLod(V,vec3(p.x/31.+b*.016,.3+p.y/300.,p.z/31.),2.).r*.6+textureLod(V,vec3(p.x/13.+b*.038,.6+p.y/300.,p.z/17.),2.).g*.4;
       float r=.20*smoothstep(.52,.72,cover(p.xz+vec2(b*.5,0.),dt).z)*(1.-f)*smoothstep(.22,.55,a)*smoothstep(0.,.08,f);ext+=r;src+=r*(S*wide*9.+amb*vec3(.45,.46,.48));}}
     for(int i=0;i<3;i++)if(e[i]>0.){float od=0.,ls=.8,a=.4;for(int m=0;m<4;m++){vec3 o=p+Sun*a;od+=dens(i,o,cover(o.xz,ls)[i],dt+ls*.6,false)*ls;ls*=2.2;a+=ls;}od*=Deck[i].z;
-      float x=Deck[i].z*e[i],hh=clamp((p.y-Deck[i].x)/(Deck[i].y-Deck[i].x),0.,1.),l=exp(-od)*phase+.55*exp(-od*.42)*wide+.42*exp(-od*.13)/(4.*PI),u=amb*(.42+.75*hh)*mix(1.,.62,e[i]),dp=min(6.,od*.8+e[i]*2.);
-      ext+=x;src+=x*pow(Keep[i],vec3(dp*9.))*(S*l*9.+u*vec3(.92,.97,1.06));}
+      float x=Deck[i].z*e[i],hh=clamp((p.y-Deck[i].x)/(Deck[i].y-Deck[i].x),0.,1.),l=exp(-od)*phase+.55*exp(-od*.42)*wide+.42*exp(-od*.13)/(4.*PI),roof=dens(i,p+vec3(0.,2.5,0.),cover(p.xz,2.)[i],dt+1.,false)*2.5+dens(i,p+vec3(0.,7.,0.),cover(p.xz,4.)[i],dt+3.,false)*6.,u=(.30+.55*hh+.45*exp(-roof*.55))*mix(1.,.55,e[i]),dp=min(6.,od*.8+e[i]*2.);
+      ext+=x;src+=x*pow(Keep[i],vec3(dp*9.))*(S*l*9.+u*amb*vec3(1.,.97,.98));}
+    if(Flash.w>0.){vec3 o=p-Flash.xyz;float r=dot(o,o);src+=(ext-gas)*Flash.w*exp(-sqrt(r)*.16)/(r+4.)*vec3(.80,.88,1.);}
     vec3 a=exp(-ext*dt),add=k*src*(1.-a)/ext;c+=add;float w=dot(k*(1.-a),vec3(.333));far+=w*s;got+=w;k*=a;if(k.g<.004)break;t+=dt;}
   if(d.y>0.&&mu>.99995)c+=k*vec3(60.,57.,51.);
   O=vec4(c,got>0.?far/got:2000.);}`;
@@ -77,16 +78,16 @@ for(int x=-1;x<2;x++)for(int y=-1;y<2;y++){vec3 c=log(1.+texelFetch(A,clamp(i+iv
 vec2 q=(gl_FragCoord.xy*2.-R)/R.y;vec3 d=normalize(M*vec3(q,Fov)),p=transpose(M0)*(d*a.a+Move);vec2 u=(p.xy/max(p.z,1e-4)*Fov*R.y/R+1.)*.5;
 bool lost=p.z<=0.||any(lessThan(u,vec2(0.)))||any(greaterThan(u,vec2(1.)));vec3 h=log(1.+texture(H,u).rgb*8.);h=clamp(h,lo-sq*1.6-.004,lo+sq*1.6+.004);
 O=vec4((exp(mix(h,log(1.+a.rgb*8.),lost?1.:New))-1.)/8.,a.a);}`;
-/** The eye: one number, how bright the whole view is, that follows slowly. */
+/** The eye: one number, how bright the whole view is, that follows slowly. DEVELOP lets it catch up only in part, so the deep stays darker than the top. */
 export const IRIS = HEAD + `uniform sampler2D A,H;uniform float New;void main(){float s=0.;for(int x=0;x<16;x++)for(int y=0;y<12;y++)s+=log(dot(textureLod(A,(vec2(x,y)+.5)/vec2(16.,12.),0.).rgb,vec3(.21,.72,.07))+1e-5);O=vec4(mix(texelFetch(H,ivec2(0),0).r,s/192.,New));}`;
-export const DEVELOP = HEAD + `uniform sampler2D A,E;uniform vec2 R;uniform float Key;void main(){O=vec4(texture(A,gl_FragCoord.xy/R).rgb*Key/exp(texelFetch(E,ivec2(0),0).r),1.);}`;
+export const DEVELOP = HEAD + `uniform sampler2D A,E;uniform vec2 R;uniform float Key;void main(){float m=exp(texelFetch(E,ivec2(0),0).r);O=vec4(texture(A,gl_FragCoord.xy/R).rgb*Key/m*pow(min(1.,m/.25),.22),1.);}`;
 
 /** The ship. draw() writes light for the page's own film into `to`; go(t) puts it t seconds into the fall. */
-export function dive(st, { share = 0.5, steps = 96 } = {}) {
+export function dive(st, { share = 0.5, steps = 96, calm = false } = {}) {
   const gl = st.gl, f = fall(), P = { grain: GRAIN, sheet: SHEET, looking: LOOKING, settle: SETTLE, iris: IRIS, develop: DEVELOP }, G = {}; for (const k in P) G[k] = pass(gl, P[k]);
   const V = volume(gl, 64), sheet = target(gl, COVER, COVER, { repeat: true }), iris = [target(gl, 1, 1, { linear: false }), target(gl, 1, 1, { linear: false })];
-  let slice = 0, made = false, A = null, H = [], n = 0, was = null, fresh = true, eye = 0;
-  const s = { t: 0, yaw: 0, pitch: -0.16, y: 0, p: -0.16, on: true, ship: f.at(0), faster: f.faster, at: [80, 0, 0] };
+  let slice = 0, made = false, A = null, H = [], n = 0, was = null, fresh = true, rest = 0;
+  const s = { t: 0, yaw: 0, pitch: -0.16, y: 0, p: -0.16, on: true, ship: f.at(0), faster: f.faster, at: [0, 0, 0] };
   const ready = () => Object.values(G).every(g => g.ready());
   function size() { const w = Math.max(2, Math.round(st.px * share)), h = Math.max(2, Math.round(st.py * share)); if (A && A.w === w && A.h === h) return; for (const t of [A, ...H]) if (t) t.free(); A = target(gl, w, h, { linear: false }); H = [target(gl, w, h), target(gl, w, h)]; fresh = true; }
   function make() {                                      // the noise, eight slices a frame, then the decks
@@ -97,14 +98,14 @@ export function dive(st, { share = 0.5, steps = 96 } = {}) {
   }
   function draw(dt, to) {
     if (!make()) return false; size();
-    if (s.on) { s.t = Math.min(SECONDS, s.t + dt); s.at[2] += dt * 1.4; } s.ship = f.at(s.t); s.at[1] = -s.ship.depth / 1000;
+    if (s.on) { if (s.t < SECONDS) s.t = Math.min(SECONDS, s.t + dt); else rest += dt; } s.ship = f.at(s.t); const [x0, z0] = way(s.t); s.at = [x0, -s.ship.depth / 1000, z0 + Math.min(rest, 60) * 0.25];      // at the end it hangs there and drifts
     const k = 1 - Math.exp(-dt * 6); s.y += (s.yaw - s.y) * k; s.p += (s.pitch - s.p) * k;
     const c = Math.cos(s.p), z = [Math.sin(s.y) * c, Math.sin(s.p), Math.cos(s.y) * c], x = [Math.cos(s.y), 0, -Math.sin(s.y)], y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]], M = new Float32Array([...x, ...y, ...z]), Fov = st.w > st.h ? 1.54 : 1.15, R = [A.w, A.h], At = s.at.slice();
-    G.looking({ ...SKY, V, Sheet: sheet, R, At, Sun: sun, M, Fov, T: n % 32, Tile: TILE, Texels: COVER, Steps: steps }, A);
+    G.looking({ ...SKY, V, Sheet: sheet, R, At, Sun: sun, M, Fov, T: n % 32, Tile: TILE, Texels: COVER, Steps: steps, Flash: calm ? [0, 0, 0, 0] : flash(s.t) }, A);
     G.settle({ A, H: H[0], R, M, M0: was ? was.M : M, Move: was ? At.map((v, i) => v - was.At[i]) : [0, 0, 0], Fov, New: fresh ? 1 : 0.1 }, H[1]); H.reverse();
     G.iris({ A: H[0], H: iris[0], New: fresh ? 1 : 1 - Math.exp(-dt * 1.6) }, iris[1]); iris.reverse();
     G.develop({ A: H[0], E: iris[0], R: [to.w, to.h], Key: 0.155 }, to); was = { M, At }; fresh = false; n++; return true;
   }
-  return Object.assign(s, { draw, make, done: () => made, frames: () => n, go(t) { s.t = Math.max(0, Math.min(SECONDS, t)); }, cut() { fresh = true; was = null; }, seconds: SECONDS,
+  return Object.assign(s, { draw, make, done: () => made, frames: () => n, go(t) { s.t = Math.max(0, Math.min(SECONDS, t)); rest = 0; }, cut() { fresh = true; was = null; }, seconds: SECONDS,
     free() { for (const k in G) G[k].free(); V.free(); sheet.free(); for (const t of [A, ...H, ...iris]) if (t) t.free(); } });
 }

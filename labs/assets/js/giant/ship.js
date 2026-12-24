@@ -10,7 +10,7 @@ const mk = (tag, id, text = '', attrs = {}) => { const e = document.createElemen
 export function timeOf(p, f = fall()) { let a = 0, b = SECONDS; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (f.at(m).p < p) a = m; else b = m; } return (a + b) / 2; }
 
 export function board(st, { home }) {
-  const still = reduced(), v = dive(st, { share: st.w > 900 ? 0.5 : 0.6, steps: st.w > 900 ? 110 : 80 }), html = document.documentElement; let box = null, held = null, sound = null, on = false, tick = 0;
+  const still = reduced(), v = dive(st, { share: st.w > 900 ? 0.5 : 0.6, steps: st.w > 900 ? 110 : 80, calm: still }), html = document.documentElement; let box = null, held = null, sound = null, on = false, tick = 0;
   function shown() {                                     // the few things on the glass
     box = mk('div', 'ship', '', { role: 'group', 'aria-label': 'The ship' });
     const dial = mk('p', 'dial'), place = mk('p', 'place', '', { role: 'status' }), gauge = mk('div', 'gauge'), depth = mk('input', 'depth', '', { type: 'range', min: 0, max: SECONDS, step: still ? SECONDS / 7 : 0.1, 'aria-label': 'How deep the ship is', 'aria-orientation': 'vertical' });
