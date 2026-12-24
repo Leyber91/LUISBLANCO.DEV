@@ -23,7 +23,7 @@
 <script>{ const p = new URLSearchParams(location.search).get('p'); if (p && p.toLowerCase() !== 'toi-700 d' || new URLSearchParams(location.search).has('at')) { document.querySelector('#still img').hidden = true; for (const id of ['name', 'what', 'fast', 'meter']) document.getElementById(id).textContent = ''; } }</script>
 <nav id="rooms" aria-label="The other rooms of Exomania"><a class="st-mark" data-room="survey" href="exomania-survey.html?p=TOI-700%20d">Survey</a><a class="st-mark" data-room="clocks" href="exomania.html?planet=TOI-700%20d">Clocks</a><a class="st-mark" href="exomania-air.html">Air</a></nav>
 <div id="kinds" role="group" aria-label="Which worlds"><button type="button" data-kind="rocks" aria-pressed="true">Rocky</button><button type="button" data-kind="giants" aria-pressed="false">Giant</button><button type="button" data-kind="now" aria-pressed="false">Crossing now</button><button type="button" data-kind="log" aria-pressed="false" hidden>Your log</button></div>
-<div id="mine"><button type="button" id="keep" aria-pressed="false">Add to log</button><button type="button" id="send">Send it</button></div>
+<div id="mine"><button type="button" id="into" hidden>Go in</button><button type="button" id="keep" aria-pressed="false">Add to log</button><button type="button" id="send">Send it</button></div>
 <nav id="foot" aria-label="Worlds, each strip at one scale"><button type="button" id="other">Another</button></nav>
 <script type="module" src="assets/js/giant/main.js"></script>
 </body>

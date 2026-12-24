@@ -1,6 +1,7 @@
 // node labs/assets/js/giant/dive.test.mjs : the fall into Jupiter against what the Galileo probe measured
 import assert from 'node:assert/strict';
-import { airAt, shipAt, fall, readings, TOP, END, PUSH, SECONDS, DECKS } from './dive.js';
+import { readFileSync } from 'node:fs';
+import { airAt, shipAt, fall, readings, barAt, bands, where, TOP, END, PUSH, SECONDS, DECKS } from './dive.js';
 let ok = 0; const test = (name, f) => { f(); ok++; console.log('ok', name); }, near = (a, b, share, what = '') => assert(Math.abs(a / b - 1) <= share, `${what} ${a} is not ${b} within ${share * 100}%`);
 test('at 22 bar it is as hot and as deep as the probe found: 429 K, 133 km, within 5%', () => { const a = airAt(22); near(a.T, 429, 0.05, 'T'); near(a.depth / 1000, 133, 0.05, 'depth'); });
 test('the air at 1 bar is where depth starts, and it is colder and higher above', () => { assert.equal(airAt(1).depth, 0); assert(airAt(0.5).depth < 0 && airAt(0.5).T < 166); });
@@ -19,4 +20,11 @@ test('the fall starts and ends where it says, never goes back up, and keeps to t
 });
 test('every cloud lies inside the fall, in order', () => { DECKS.reduce((p, d) => { assert(d.p > p && d.p < END); return d.p; }, TOP); });
 test('the end is as warm as a room', () => { const T = airAt(END).T - 273.15; assert(T > 12 && T < 24, `${T}`); assert.match(readings(shipAt(END)).join(' | '), /^6\.5 times .* \| 1\d °C outside \| sound moves at 1,200 m\/s$/); });
+test('a height gives back its pressure', () => { for (const p of [0.45, 1, 3, 6.5, 22]) near(barAt(-airAt(p).depth / 1000), p, 1e-9); });
+test('the clouds do not overlap, and the words name the one the ship is in', () => {
+  bands.forEach(([a, b], i) => { assert(a < b && (!i || a > bands[i - 1][1])); assert.equal(b, DECKS[i].p); });
+  const say = [[0.5, /^Over the first cloud/], [0.55, /^Over the first/], [0.57, /^In the ammonia/], [0.69, /^In the ammonia/], [0.7, /under the first/], [bands[1][0] - 0.01, /under the first/], [bands[1][0], /hydrosulphide/], [1.99, /hydrosulphide/], [2, /under the second/], [bands[2][0], /^Over water/], [4.99, /^Over water/], [5, /^Under the last/], [6.47, /^Under the last/], [6.49, /^As warm as a room/], [6.5, /^As warm as a room/]];
+  for (const [p, r] of say) assert.match(where(p), r, String(p));
+});
+test('the page quotes the numbers the code gives', () => { const src = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), a = airAt(22); assert(src.includes(`it gives ${Math.round(a.T)} K and ${Math.round(a.depth / 1000)} km`), `${a.T} ${a.depth}`); assert.equal(Math.round(fall().faster), 6); });
 const f = fall(); console.log('   real minutes', (f.whole / 60).toFixed(1), 'times faster', f.faster.toFixed(1), '\n  ', [0, 10, 20, 35, 50, 70].map(t => { const s = f.at(t); return `${t}s ${s.p.toFixed(2)}bar ${s.T.toFixed(0)}K ${s.rail.toFixed(0)}/${s.hollow.toFixed(0)}Hz`; }).join('\n   ')); console.log(`${ok} pass`);

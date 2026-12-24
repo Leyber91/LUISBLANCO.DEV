@@ -29,8 +29,21 @@ export function fall(air = JUPITER_AIR, seconds = SECONDS, steps = 400) {
     return shipAt(P[a] * (P[b] / P[a]) ** ((real - when[a]) / (when[b] - when[a])), air);
   } };
 }
-/** Where each cloud lies, by standard cloud models: the pressure of its base, in bar, and what it is made of. The colours above and between are drawn. */
-export const DECKS = Object.freeze([{ p: 0.7, of: 'ammonia ice' }, { p: 2, of: 'ammonium hydrosulphide' }, { p: 5, of: 'water' }]);
+/** Where each cloud lies, by standard cloud models: the pressure of its base, in bar, and what it is made of. How high its tallest part stands, in km, is drawn, not known. */
+export const DECKS = Object.freeze([{ p: 0.7, of: 'ammonia ice', top: 10.5 }, { p: 2, of: 'ammonium hydrosulphide', top: 15 }, { p: 5, of: 'water', top: 30 }]);
+/** The pressure at a height in km above 1 bar: airAt turned round. */
+export function barAt(km, { T1, g, mu } = JUPITER_AIR) { return ((T1 - km * 1000 * KAPPA * mu * g / GAS) / T1) ** (1 / KAPPA); }
+/** The pressures where each cloud starts and ends, from above. */
+export const bands = DECKS.map(d => [barAt(-airAt(d.p).depth / 1000 + d.top), d.p]);
+/** One line on where the ship is. */
+export function where(p) {
+  const i = bands.findIndex(([a, b]) => p >= a && p < b);
+  if (p >= END - 0.02) return 'As warm as a room. There is no ground below: the gas only thickens.';
+  if (i === 0) return p < 0.56 ? 'Over the first cloud, ammonia ice. The sky is blue for the reason ours is: thin gas scatters blue light most.' : 'In the ammonia cloud, the white one we see from Earth.';
+  if (i === 1) return 'Among clouds of ammonium hydrosulphide, a salt of ammonia and hydrogen sulphide.';
+  if (i === 2) return 'Over water cloud, the only one here that Earth also has.';
+  return p < bands[1][1] ? 'Clear hydrogen, under the first cloud.' : p < bands[2][0] ? 'Clear hydrogen, under the second cloud.' : 'Under the last cloud. Its rain dries up on the way down.';
+}
 const two = x => Number(x.toPrecision(2)).toLocaleString('en-US');
 /** The instruments: three readings, in units a visitor can feel. */
 export const readings = s => [`${s.p.toFixed(1)} times the air you breathe`, `${Math.round(s.T - 273.15)} \u00b0C outside`, `sound moves at ${two(s.c)} m/s`];

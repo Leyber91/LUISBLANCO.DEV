@@ -120,13 +120,33 @@ function globe() {                                       // local to world: spun
   const s = Math.sin(spin), c = Math.cos(spin), a = Math.sin(w.tilt), b = Math.cos(w.tilt);
   return new Float32Array([b * c, a * c, -s, -a, b, 0, b * s, a * s, c]);
 }
+// ---- the ship: it takes the window over from the globe, and gives it back (ship.js, loaded when somebody goes in) -------------------
+let ship = null;
+function print(full, light) {                            // the light in T.hdr, spread and developed onto the screen
+  const m = T.mips, c = m.length / 2, size = x => [x.w, x.h];
+  for (let i = 0; i < c; i++) P.down({ A: i ? m[2 * i - 2] : T.hdr, R: size(m[2 * i]), First: i ? 0 : 1, Expo: full }, m[2 * i]);
+  for (let i = c - 2; i >= 0; i--) P.up({ A: i === c - 2 ? m[2 * c - 2] : m[2 * i + 3], B: m[2 * i], R: size(m[2 * i]) }, m[2 * i + 1]);
+  P.film({ A: T.hdr, B: m[1], R: [st.px, st.py], Expo: full, Open: light, Raw: raw, T: n++ % 64 });
+}
+async function enter() {
+  if (ship) return; const s = ship = { flying: false, out: false };
+  try { Object.assign(ship, (await import('./ship.js')).board(st, { home() { s.out = true; } })); } catch { ship = null; when('The ship did not load.'); }
+}
+function flown(dt) {                                     // true while the ship has the window
+  if (!ship || !ship.make) return false;
+  if (!ship.flying) { if (!ship.make()) return false; open -= dt * 1.6; if (open <= 0) { open = 0; ship.flying = true; ship.start(); } return false; }
+  open = clamp(open + dt * (ship.out ? -1.6 : 0.7), 0, 1);
+  if (ship.out && open <= 0) { ship.stop(); ship = null; return false; }
+  ship.draw(dt, T.hdr); print(1, open ** 1.5); return true;
+}
 function draw(t, dt, st) {
   if (!P) { P = {}; for (const [k, s] of [['flow', FX.FLOW], ['carry', FX.CARRY], ['space', FX.SPACE], ['down', FX.DOWN], ['up', FX.UP], ['film', FX.FILM]]) P[k] = pass(st.gl, s); }
   for (const k in P) if (!P[k].ready()) return;
   if (next && compiled(st.gl, next) && (!w || (open -= dt * 3) <= 0)) begin(st);
   if (!w) return;
+  if (flown(dt)) return;
   const done = make(); turn(st, dt);
-  if (done && warm >= WARM && !next) { open = waits() ? 1 : Math.min(1, open + dt / (still ? 0.01 : 1.1)); if (waits() && shown++ > 1) reveal(); }
+  if (done && warm >= WARM && !next && !(ship && ship.made)) { open = waits() ? 1 : Math.min(1, open + dt / (still ? 0.01 : 1.1)); if (waits() && shown++ > 1) reveal(); }
   spin += still || waits() || bake < 1 ? 0 : w.turn * dt;
   if (!st.p.held) { cam.yaw += cam.vy * dt; cam.vy *= Math.exp(-dt * 2.2); }
   const soft = still ? 1 : 1 - Math.exp(-dt * (st.p.held ? 14 : 2.4)); cam.y += (cam.yaw - cam.y) * soft; cam.p += (cam.pitch - cam.p) * soft; cam.k += (cam.r - cam.k) * soft;
@@ -138,10 +158,7 @@ function draw(t, dt, st) {
   const rock = w.kind === 'rock', body = rock ? G['rock' + w.ground] : P.space, own = w.deck ? { A: w.colA, B: w.colB, C: w.colC, Cover: w.cloud, Fine: fine, Clock: age + f } : rock ? { Mat: mat, Nrm: slope, A: w.colA, B: w.colB, C: w.colC, Steep: w.steep, Ice: w.ice, Cover: w.cloud, Life: w.life, Locked: w.locked ? 1 : 0, Low: low, Fine: fine, Clock: age + f, Veil: w.veil } : { Sil: w.clouds.silicate, Mns: w.clouds.sulphide };
   body({ ...own, R: [st.px, st.py], Off: raw || bake < 1 ? [0, 0] : v.off, Eye: v.at, M: v.M, Turn: globe(), L, Light: raw ? [1, 1, 1] : w.light, Star: w.star, StormC: w.colC, Air: w.air, Glow: raw ? [0, 0, 0] : w.glow,
     F: F * bake, Flat: w.flat, K: f, H: w.H, Tau: w.tau, Sun: Math.max(w.starAngle, 0.004), Hot: w.hottest, Cold: w.coldest, Shift: w.shift, Seen: v.seen, Haze: w.haze, Raw: raw, Relief: 0.55, Swing: w.own ? 0.045 : 0.085, Dim: 0.5 / full, N: rock && !w.deck ? mat.n : dye[0].n, Band: band, Flow: flow[0], Dye: dye[0] }, T.hdr);
-  const m = T.mips, c = m.length / 2, size = x => [x.w, x.h];
-  for (let i = 0; i < c; i++) P.down({ A: i ? m[2 * i - 2] : T.hdr, R: size(m[2 * i]), First: i ? 0 : 1, Expo: full }, m[2 * i]);
-  for (let i = c - 2; i >= 0; i--) P.up({ A: i === c - 2 ? m[2 * c - 2] : m[2 * i + 3], B: m[2 * i], R: size(m[2 * i]) }, m[2 * i + 1]);
-  P.film({ A: T.hdr, B: m[1], R: [st.px, st.py], Expo: full, Open: Math.max(0, open) ** 1.5, Raw: raw, T: n++ % 64 });
+  print(full, Math.max(0, open) ** 1.5);
   if (open >= 1 && !waits()) { if (snap) { const f = snap; snap = null; f(); } if (!settled) { settled = true; setTimeout(recall, 400); } }
 }
 // ---- the page ---------------------------------------------------------------------------------------------------------
@@ -183,7 +200,7 @@ let settled = false, K = null, crossing = [], minute = 0; SHOWN.now = []; SHOWN.
 const keep = () => (K ||= import('./keep.js').catch(e => { K = null; throw e; })), known = name => !!list && list.some(p => p.name === name), draws = name => { const p = list.find(x => x.name === name); return !!(p && worldOf(p)); };
 function when(text = '', live = false) { const e = $('when'); if (e.textContent !== text) e.textContent = text; e.classList.toggle('live', live); }
 async function mine() {                                  // the button and the line that belong to the world on screen
-  const name = w.name, had = SHOWN.log.includes(name); $('keep').hidden = !known(name); $('keep').textContent = had ? 'In your log' : 'Add to log'; $('keep').setAttribute('aria-pressed', String(had));
+  const name = w.name, had = SHOWN.log.includes(name); $('into').hidden = !w.real; $('keep').hidden = !known(name); $('keep').textContent = had ? 'In your log' : 'Add to log'; $('keep').setAttribute('aria-pressed', String(had));
   if (kind !== 'now' && kind !== 'log') return when();
   if (!known(name)) return when('Ours: it crosses the Sun only for somebody further out.');
   try { const k = await keep(), cat = await k.loadClocks(), t = Date.now(), s = k.crossingWords(k.nextCrossing(cat, name, t), t); if (w.name === name) when(s.text, s.live); } catch { when('The transit times did not load.'); }
@@ -216,8 +233,8 @@ function reveal(now) { if (!waits()) return; if (now || still) { saved.hidden = 
 const st = stage({ canvas, gl: true, resize: sizes, frame: draw, start: 0, scales: [1] , maxDpr: 1.5 });
 if (st) {
   let from = null;
-  st.on('down', p => { from = [p.x, p.y, cam.yaw, cam.pitch]; cam.vy = 0; });
-  st.on('move', p => { if (!p.held || !from) return; const k = Math.min(st.w, st.h); cam.yaw = from[2] + (p.x - from[0]) * st.w / k * 2.6 / Math.max(1, cam.r); cam.pitch = clamp(from[3] + (p.y - from[1]) * st.h / k * 1.8 / Math.max(1, cam.r), -HIGH, HIGH); cam.vy = clamp(p.dx * st.w / k * 40, -1.2, 1.2); });
+  st.on('down', p => { if (ship && ship.flying) { from = null; ship.hold(p); return; } from = [p.x, p.y, cam.yaw, cam.pitch]; cam.vy = 0; });
+  st.on('move', p => { if (ship && ship.flying) { ship.turn(p, st); return; } if (!p.held || !from) return; const k = Math.min(st.w, st.h); cam.yaw = from[2] + (p.x - from[0]) * st.w / k * 2.6 / Math.max(1, cam.r); cam.pitch = clamp(from[3] + (p.y - from[1]) * st.h / k * 1.8 / Math.max(1, cam.r), -HIGH, HIGH); cam.vy = clamp(p.dx * st.w / k * 40, -1.2, 1.2); });
   canvas.addEventListener('wheel', e => { e.preventDefault(); cam.r = clamp(cam.r * Math.exp(-e.deltaY * 0.0012), NEAR, FAR); }, { passive: false });
   canvas.addEventListener('keydown', e => { const d = { ArrowLeft: [-0.16, 0], ArrowRight: [0.16, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] }[e.key]; if (d) { cam.yaw += d[0]; cam.pitch = clamp(cam.pitch + d[1], -HIGH, HIGH); e.preventDefault(); } else if (e.key === '+' || e.key === '=') cam.r = Math.min(FAR, cam.r * 1.15); else if (e.key === '-') cam.r = Math.max(NEAR, cam.r / 1.15); });
   const c = chrome(st, { name: 'Exomania, the worlds', about: 'Rocky and giant worlds, drawn from the numbers in the NASA Exoplanet Archive. The size, the temperature and the light of the star are the catalogue\'s. Nobody has seen the ground or the clouds of any world outside the Solar System.', sources: [
@@ -234,6 +251,9 @@ if (st) {
     { tag: 'ILLUSTRATIVE', text: 'Hot rocky worlds under thick air: clouds of sulphuric acid where the air is cold enough for it to condense (vapour pressure of Ayers and others 1980, read in Gao and others 2014), a broken deck near the limit and deep clear air past it. The limit is worked out from the cold top of the air and has been checked against Venus alone; the blue of the clear air is a choice.' },
     { tag: 'REAL', text: 'With the star behind you, rings of colour stand on a deck of acid cloud. Venus Express photographed this glory on Venus; its droplets measure 1.2 micrometres. The rings are drawn stronger than they would look.', href: 'https://www.esa.int/Science_Exploration/Space_Science/Venus_Express/Venus_glory' },
     { tag: 'REAL', text: 'When a world crosses its star is worked out from its published clock, corrected to the time it is seen from Earth, and shown in your own time. Give or take is one standard error. Worlds whose clocks are too worn or disputed are left out, so the count is the least it can be. Transit times: NASA Exoplanet Archive, retrieved 14 November 2026.', href: 'https://exoplanetarchive.ipac.caltech.edu' },
+    { tag: 'REAL', text: 'Going into Jupiter: pressure, temperature and the speed of sound follow a dry adiabat from 166 K at 1 bar. At 22 bar it gives 416 K and 132 km; the Galileo probe measured 429 K and 133 km (Seiff and others 1998). The blue of the gas is the scattering of hydrogen.', href: 'https://doi.org/10.1029/98JE01766' },
+    { tag: 'REAL', text: 'What you hear on the way down: the note of the wind is a fifth of the speed of the ship over the width of its rails, and the hollow note is the speed of sound over twice the length of a hollow in the hull. A fifth of the true change in loudness is played.' },
+    { tag: 'ILLUSTRATIVE', text: 'The ship, its sizes, its hum and its groans are invented, and so are the shapes and colours of the clouds and how fast daylight fades. The clouds lie where standard models put them, near 0.7, 2 and 5 bar. The fall runs about six times faster than it would.' },
     { tag: 'ILLUSTRATIVE', text: 'Exposure is set for each world, as a camera would set it. The line at the foot says by how much, and switches it off.' },
     { tag: 'ILLUSTRATIVE', text: 'The air above the clouds is drawn thicker than it is, and the stars of the sky are invented.' }] });
  c.soundButton.remove();                                // nothing here makes a sound
@@ -243,7 +263,7 @@ if (st) {
   $('meter').onclick = () => { same = !same; meterWords(); };
   document.querySelectorAll('[data-kind]').forEach(b => { b.onclick = () => { const k = b.dataset.kind; if (k === 'now') { crossers(true); return; } pick(k); if (w) mine(); }; });
   $('keep').onclick = async () => { const name = w.name; try { const r = await (await keep()).toggle(name, !SHOWN.log.includes(name), known); logged(r.names); await mine(); when(r.text); } catch { when('The log did not open in this browser.'); } };
-  $('send').onclick = send;
+  $('send').onclick = send; $('into').onclick = enter;
   document.addEventListener('visibilitychange', () => { if (document.hidden || !settled) return; recall(); if (kind === 'now') crossers(); });
   show(q.get('p') || FIRST);
 }

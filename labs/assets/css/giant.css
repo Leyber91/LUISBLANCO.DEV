@@ -30,6 +30,18 @@
 #still img { position: absolute; left: calc(50cqw + 18cqmin); top: calc(50cqh - 1cqmin); width: 140cqmin; height: 140cqmin; transform: translate(-50%, -50%); -webkit-mask: radial-gradient(closest-side, #000 90%, transparent 99%); mask: radial-gradient(closest-side, #000 90%, transparent 99%); }
 #still [hidden] { display: none; } #far { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); filter: blur(2.4cqmin); opacity: .85; }
 @media (max-aspect-ratio: 1/1) { #still img { left: calc(50cqw + 5cqmin); top: calc(50cqh - 12cqmin); width: 144.7cqmin; height: 144.7cqmin; } }
-.no-gl #still { opacity: .3; } .no-gl #who, .no-gl #kinds, .no-gl #foot, .no-gl #mine { display: none; }
+.no-gl #still { opacity: .3; } /* ---- inside: the window of the ship. The globe's words leave; one line says where you are, three numbers say what is outside,
+   and the gauge at the right is both how deep you are and how you go deeper. The bands on it are the clouds. ---- */
+.inside #who, .inside #kinds, .inside #foot, .inside #mine, .inside .giant-line { display: none; }
+#ship button { min-height: 44px; padding: 0 8px; margin-left: -8px; background: none; border: 0; font: inherit; font-size: 14px; color: var(--text-bright); cursor: pointer; text-decoration: underline; text-decoration-color: var(--horizon); text-underline-offset: 5px; }
+#ship button + button { margin-left: 14px; } #ship [aria-pressed="true"] { color: var(--accretion-soft); } #ship :focus-visible { outline: 1px solid var(--horizon); outline-offset: -2px; }
+#ship { position: fixed; z-index: 5; left: 20px; right: 84px; bottom: max(14px, env(safe-area-inset-bottom)); text-shadow: 0 0 10px var(--void), 0 0 3px var(--void); pointer-events: none; } #ship > * { pointer-events: auto; }
+#place { margin: 0; max-width: 34ch; font-family: 'Fraunces', Georgia, serif; font-size: clamp(20px, 2.1vw, 30px); line-height: 1.25; color: var(--text-bright); text-wrap: balance; }
+#dial { margin: 12px 0 6px; display: flex; flex-wrap: wrap; gap: 2px 26px; font-size: 14px; color: var(--text); font-variant-numeric: tabular-nums; }
+#gauge { position: fixed; right: max(18px, env(safe-area-inset-right)); top: 22vh; bottom: 18vh; width: 44px; } #gauge::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid var(--horizon); opacity: .7; }
+#gauge i { position: absolute; left: calc(50% - 7px); width: 14px; border: solid var(--horizon); border-width: 1px 0; background: rgba(159, 179, 214, .20); }
+#depth { position: absolute; inset: 0; width: 44px; height: 100%; margin: 0; appearance: none; background: none; writing-mode: vertical-lr; direction: ltr; cursor: grab; touch-action: none; }
+#depth::-webkit-slider-thumb { appearance: none; width: 30px; height: 3px; border: 0; background: var(--accretion-soft); box-shadow: 0 0 0 20px transparent; } #depth::-moz-range-thumb { width: 30px; height: 3px; border: 0; border-radius: 0; background: var(--accretion-soft); } #depth::-moz-range-track { background: none; }
+.no-gl #who, .no-gl #kinds, .no-gl #foot, .no-gl #mine { display: none; }
 #rooms { position: fixed; top: max(8px, env(safe-area-inset-top)); right: calc(max(10px, env(safe-area-inset-right)) + 78px); z-index: 6; display: flex; }
 @media (max-width: 700px) { #rooms { top: calc(max(8px, env(safe-area-inset-top)) + 40px); right: auto; left: max(10px, env(safe-area-inset-left)); } }

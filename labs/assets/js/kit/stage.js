@@ -158,6 +158,7 @@ export function pass(gl, fs, vs = VS) {
       const l = loc.get(k), v = u[k];
       if (!l || v == null) continue;
       if (v.cube) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_CUBE_MAP, v.cube); gl.uniform1i(l, unit++); }
+      else if (v.vol) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_3D, v.vol); gl.uniform1i(l, unit++); }
       else if (v.tex) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, v.tex); gl.uniform1i(l, unit++); }
       else if (v.v) gl[`uniform${v.n}fv`](l, v.v);
       else if (typeof v === 'number') { const t = kind.get(k); if (t === gl.INT || t === gl.BOOL) gl.uniform1i(l, v); else gl.uniform1f(l, v); }
@@ -203,6 +204,17 @@ export function cube(gl, n, { mip = false, full = false } = {}) {   // full: 32 
   }
   t.mips = () => { gl.bindTexture(C, t.cube); gl.generateMipmap(C); };
   t.free = () => { gl.deleteTexture(t.cube); t.face.forEach(x => gl.deleteFramebuffer(x.fb)); };
+  return t;
+}
+
+/** A cube of tiled noise or any other volume, 8 bits a channel, written slice by slice by a pass: pass(u, v.slice[k]); read in a shader as a sampler3D. v.mips() after the last. */
+export function volume(gl, n) {
+  const t = { n, vol: gl.createTexture(), slice: [] }, V = gl.TEXTURE_3D; gl.bindTexture(V, t.vol);
+  gl.texStorage3D(V, Math.floor(Math.log2(n)) + 1, gl.RGBA8, n, n, n);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.REPEAT], [gl.TEXTURE_WRAP_R, gl.REPEAT]]) gl.texParameteri(V, k, v);
+  for (let i = 0; i < n; i++) { const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, t.vol, 0, i); t.slice.push({ fb, w: n, h: n }); }
+  t.mips = () => { gl.bindTexture(V, t.vol); gl.generateMipmap(V); t.slice.forEach(x => gl.deleteFramebuffer(x.fb)); t.slice = []; };
+  t.free = () => { gl.deleteTexture(t.vol); t.slice.forEach(x => gl.deleteFramebuffer(x.fb)); };
   return t;
 }
 
