@@ -1,7 +1,7 @@
 // node labs/assets/js/giant/keep.test.mjs : a sent link opens the same view, and what is said of a crossing is what the clock says
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { packed, unpacked, linkTo, NEAR, FAR, HIGH } from './view.js';
+import { packed, unpacked, linkTo, starFrom, NEAR, FAR, HIGH } from './view.js';
 import { shape, wrapped } from '../kit/share.js';
 import { crossingNow, nextCrossing, crossingWords, countWords } from './keep.js';
 import { planetsOf, durDays } from '../exoplanet/overdue/data.js';
@@ -17,6 +17,10 @@ test('a view comes back from its link within half a degree and half a hundredth'
 });
 test('a link that is not a view is refused', () => { for (const t of [null, '', 'x', '1,2,3', '1,2,1.0,4,5', '360,0,1.0,0', '10,78,1.0,0', '10,-78,1.0,0', '10,0,0.34,0', '10,0,2.61,0', '10,0,1.0,360', '10,0,NaN,0', '10,0,1e1,0', ' 10,0,1.0,0', '10,0,1.0,0\n', '-10,0,1.0,0']) assert.equal(unpacked(t), null, JSON.stringify(t)); });
 test('and one at each edge is taken', () => { for (const t of ['0,0,1.0,0', '359,77,0.35,359', '10,-77,2.60,0', '10,0,2.6,0']) assert(unpacked(t), t); });
+test('the star stands where the eye finds it: behind it, to its right, ahead of it, and always at the same distance', () => {
+  const is = (v, w) => v.forEach((x, i) => near(x, w[i], 1e-9)); is(starFrom({ yaw: 0, pitch: 0 }), [0, 0, 1]); is(starFrom({ yaw: Math.PI / 2, pitch: 0.4 }), [1, 0, 0]); is(starFrom({ yaw: Math.PI, pitch: 0 }), [0, 0, -1]); is(starFrom({ yaw: 0, pitch: Math.PI / 2 }), [0, -1, 0]);
+  for (let i = 0; i < 50; i++) near(Math.hypot(...starFrom({ yaw: i, pitch: i / 40 })), 1, 1e-9);
+});
 test('the link names the world and carries nothing else of the address', () => {
   const u = new URL(linkTo('https://luisblanco.dev/labs/exomania-worlds.html?p=x&os-fixture=y#z', 'GJ 1214 b', { yaw: 1, pitch: 0, r: 1.2, spin: 2 }));
   assert.equal(u.pathname, '/labs/exomania-worlds.html'); assert.equal(u.hash, ''); assert.deepEqual([...u.searchParams.keys()], ['p', 'at']); assert.equal(u.searchParams.get('p'), 'GJ 1214 b'); assert.equal(u.searchParams.get('at'), '57,0,1.20,115');

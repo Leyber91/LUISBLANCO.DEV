@@ -5,7 +5,7 @@ import { stage, pass, target, cube, chrome, line, reduced } from '../kit/stage.j
 import { JUPITER, WIDTH, COMMON, giantOf, night, bead } from './giant.js';
 import { FIRST, STEP, what, drawn, meter, rooms } from './words.js';
 import { rockOf, rockBead, seaLevel, OURS } from './rock.js';
-import { NEAR, FAR, HIGH, packed, unpacked, linkTo } from './view.js';
+import { NEAR, FAR, HIGH, unpacked, linkTo, starFrom } from './view.js';
 import * as FX from './shaders.js';
 
 const $ = id => document.getElementById(id), still = reduced(), q = new URLSearchParams(location.search), say = line('giant-line');
@@ -105,11 +105,13 @@ function turn(st, dt) {                                  // the weather: twelve 
 }
 // ---- the eye ----------------------------------------------------------------------------------------------------------
 const wide = () => st.w > st.h, home = () => (wide() ? 1.2 : 1.24);
-function place(now) { Object.assign(cam, { yaw: wide() ? w.view.yaw : Math.min(w.view.yaw, w.deck ? 1.75 : 9), pitch: w.view.pitch, r: home(), vy: 0 }); if (now) Object.assign(cam, { y: cam.yaw - (still || waits() ? 0 : 0.22), p: cam.pitch, k: cam.r }); }
+const first = w => ({ yaw: wide() ? w.view.yaw : Math.min(w.view.yaw, w.deck ? 1.75 : 9), pitch: w.view.pitch, r: home() });
+const offset = (k, w) => { const out = clamp((k - 0.35) / 0.8, 0, 1); return wide() ? [(w.own ? 0.58 : 0.36) * out, 0.02] : [0.10 * out, 0.24 * out]; };   // where the planet lies in the window
+function place(now) { Object.assign(cam, first(w), { vy: 0 }); if (now) Object.assign(cam, { y: cam.yaw - (still || waits() ? 0 : 0.22), p: cam.pitch, k: cam.r }); }
 function eye(st) {
   const far = Math.sqrt(1 + (F / cam.k) ** 2), a = cam.y, c = Math.cos(cam.p), e = [c * Math.cos(a), Math.sin(cam.p), c * Math.sin(a)];
   const z = e.map(x => -x), rl = Math.hypot(z[0], z[2]) || 1, x = [-z[2] / rl, 0, z[0] / rl], y = [x[1] * z[2] - x[2] * z[1], x[2] * z[0] - x[0] * z[2], x[0] * z[1] - x[1] * z[0]];
-  const out = clamp((cam.k - 0.35) / 0.8, 0, 1), off = wide() ? [(w.own ? 0.58 : 0.36) * out, 0.02] : [0.10 * out, 0.24 * out];
+  const off = offset(cam.k, w);
   // the star is ahead when the planet does not hide it
   const dot = z[0] * L[0] + z[1] * L[1] + z[2] * L[2], ang = Math.acos(clamp(dot, -1, 1)), lim = Math.asin(1 / far), sun = Math.max(w.starAngle, 0.004);
   return { at: e.map(v => v * far), M: new Float32Array([...x, ...y, ...z]), off, seen: clamp((ang - lim + sun) / (2 * sun), 0, 1) };
@@ -165,7 +167,7 @@ async function show(name) {
   try {
     const p = name === 'Jupiter' ? JUPITER : (await rows()).find(x => x.name.toLowerCase() === name.toLowerCase()), g = p && worldOf(p);
     if (!g) { say(p ? `This view cannot draw ${p.name}.` : `The catalogue has no world called ${name}.`); if (!w) show('Jupiter'); return; }
-    next = g; g.row = p; say(''); if (!(kind === 'now' ? crossing : SHOWN[kind]).includes(p.name)) pick(kindOf(g)); if (p.name !== FIRST || aimed(p.name)) reveal(true);
+    next = g; g.row = p; say(''); if (!(kind === 'now' ? crossing : SHOWN[kind]).includes(p.name)) pick(kindOf(g)); if (waits() && (p.name !== FIRST || aimed(p.name) || !$('far').hidden)) afar(g, aimed(p.name) ? aim : first(g));
     const to = rooms(p.name); for (const k in to) if (p !== JUPITER) document.querySelector(`[data-room="${k}"]`).href = to[k];
     const u = new URL(location.href); u.searchParams.set('p', p.name); if (!aimed(p.name)) u.searchParams.delete('at'); history.replaceState(null, '', u);
     document.querySelectorAll('[data-world]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.world === p.name)));
@@ -203,6 +205,12 @@ async function send() {
   };
 }
 // The first world has a saved picture, seen while the real one is made. It lies where the real one will be, and gives way to it.
+// Any other world that a link opens is seen out of focus first, from the same few numbers as its bead in the strip.
+function afar(g, v) {
+  const c = $('far'), n = c.width = c.height = 128, [x, y] = offset(v.r, g); $('still').querySelector('img').hidden = true;
+  c.getContext('2d').putImageData(new ImageData((g.kind === 'rock' ? rockBead : bead)(g, n, n * 0.42, starFrom(v)), n), 0, 0);
+  c.style.cssText = `left: calc(50cqw + ${x * 50}cqmin); top: calc(50cqh - ${y * 50}cqmin); width: ${100 / v.r / 0.84}cqmin`; c.hidden = false;
+}
 const saved = $('still'), waits = () => !!saved && !saved.hidden;
 function reveal(now) { if (!waits()) return; if (now || still) { saved.hidden = true; return; } saved.classList.add('gone'); setTimeout(() => { saved.hidden = true; }, 1000); }
 const st = stage({ canvas, gl: true, resize: sizes, frame: draw, start: 0, scales: [1] , maxDpr: 1.5 });

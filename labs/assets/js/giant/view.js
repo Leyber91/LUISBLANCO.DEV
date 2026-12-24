@@ -13,5 +13,8 @@ export function unpacked(text) {
   return yaw < 360 && Math.abs(rad(pitch)) <= HIGH && r >= NEAR && r <= FAR && spin < 360 ? { yaw: rad(yaw), pitch: rad(pitch), r, spin: rad(spin) } : null;
 }
 
+/** Where the star is for that eye: to its right, above it, behind it. */
+export const starFrom = ({ yaw, pitch }) => [Math.sin(yaw), -Math.cos(yaw) * Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
+
 /** The address that opens this world from here. The weather is drawn afresh, so the clouds are not promised. */
 export function linkTo(page, name, view) { const u = new URL(page); u.search = ''; u.hash = ''; u.searchParams.set('p', name); u.searchParams.set('at', packed(view)); return u.href; }

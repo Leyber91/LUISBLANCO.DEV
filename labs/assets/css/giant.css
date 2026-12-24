@@ -28,6 +28,7 @@
 /* The saved picture of the first world. It holds 1.4 half-windows each way, and main.js puts the live planet at the same place: 0.36 to the right on a wide window; 0.10 right, 0.24 up and a thirtieth larger on a tall one. */
 #still { position: fixed; inset: 0; z-index: 1; overflow: hidden; background: #000; container-type: size; pointer-events: none; transition: opacity .9s; } #still[hidden] { display: none; } #still.gone { opacity: 0; }
 #still img { position: absolute; left: calc(50cqw + 18cqmin); top: calc(50cqh - 1cqmin); width: 140cqmin; height: 140cqmin; transform: translate(-50%, -50%); -webkit-mask: radial-gradient(closest-side, #000 90%, transparent 99%); mask: radial-gradient(closest-side, #000 90%, transparent 99%); }
+#still [hidden] { display: none; } #far { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); filter: blur(2.4cqmin); opacity: .85; }
 @media (max-aspect-ratio: 1/1) { #still img { left: calc(50cqw + 5cqmin); top: calc(50cqh - 12cqmin); width: 144.7cqmin; height: 144.7cqmin; } }
 .no-gl #still { opacity: .3; } .no-gl #who, .no-gl #kinds, .no-gl #foot, .no-gl #mine { display: none; }
 #rooms { position: fixed; top: max(8px, env(safe-area-inset-top)); right: calc(max(10px, env(safe-area-inset-right)) + 78px); z-index: 6; display: flex; }
