@@ -3,6 +3,108 @@
 One entry per daily run, newest first: the date, the roadmap item, what changed, the gates' results, and whether it
 merged. A run that changed nothing still writes its entry, with the reason.
 
+## 2026-12-24, one improvement for each lab (roadmap item 1)
+
+- First run under item 1's new text (pull request 121). The 2026-12-23 entry names no lab left unreached, so the run
+  began at the first lab the hub lists. Each lab was opened over a local http server in headless Chromium at 1280 px
+  and 390 px and used; one commit per lab. Every lab with a page was reached.
+- Black Hole (labs/bh_animation_page.html): no change. Looked at the annotation labels at 390 px (the nearest sits
+  19 px from the edge, not cut), the Keep button (off for its first 4.7 s while the record is read, then on) and a
+  horizontal seam in the disk under the shadow, seen only on the software renderer here; uncertain whether a graphics
+  card shows it, so it is left for a run that can check one.
+- Dimensions (labs/md_animation_page.html): on a phone the controls panel covered most of the screen and the figure
+  behind it. Below 600 px it now starts closed, so the first screen is the figure; one press opens it, and the button
+  reports its state and has a name.
+- Exomania (labs/exomania-survey.html): at 1280 px the numbers table is 400 px wide, so each interval is drawn 64 px
+  wide, but its column kept 132 px and the range words had 42 px and ran under the source letters ("+0.11 -0.18"
+  over "a 1"). A table with the narrow drawing now gives its column 66 px; no range overlaps at 390, 1280 or 1920 px.
+- Alternate Reality (labs/orthogonal.html): at 1280 px the back link and the title block wrapped under the long
+  thesis, at its left. On a wide sheet they now stand at the top right; the page is 94 px shorter and the drill bar is
+  on the first screen.
+- Heptapod (labs/heptapod.html): the [ILLUSTRATIVE] tags (4 on the Pod, 2 on the bench page) were drawn in
+  --text-faint, 2.3 to 1; they now take --text-dim.
+- The Figure (labs/figure.html): at 390 px the network was a fixed layer behind the whole page and its nodes and
+  names lay on the question and the preset buttons. Below 761 px it is now drawn in its own 340 px box between the
+  controls and the panels. Still open: the bar's two labels touch at 390 px.
+- Primordial Seed (labs/seed.html): no change. Rebuilt in pull request 123 the day before; its words fade after
+  4.2 s without input by design, and the console is clean at both widths.
+- Token EKG (labs/token-ekg.html): 22 rules of its sheet drew words in --text-faint (the strip's legend, its scale
+  caption, the readouts' descriptions, table headings, field labels); they now take --text-dim. The marks for spaces
+  in the tokenizer chips carry no words and stay faint.
+- DATASPACE (labs/dataspace.html): the small rate-distortion plot cut its last x label ("0.6" lost a digit) on an
+  8 px margin; the margin is 14 px and every tick label lies inside the plot at 1280 and 390 px.
+- AI in Healthcare, Glass Ward (labs/ai-health.html): at 390 px "91y copd bb" took three lines in a 28 px bed lane
+  and ran into the next bed's. The name column is 84 px on a narrow ward (66 before) and the note keeps one line.
+- Claude Prep (labs/claude-prep/): not changed, its source is not in this repository. What it needs: a main landmark,
+  a meta description, and the request for seal.json, which returns 404 (as in the entries since 2026-12-22).
+- Honesty Decoder (labs/honesty-decoder.html): below 861 px the lede was hidden, so a phone's first screen named the
+  lab and went to the table. The lede now shows there at the body size.
+- The Roaster (labs/roaster.html): at 1280 px the footer's two notes met 8 px apart and read as one line ("grades
+  are field: procedural GLSL"); they now keep 40 px apart. Seen and not changed: the page asks text.pollinations.ai
+  itself, and from a local server that request fails on CORS and the written fallback shows.
+- Personalized Plans (labs/workout-plans.html): at 390 px the tour's sentence sat in 190 px beside its label and
+  took six lines; below 561 px it now wraps under them, in three.
+- AI Meme Lab (labs/memes.html): the resting panel's note on where the jokes come from was --text-faint; it is
+  --text-dim. Still open: the upload field has no name.
+- Trending Topics (labs/trending.html): the digest struck a figure the fact-check could not find ("with 3 of them"),
+  with the reason only on hover, so it read as a stray red mark. The digest now carries the line the explained items
+  carry; that line lives in one function used by all three replies and reads "1 figure ... matches" for one.
+- Item 2: as on 2026-11-28, no tracked file outside _archive/ references labs/weather/; Luis may strike or close it.
+- Checks: privacy_gate.py --selftest 18 of 18; node tools/site_check.mjs 33 pages, 0 findings; levels selftest 12 of
+  12 and check 32 labs, 0 errors; lab tests selftest 68 of 68, with --changed-since origin/main 35 files, 0 failed,
+  72 out of the change's reach, and each changed lab's whole suite (exoplanet 41 files, orthogonal 3, token-ekg 1,
+  dataspace 1, ai-health 1, honesty-decoder 1, workout-plans 1, trending 1, heptapod 11) 0 failed; Dimensions, the
+  Roaster, the Figure and the Meme Lab have no tests; atlas selftest 114 of 114, stories 87 of 87, evolution 109 of
+  109, and their checks pass (NOT_CHECKED for the ladders and the private plans, as they print); anti-tells selftest
+  27 of 27, the whole check "no new tells", and every changed file scanned with no tell added; node --check on each
+  changed script. Render: every changed page at 1280 px and 390 px in headless Chromium over a local http server,
+  each change measured on the page as its line says; no new console error (token-ekg and memes log the refused
+  request to a local model server at localhost:11434, as on main). tools/drives/pages.mjs: 26 of 31; its failures lie
+  on pages this branch does not touch: Seed's frames did not come back on the software renderer, Low Water
+  (labs/heptapod-marl.html) shows 31 characters of text, and the localhost:11434 requests. Forbidden-name check: runs
+  in the gates workflow on the pull request.
+- Gates on pull request #124: privacy passed (selftest and forbidden-name scan), site passed, GitGuardian passed, on
+  the commit that wrote this entry's checks, with main unchanged since the branch was made. The run applies
+  tools/ship_pr.mjs's rules by hand over the GitHub API, as on 2026-12-23: both required checks and every other
+  check must pass on the head commit, and the branch contains main.
+- Merged: yes, squash, after the gates passed on the commit that recorded these results.
+
+## 2026-12-23, the first black hole page has a main landmark (roadmap item 1)
+
+- Item 1 asks to fix what the site checks found. node tools/site_check.mjs reports 31 pages and 0 findings on main
+  today, so this run took the first finding the 2026-12-22 entry left open: the first version of the black hole
+  page (labs/bh_animation_page_v1.html) had no main landmark. Its missing h1 is a separate finding, left for a later
+  run.
+- Changed (labs/bh_animation_page_v1.html, two lines): a main element now holds the canvas, the back link, the
+  title, the hint and the controls panel. The loading veil and the script stay outside it. Every element inside is
+  fixed in place by its stylesheet, so nothing moves: in headless Chromium at 1280 px and 390 px the boxes of the
+  canvas, back link, title, hint and controls are the same on main and on the branch (at 1280 px the canvas
+  1,280 by 900 px and the controls 290 by 898 px at 974, 16), the readout is drawn, and the page has one main
+  element (none before).
+- Still open for later runs of item 1: labs/bh_animation_page_v1.html has no h1; on the AI Meme Lab
+  (labs/memes.html) the upload field and on labs/trending.html the import field have no name;
+  tools/dev/planet_sheet.html is published, is 1,368 px wide at both widths and has no main, h1 or meta description
+  (Luis may want it unpublished). labs/claude-prep/ still has no main landmark and no meta description and requests
+  seal.json, which returns 404 (its source is not in this repository; Luis decides). Item 2: as on 2026-11-28, no
+  tracked file outside _archive/ references labs/weather/; Luis may strike or close it.
+- Checks: privacy_gate.py --selftest 18 of 18; node tools/site_check.mjs 31 pages, 0 findings; levels selftest 12 of
+  12, 32 labs, 0 errors; lab tests selftest 68 of 68, and with --changed-since origin/main 0 files, 0 failed, 105
+  out of the change's reach; atlas selftest 114 of 114, stories 87 of 87 and evolution 109 of 109, and their checks
+  pass (atlas and stories print NOT_CHECKED for the ladders and the private plans); anti-tells selftest 27 of 27,
+  and node tools/anti_tells.mjs scan of the page lists 3 tells, the same 3 as on main (the em dashes in its title and
+  meta description and its default fonts, kept in tools/anti_tells.baseline.json); node tools/mutate.mjs
+  --changed-since origin/main skipped every list (no tool changed). The first run of mutate and lab tests compared
+  against a local origin/main that was one commit behind (pull request 119 had changed tools/drive.mjs), so mutate
+  began drive's list; the run stopped its own process after 20 minutes, fetched main and ran both again with the
+  results above. No script changed, so no syntax check applied. Render: labs/bh_animation_page_v1.html at 1280 px and
+  390 px in headless Chromium over a local http server: the document scroll size equal to the screen, and no
+  console errors. Forbidden-name check: runs in the gates workflow on the pull request.
+- Gates on pull request #120: privacy passed (selftest and forbidden-name scan), site passed, GitGuardian passed, on
+  the first commit of the branch, with main unchanged since the branch was made. The run applies tools/ship_pr.mjs's
+  rules by hand over the GitHub API, as on 2026-12-22: both required checks and every other check must pass on the
+  head commit, and the branch contains main.
+- Merged: yes, squash, after the gates passed on the commit that recorded these results.
+
 ## 2026-12-22, the black hole page's ids are unique (roadmap item 1)
 
 - Item 1 asks to fix what the site checks found. node tools/site_check.mjs reports 31 pages and 0 findings on main

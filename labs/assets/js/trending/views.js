@@ -146,6 +146,13 @@ export function whyNode(text, flags, cls = 'why') {
   return p;
 }
 
+/* The line under a reply that says why some of its figures are struck: the strike alone, whose reason was only on hover,
+   read as a stray glyph in the digest ("with 3 of them" drawn as a red mark, 2026-12-24). */
+export function flagNote(flags) {
+  const n = flags?.length || 0;
+  return n ? el('p', 'flagnote', n > 1 ? `${n} figures in this reply match nothing in the fetched data and are struck through.` : '1 figure in this reply matches nothing in the fetched data and is struck through.') : null;
+}
+
 function explainBlock(ex, model, big) {
   const d = el('div');
   const line = el('div');
@@ -154,7 +161,7 @@ function explainBlock(ex, model, big) {
   const w = whyNode(ex.why, ex.flags, big ? 'why' : 'why');
   if (model.typing === ex.id) w.classList.add('thinking');
   d.append(w);
-  if (ex.flags?.length) d.append(el('p', 'flagnote', `${ex.flags.length} figure${ex.flags.length > 1 ? 's' : ''} in this reply match nothing in the fetched data and are struck through.`));
+  const fn = flagNote(ex.flags); if (fn) d.append(fn);
   if (ex.note) d.append(el('p', 'flagnote', ex.note));
   if (ex.prob) d.append(el('p', 'note num', `P(still above baseline at ${ex.prob.horizon}) ${num(ex.prob.p, 2)}, from ${ex.prob.n} earlier calls in its score decile (${ex.prob.from}).`));
   return d;
@@ -202,6 +209,7 @@ export function renderDigest(host, model) {
   if (!ex) { host.append(el('p', 'note', model.thinking ? 'waiting for the model' : '')); return; }
   const p = whyNode(ex.digest, ex.digestFlags, 'why');
   host.append(p);
+  const fn = flagNote(ex.digestFlags); if (fn) host.append(fn);
   const named = (ex.topics || []).filter((t) => t.label);
   if (named.length) host.append(el('p', 'note', `Model named topics: ${named.map((t) => `${t.label} (${t.members.join(', ')})`).join('; ')}`));
 }

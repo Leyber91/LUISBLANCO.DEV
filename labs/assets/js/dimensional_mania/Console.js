@@ -153,11 +153,16 @@ export class Console {
     panel.appendChild(body);
     this.host.appendChild(panel);
 
-    collapse.addEventListener('click', () => {
-      const hidden = body.style.display === 'none';
-      body.style.display = hidden ? '' : 'none';
-      collapse.textContent = hidden ? '–' : '+';
-    });
+    const setOpen = (open) => {
+      body.style.display = open ? '' : 'none';
+      collapse.textContent = open ? '–' : '+';
+      collapse.setAttribute('aria-expanded', String(open));
+      collapse.setAttribute('aria-label', open ? 'Hide the controls' : 'Show the controls');
+    };
+    collapse.addEventListener('click', () => setOpen(body.style.display === 'none'));
+    // On a phone the open panel covered most of the screen and the figure behind it (2026-12-24, 390 px wide):
+    // it starts closed there, so the first screen is the figure, and one press opens it.
+    setOpen(!window.matchMedia('(max-width: 600px)').matches);
 
     /* ---- dial interaction ---- */
     let dialBase = 0, dialStart = 0;

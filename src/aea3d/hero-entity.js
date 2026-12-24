@@ -37,10 +37,14 @@
     const sn=(x,y,t)=> Math.sin(x*1.3+t)+Math.cos(y*1.7-t*0.8)+Math.sin((x+y)*0.9+t*0.6);
     const curl=(x,y,t)=>{ const e=0.15; return [ sn(x,y+e,t)-sn(x,y-e,t), -(sn(x+e,y,t)-sn(x-e,y,t)) ]; };
 
+    // Exposure. Each frame washes WASH of the light away, so light settles at (light added per frame) / WASH. At the old
+    // wash of 0.085 and full ink that was about 7 times white, and the figure was a white disc on every screen.
+    const WASH=0.16, INK=0.17, HEART=0.5;
+    let seen=true, live=false;
     function build(){
       const r=cv.getBoundingClientRect(); W=Math.max(360,r.width); H=Math.max(360,r.height);
       DPR=Math.min(2,devicePixelRatio||1); cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
-      const cx=W*0.66, cy=H*0.5, RAD=Math.min(W,H)*0.27; CX=cx; CY=cy; RR0=RAD;
+      const cx=W*(W>900?0.735:0.66), cy=H*0.5, RAD=Math.min(W,H)*0.27; CX=cx; CY=cy; RR0=RAD;
       // the ink — soft dye particles, denser toward the heart; gold biased inward (warm core)
       const N=reduced()?160:440; dye=[];
       for(let i=0;i<N;i++){ const gold=Math.random()<0.15;
@@ -70,7 +74,7 @@
 
       // INK TRAILS — translucent wash instead of a hard clear, so motion smears like dye
       ctx.globalCompositeOperation='source-over';
-      ctx.fillStyle = reduced() ? '#05070E' : 'rgba(5,7,14,0.085)';
+      ctx.fillStyle = reduced() ? '#05070E' : 'rgba(5,7,14,'+WASH+')';
       ctx.fillRect(0,0,W,H);
       ctx.globalCompositeOperation='lighter';
 
@@ -82,7 +86,7 @@
         ctx.fillStyle=g; ctx.beginPath(); ctx.arc(CX,CY,frad,0,6.283); ctx.fill();
       }
       // the luminous heart — "the model" the system surrounds; a warm gold core that breathes
-      { const ca=appear*ie*(0.20+0.13*bloom), cr=RR0*(0.46+0.14*bloom), g=ctx.createRadialGradient(CX,CY,0,CX,CY,cr);
+      { const ca=HEART*appear*ie*(0.20+0.13*bloom), cr=RR0*(0.46+0.14*bloom), g=ctx.createRadialGradient(CX,CY,0,CX,CY,cr);
         g.addColorStop(0,'rgba(252,231,172,'+ca+')'); g.addColorStop(0.34,'rgba(240,198,116,'+(ca*0.34)+')'); g.addColorStop(1,'rgba(233,184,96,0)');
         ctx.fillStyle=g; ctx.beginPath(); ctx.arc(CX,CY,cr,0,6.283); ctx.fill(); }
 
@@ -100,7 +104,7 @@
         // depth shading + motion-stretch into the flow → soft wisps with dimension
         const spd=Math.hypot(p.vx,p.vy), ang=Math.atan2(p.vy,p.vx);
         const dep=0.7+0.4*p.z, sz=p.sz*(0.7+bloom*0.4)*dep, st=1+Math.min(4.6, spd*0.72);
-        ctx.globalAlpha=p.a*(0.19+0.07*bloom)*dep*appear;
+        ctx.globalAlpha=(reduced()?1:INK)*p.a*(0.19+0.07*bloom)*dep*appear;
         ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(ang);
         ctx.drawImage(p.gold?INKG:INKB, -sz*st, -sz, sz*2*st, sz*2); ctx.restore();
       }
@@ -118,7 +122,7 @@
         const c=curl(o.x*0.0032, o.y*0.0032, t*0.00016);
         o.vx += c[0]*FLOW*0.6 + (o.hx-o.x)*spring*1.5; o.vy += c[1]*FLOW*0.6 + (o.hy-o.y)*spring*1.5;
         o.vx*=0.9; o.vy*=0.9; o.x+=o.vx; o.y+=o.vy;
-        const main=o===organs[0], sz=(main?26:19)+bloom*7; ctx.globalAlpha=(main?0.6:0.44)*appear; ctx.drawImage(INKG, o.x-sz, o.y-sz, sz*2, sz*2); ctx.globalAlpha=1;
+        const main=o===organs[0], sz=(main?26:19)+bloom*7; ctx.globalAlpha=HEART*(main?0.6:0.44)*appear; ctx.drawImage(INKG, o.x-sz, o.y-sz, sz*2, sz*2); ctx.globalAlpha=1;
         ctx.beginPath(); ctx.fillStyle='rgba(252,231,172,'+(0.95*appear)+')'; ctx.arc(o.x,o.y,main?3.4:2.5,0,6.283); ctx.fill();
       }
 
@@ -129,14 +133,17 @@
       for(const o of organs){ const main=o===organs[0];
         ctx.font=(main?'10.5px':'9.5px')+' "IBM Plex Mono",monospace';
         ctx.fillStyle=main?'rgba(240,198,116,'+(la*1.15)+')':'rgba(190,208,238,'+la+')';
-        ctx.fillText(o.label.toLowerCase(), o.x, o.y+(main?11:9)); }
+        ctx.fillText(o.label.toLowerCase(), o.hx, o.hy+(main?52:22)); }   // a word keeps its place: one that drifts smears in the trails
 
-      if(!reduced()) requestAnimationFrame(frame);
+      live=!reduced() && seen; if(live) requestAnimationFrame(frame);
     }
+    // off screen it stops, and it goes on when it is seen again
+    if('IntersectionObserver' in window) new IntersectionObserver(([e])=>{ seen=e.isIntersecting;
+      if(seen && !live && !reduced()){ live=true; requestAnimationFrame(frame); } }).observe(cv);
     // re-measure once the hero has real height (mount timing can give 0 at init)
     [120,450,1100,2200].forEach(d=>setTimeout(()=>{ const r=cv.getBoundingClientRect();
       if(Math.abs(r.width-W)>4||Math.abs(r.height-H)>4) build(); },d));
-    if(reduced()){ frame(performance.now()); } else requestAnimationFrame(frame);
+    if(reduced()){ frame(performance.now()); } else { live=true; requestAnimationFrame(frame); }
   }
   window.LB_HEROENT = { init };
 })();

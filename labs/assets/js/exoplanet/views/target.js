@@ -246,6 +246,10 @@ export function createTarget(host, store, actions) {
 
   function draw(p, full = true) {
     const ctx = context();
+    // the interval's column takes the narrow drawing's width wherever the drawing is narrow, not only on a phone: at
+    // 1280 px the table is 400 px wide, and a 132 px column for a 64 px drawing left the range 42 px, under its source
+    // letters (2026-12-24)
+    table.classList.toggle('narrow', ivWidth() === 64);
     caption(p, ctx);
     const mrows = measuredRows(p, A), irows = inferredRows(p, A);
     // "from the archive", not "measured": the group also holds the archive's own estimates (1,540 radii calculated from a

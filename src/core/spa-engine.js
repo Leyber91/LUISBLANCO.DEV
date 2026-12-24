@@ -87,7 +87,8 @@
   function topnav(){
     navEl=document.createElement('nav'); navEl.className='topnav'; navEl.setAttribute('aria-label','site');
     let h='';
-    ROUTES.forEach((r,i)=>{ h+=`<a href="${HREF(r)}" data-route="${r}">${NAVLBL[r]||r}</a>`; if(i<ROUTES.length-1) h+='<span class="sep">·</span>'; });
+    ROUTES.forEach((r,i)=>{ h+=`<a href="${HREF(r)}" data-route="${r}">${NAVLBL[r]||r}</a>`; if(i<ROUTES.length-1) h+='<span class="sep">·</span>';
+      if(r==='home') h+='<a href="labs/index.html">labs</a><span class="sep">·</span>'; });   // a page of its own, so not a route
     h+='<span class="arrow">→</span>';
     navEl.innerHTML=h; return navEl;
   }
