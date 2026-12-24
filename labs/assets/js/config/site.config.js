@@ -88,7 +88,7 @@ export const CATEGORIES = [
         blurb: 'A recursive mixture-of-agents, run live: three persona-framed calls fan out on your question, a local router clusters agreement against dissent, and a fourth call synthesises — orchestration you watch think.' },
       { id: 'primordial-seed', title: 'Primordial Seed', status: 'built',
         href: 'seed.html',
-        blurb: 'A deterministic L-system grows itself into an organism, then crystallises the motif it repeats most into a new reusable rule — self-growth you can read, no model and no network.' },
+        blurb: 'One number grows an endless folded world with its own music. Type a word to plant its world, touch a wall and something grows on it, then breed the next generation. No model.' },
       { id: 'content-gen', title: 'AI Content Studio', status: 'planned',
         blurb: 'Local-first generation (Ollama) with a hosted fallback — drafts, posts, art prompts.' },
       { id: 'learn-platform', title: 'Personalized Learning', status: 'planned',
