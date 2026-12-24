@@ -32,7 +32,8 @@ body.sec-labs :is(.dwgindex, .coord-frame, .glyph, .traversal, .bp-frame, .bp-co
 .topnav{ white-space:nowrap; width:max-content; max-width:calc(100vw - 32px); }
 body.sec-labs .topnav{ background:rgba(6,8,13,.8); }
 body.sec-labs .topnav a{ color:var(--ink-dim); }
-body.sec-labs .topnav a.current{ color:var(--ink); }
+/* the labs window lies inside the home section, so the menu says labs here and not home */
+body.sec-labs .topnav a[href^="labs"]{ color:var(--ink); }
 
 @media (min-width:761px) and (max-width:1000px){
   .lf-list a{ padding-right:14px; padding-left:14px; }
