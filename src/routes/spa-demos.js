@@ -406,5 +406,5 @@
 
   
 
-  window.LB_DEMOS = { open: openDemo, close: closeDemo };
+  window.LB_DEMOS = { open: openDemo, close: closeDemo, leaks: buildLeak };
 })();

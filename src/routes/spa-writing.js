@@ -1,88 +1,23 @@
-/* =========================================================================
-   spa-writing.js — the writing series as a HORIZONTAL, scrubbable timeline.
-   Only a portion is in frame; the ends diffuminate as they leave (CSS mask).
-   Drag or wheel to travel it. Filter by axis dims off-axis posts. Posts are
-   real (titles + hooks extracted from the series); dates/URLs stay honest —
-   shipped posts link to the LinkedIn profile, upcoming ones don't.
-
-   Built from data (codebase idiom). window.LB_WRITING.init(scope).
-   ========================================================================= */
+/* spa-writing.js: the series, as one window. Twenty-six pieces are knots on one thread (src/body/thread.js); the one
+   being read sits at the light. The pieces, their hooks and how many are out come from src/data/writing-posts.js. */
 (function(){
-  "use strict";
+  'use strict';
   const LI = 'https://www.linkedin.com/in/luisblancorodriguez/';
-  // content lives in src/data/writing-posts.js (window.LB_WRITING_DATA)
-  const DATA = window.LB_WRITING_DATA || { shipped: 0, posts: [] };
-  const SHIPPED = DATA.shipped;
-  const POSTS = DATA.posts;
-
   function init(scope){
-    if(!scope) return;
-    // mobile: the horizontal scrub timeline (drag + hover) becomes a vertical, tappable
-    // list with the hook inline — natural page scroll, no hover dependency. Desktop unchanged.
-    const MOB = window.matchMedia('(max-width:760px),(pointer:coarse)').matches;
-    const track = scope.querySelector('#wrTrack');
-    const tl    = scope.querySelector('#wrTimeline');
-    const readout = scope.querySelector('#wrReadout');
-    if(!track || !tl) return;
-    track.innerHTML = '';
-    if(MOB) tl.classList.add('wr-mob');
-
-    POSTS.forEach((p,i)=>{
-      const shipped = p.n <= SHIPPED;
-      const drafting = p.n === SHIPPED + 1;
-      const dir = (i % 2 === 0) ? 'up' : 'down';
-      const cell = document.createElement(shipped ? 'a' : 'div');
-      cell.className = 'wr-post ' + dir + ' ' + (shipped ? 'shipped' : 'queued') + (drafting ? ' drafting' : '');
-      cell.dataset.ax = p.ax;
-      cell.dataset.n = p.n;
-      if(shipped){ cell.href = LI; cell.target = '_blank'; cell.rel = 'noopener'; }
-      cell.innerHTML =
-        '<div class="wr-card surface-line">'+
-          '<div class="wr-card-top"><span class="wr-num">P'+p.n+'</span>'+
-            (shipped ? '<span class="wr-state">shipped ↗</span>' : (drafting ? '<span class="wr-state draft">drafting</span>' : '<span class="wr-state">queued</span>'))+
-          '</div>'+
-          '<div class="wr-title">'+p.t+'</div>'+
-          '<div class="wr-ax">'+p.axn+'</div>'+
-          '<div class="wr-hook">'+p.hook+'</div>'+
-        '</div>'+
-        (MOB ? '' : '<span class="wr-stem"></span><span class="wr-node"></span>');
-      if(!MOB){   // desktop: hook surfaces in the readout on hover/focus
-        const show = ()=>{ if(readout) readout.innerHTML = '<b>P'+p.n+'</b> · '+p.axn+' &nbsp;—&nbsp; '+p.hook; cell.classList.add('hot'); };
-        const hide = ()=>{ cell.classList.remove('hot'); };
-        cell.addEventListener('mouseenter', show);
-        cell.addEventListener('mouseleave', hide);
-        cell.addEventListener('focus', show);
-      }
-      track.appendChild(cell);
-    });
-
-    // ── drag-to-scrub + wheel → horizontal (desktop only; mobile uses native vertical scroll) ──
-    if(!MOB){
-      let down=false, sx=0, sl=0, moved=0;
-      tl.addEventListener('pointerdown', e=>{ down=true; moved=0; sx=e.clientX; sl=tl.scrollLeft; tl.classList.add('dragging'); tl.setPointerCapture(e.pointerId); });
-      tl.addEventListener('pointermove', e=>{ if(!down) return; const dx=e.clientX-sx; moved+=Math.abs(dx); tl.scrollLeft = sl - dx; });
-      const end = ()=>{ down=false; tl.classList.remove('dragging'); };
-      tl.addEventListener('pointerup', end);
-      tl.addEventListener('pointercancel', end);
-      // a real drag suppresses the click-through to LinkedIn
-      tl.addEventListener('click', e=>{ if(moved>6){ e.preventDefault(); e.stopPropagation(); } }, true);
-      tl.addEventListener('wheel', e=>{ const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if(d){ tl.scrollLeft += d; e.preventDefault(); } }, {passive:false});
+    const box = scope.querySelector('.wr-win'), D = window.LB_WRITING_DATA; if(!box || !D) return;
+    const P = D.posts, out = D.shipped, title = box.querySelector('.wr-name'), line = box.querySelector('.win-line'), state = box.querySelector('.wr-state'), link = box.querySelector('.wr-link'), one = box.querySelector('.wr-one'), all = box.querySelector('.wr-all'), swap = box.querySelector('.wr-swap'), [prev, next] = box.querySelectorAll('.wr-step');
+    const big = s => s[0].toUpperCase() + s.slice(1); let cur = Math.max(0, Math.min(P.length, out) - 1), dust = null;
+    const rows = P.map((p, i) => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = big(p.t); if(p.n > out) b.className = 'later'; b.addEventListener('click', () => { go(i); list(false); title.focus(); }); li.append(b); all.append(li); return b; });
+    function go(i){
+      cur = Math.max(0, Math.min(P.length - 1, i)); const p = P[cur], done = p.n <= out;
+      title.textContent = big(p.t); line.textContent = p.hook; state.textContent = `${p.n} of ${P.length}, ${done ? 'published' : p.n === out + 1 ? 'being written' : 'to come'}`;
+      link.hidden = !done; prev.disabled = cur === 0; next.disabled = cur === P.length - 1; rows.forEach((b, k) => b.setAttribute('aria-current', String(k === cur))); if(dust) dust.go(cur);
     }
-
-    // ── axis filter ──
-    const chips = [...scope.querySelectorAll('#wrFilters .fchip')];
-    chips.forEach(ch=> ch.addEventListener('click', ()=>{
-      chips.forEach(c=>c.classList.remove('active')); ch.classList.add('active');
-      const f = ch.dataset.filter;
-      [...track.children].forEach(cell=>{
-        const on = (f==='all') || (cell.dataset.ax||'').includes(f);
-        cell.classList.toggle('dim', !on);
-      });
-    }));
-
-    // start the view a touch in, so the left edge clearly diffuminates
-    requestAnimationFrame(()=>{ tl.scrollLeft = 0; });
+    function list(on){ all.hidden = !on; one.hidden = on; box.classList.toggle('listing', on); swap.setAttribute('aria-expanded', String(on)); swap.textContent = on ? 'Back to the piece' : 'All twenty-six'; }
+    link.href = LI; prev.addEventListener('click', () => go(cur - 1)); next.addEventListener('click', () => go(cur + 1)); swap.addEventListener('click', () => list(all.hidden));
+    box.addEventListener('keydown', e => { if(all.hidden && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')){ go(cur + (e.key === 'ArrowLeft' ? -1 : 1)); e.preventDefault(); } });
+    go(cur); window.LB_WINDOW.hold(box, 'sec-window');
+    window.LB_WINDOW.scene(box, (cv, up, lost) => window.LB_WRITING.dust = dust = cv && window.LB_THREAD.start(cv, P, { out, first: cur, pick: go, up, lost }));
   }
-
   window.LB_WRITING = { init };
 })();

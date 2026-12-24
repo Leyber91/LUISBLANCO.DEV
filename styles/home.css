@@ -103,7 +103,7 @@
 .hero-cue .cue-dot{ width:7px; height:7px; border-radius:50%; background:var(--gold); box-shadow:0 0 10px var(--gold-glow);
   animation:nodePulse 2s var(--ease) infinite; }
 @media (max-width:760px){
-  .hero-content{ padding:0 22px; } .hero-cue{ left:22px; bottom:28px; }
+  .hero-content{ padding:0 22px; } .hero-cue{ display:none; }   /* it speaks of a cursor, and it printed over the link above it */
   .hero-veil{ background:linear-gradient(180deg, rgba(4,14,28,0.3), rgba(4,14,28,0.85)); }
 }
 
