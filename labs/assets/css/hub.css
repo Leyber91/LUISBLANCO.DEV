@@ -236,6 +236,7 @@ main {
   display: flex;
   margin: var(--s-4) 0 0 auto;
   color: var(--text-bright);
+  padding-inline: var(--s-4);
 }
 #welcome-dialog { width: min(860px, calc(100% - 32px)); }
 #os-welcome { padding: 0; }
