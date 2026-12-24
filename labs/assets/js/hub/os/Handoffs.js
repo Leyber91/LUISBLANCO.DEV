@@ -1,7 +1,8 @@
 /* ============================================================
    hub/os/Handoffs.js — records which lab a visitor opens from
    the hub, as a lab.handoff event (data: the lab id and where
-   the link sat: card, rail or welcome).
+   the link sat: card, a platform's own links, or welcome;
+   records from before 24 December 2026 may also say rail).
 
    A plain click waits up to OS_HUB.handoffWaitMs for the record
    to be written before it navigates, because a page that is
@@ -14,7 +15,7 @@
 import { OS_HUB } from '../constants.js';
 import { catalogue } from './catalogue.js';
 
-const VIA = [['.los-welcome', 'welcome'], ['.card', 'card'], ['.rail', 'rail']];
+const VIA = [['.los-welcome', 'welcome'], ['.platform-links', 'card']];
 
 export class Handoffs {
   constructor(osReady) { this.osReady = osReady; this.os = null; }

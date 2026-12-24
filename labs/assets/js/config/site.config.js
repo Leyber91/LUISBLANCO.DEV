@@ -1,12 +1,10 @@
 /* ============================================================
    site.config.js — the single source of truth for WHAT the hub
-   contains. The hub renders itself from this data: nothing in
-   index.html hard-codes a project card or a sidebar link.
+   contains: the catalogue of labs, whose ids also belong to Labs OS
+   and to the labs themselves, and the nine platforms that lead into it.
 
-   To ship a proposed project later:
-     1. set its `status` to 'built'
-     2. give it an `href` (its page) and optionally a `canvas`
-   The hub updates with zero markup changes.
+   To add a lab: give it an `href` and set its `status` to 'built',
+   then name its id in the platform it belongs to (PLATFORMS, below).
    ============================================================ */
 
 export const SITE = {
@@ -199,3 +197,106 @@ export const COUNTS = {
   planned: ALL_PROJECTS.filter((p) => p.status === 'planned').length,
   categories: CATEGORIES.length,
 };
+
+/* A string takes its title and address from ALL_PROJECTS.
+   An object names a different entrance or supplies a clearer title.
+   Picture addresses are relative to labs/index.html. */
+export const PLATFORMS = [
+  {
+    id: 'worlds',
+    name: 'Worlds',
+    line: 'Real planets around other stars. Starlight, heat and air decide how each one looks.',
+    img: '../assets/labs/worlds.webp',
+    at: '60% 50%',
+    phone: '78% 50%',
+    labs: [
+      { id: 'exomania', title: 'Exomania, the worlds', href: 'exomania-worlds.html' },
+      { id: 'exomania-survey', title: 'Every known planet', href: 'exomania-survey.html' },
+      { id: 'exomania-clocks', title: 'Overdue, the clocks that are slipping', href: 'exomania.html' },
+    ],
+  },
+  {
+    id: 'living',
+    name: 'Living Things',
+    line: 'Grow a world that never existed. Touch a wall and something grows on it.',
+    img: '../assets/labs/seed.webp',
+    at: '50% 50%',
+    phone: '50% 50%',
+    labs: ['primordial-seed'],
+  },
+  {
+    id: 'contact',
+    name: 'Contact',
+    line: 'An animal that notices you, and a being who writes in rings. Neither comes with a dictionary.',
+    img: '../assets/labs/low-water.webp',
+    at: '70% 50%',
+    phone: '72% 50%',
+    labs: [
+      { id: 'low-water', title: 'Low Water', href: 'heptapod-marl.html' },
+      { id: 'heptapod', title: 'The Pod', href: 'heptapod.html' },
+    ],
+  },
+  {
+    id: 'edge',
+    name: 'The Edge',
+    line: 'Light traced through the space around a spinning black hole, and solids folded down from higher dimensions.',
+    img: '../assets/labs/edge.webp',
+    at: '64% 50%',
+    phone: '66% 40%',
+    labs: [
+      'black-hole',
+      { id: 'dimensional', title: 'Dimensions', href: 'md_animation_page.html' },
+    ],
+  },
+  {
+    id: 'company',
+    name: 'The Company',
+    line: 'Synthetic patients, two ways of deciding who is seen first, and the people each way fails.',
+    img: '../assets/labs/company.webp',
+    at: '64% 50%',
+    phone: '66% 40%',
+    labs: [
+      { id: 'ai-health', title: 'Glass Ward', href: 'ai-health.html' },
+    ],
+  },
+  {
+    id: 'mind',
+    name: 'One Mind',
+    line: 'What a model does while it answers: its timing, its disagreements, and what it loses when it shortens.',
+    img: '../assets/labs/mind.webp',
+    at: '64% 50%',
+    phone: '66% 40%',
+    labs: ['token-ekg', 'the-figure', 'dataspace', 'honesty-decoder', 'roaster'],
+  },
+  {
+    id: 'tomorrow',
+    name: 'Tomorrow',
+    line: 'What is rising now, measured from your browser, and whether the last calls held.',
+    img: '../assets/labs/tomorrow.webp',
+    at: '64% 50%',
+    phone: '66% 40%',
+    labs: ['trends', 'memes'],
+  },
+  {
+    id: 'what-if',
+    name: 'What If',
+    line: 'One world where coal never formed, and the street lamp of living light it grew instead.',
+    img: '../assets/labs/what-if.webp',
+    at: '64% 50%',
+    phone: '66% 40%',
+    labs: [
+      { id: 'alt-reality', title: 'Orthogonal', href: 'orthogonal.html' },
+    ],
+  },
+  {
+    id: 'route',
+    name: 'The Route',
+    line: 'A training plan with a date on it. It changes itself around the week you really had.',
+    img: '../assets/labs/route.webp',
+    at: '64% 50%',
+    phone: '66% 40%',
+    labs: [
+      { id: 'workout-plans', title: 'Personalized Plans', href: 'workout-plans.html' },
+    ],
+  },
+];

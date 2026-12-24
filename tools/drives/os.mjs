@@ -23,7 +23,7 @@ export default async function os(p, { base }) {
     const c = document.querySelector('.los-consent');
     if (!c || c.offsetParent === null && getComputedStyle(c).position !== 'fixed') return null;
     const b = c.getBoundingClientRect(), d = c.querySelector('details'), q = c.querySelector('.los-ask');
-    const seen = (n) => { const r = n.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight + 1; };
+    const seen = (n) => { const r = n.getBoundingClientRect(); return n.checkVisibility() && r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight + 1; };
     return { top: b.top, bottom: b.bottom, h: b.height, vh: window.innerHeight, fixed: getComputedStyle(c).position === 'fixed',
       open: !!(d && d.open), items: d ? d.querySelectorAll('.los-sent li').length : 0, itemsSeen: d ? [...d.querySelectorAll('.los-sent li')].filter(seen).length : 0,
       question: q ? q.textContent : '', questionSeen: !!q && seen(q), answers: [...c.querySelectorAll('.los-choice button')].filter(seen).map((x) => x.textContent) };
@@ -34,7 +34,8 @@ export default async function os(p, { base }) {
   p.check('on a first visit the hub asks the sharing question', await p.until('!!document.querySelector(".los-consent")', 15000));
   await p.sleep(600);
   const closed = await ask();
-  p.check('it is a strip at the foot of the window, no taller than a fifth of it', !!closed && closed.fixed && closed.h <= closed.vh / 5 && closed.bottom <= closed.vh && closed.top >= closed.vh * 0.75, closed ? `${Math.round(closed.h)} px of ${closed.vh}, from ${Math.round(closed.top)}` : 'no question');
+  const places = await p.ev(`(() => { const c = document.querySelector('.los-consent').getBoundingClientRect(); return ['#platform-tabs', '#platform-panels', '.site-header'].filter((s) => { const b = document.querySelector(s).getBoundingClientRect(); return c.left < b.right && c.right > b.left && c.top < b.bottom - 1 && c.bottom > b.top + 1; }); })()`);
+  p.check('it is a strip under the header, no taller than a fifth of the window, and covers neither the nine places nor the words of the one open', !!closed && closed.fixed && closed.h <= closed.vh / 5 && closed.bottom <= closed.vh && places.length === 0, closed ? `${Math.round(closed.h)} px of ${closed.vh}, from ${Math.round(closed.top)}; over: ${places.join(', ') || 'nothing'}` : 'no question');
   p.check('the question and both answers are in view without a press', !!closed && closed.questionSeen && /^Send usage of the labs to their author\? Nothing is sent before you choose Allow\.$/.test(closed.question) && closed.answers.join('|') === 'Allow|No thanks', closed ? `${closed.question} / ${closed.answers.join(', ')}` : '');
   p.check('what is sent is closed until asked for', !!closed && !closed.open && closed.items === 4 && closed.itemsSeen === 0, closed ? `${closed.items} items, ${closed.itemsSeen} in view` : '');
   await p.shot('01-question-closed');

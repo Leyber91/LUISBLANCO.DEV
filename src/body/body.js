@@ -59,7 +59,7 @@ vec3 grain(uint id, out int ring, out float here, out float glow, out float jit)
       for(const m of marks){ m.tear *= Math.exp(-dt * (on[REC] > .5 ? 1.1 : .02)); m.glow *= Math.exp(-dt * (on[MEM] > .5 ? .045 : 3.2)); }
     }
     dust = window.LB_DUST.open(cv, { grain: GRAIN, step, up: opt.up, lost: opt.lost, angle: () => [yaw, pitch],
-      view: () => innerWidth < 760 ? { D: 6.6, mx: .5, my: .7 } : { D: 4.9, mx: .715, my: .48 },
+      view: () => innerWidth <= 760 ? { D: 6.6, mx: .5, my: .7 } : { D: 5.0, mx: .5, my: .57 },
       look: () => ({ pick: hover, light: 1, core: 1, deep: [2.7, 5.4, .42] }),
       uniforms(gl, u){
         gl.uniform1f(u('uTime'), time); gl.uniform1f(u('uFlow'), flow); gl.uniform1f(u('uReach'), reach); gl.uniform1fv(u('uOn[0]'), on);

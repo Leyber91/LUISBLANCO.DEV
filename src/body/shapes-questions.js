@@ -33,5 +33,5 @@ vec3 shape(int n){
   else { an=t*TAU+ph; p=vec3(cos(an),sin(an),0.)*(r+(th-.5)*.10+g1*.006); p.z+=g2*.008; }
   return turn(p,lv*(k-2.)*.62,lv*k*.8);
 }`;
-  window.LB_SHAPES.questions = { glsl, angle: [[-.25, .30], [.3, .58], [.4, .45], [.35, .34], [.2, .72]], view: { D: 5.5, mx: .725, my: .5 } };
+  window.LB_SHAPES.questions = { glsl, angle: [[-.25, .30], [.3, .58], [.4, .45], [.35, .34], [.2, .72]], view: { D: 5.5, mx: .285, my: .5 }, phone: { D: 8.4, mx: .5, my: 165 / 844 } };
 })();
