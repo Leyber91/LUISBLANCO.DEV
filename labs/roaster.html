@@ -76,7 +76,8 @@
   .led .keep b{color:var(--blue);font-weight:500} .led .del s{color:#6B7682}
   .pct{text-align:right} .pct .n{font-size:32px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums;color:var(--amber)}
   .pct .u{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-top:5px}
-  .foot{display:flex;justify-content:space-between;align-items:center}
+  /* a gap between the two notes: at 1280 px they met 8 px apart and read as one line ("grades are field: procedural", 2026-12-24) */
+  .foot{display:flex;justify-content:space-between;align-items:center;gap:40px} .foot .label{text-align:right}
   .tag{display:inline-flex;gap:9px;align-items:center;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
   .tag i{width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);font-style:normal}
   .bp{position:fixed;width:17px;height:17px;border:1px solid var(--amber);opacity:.85;z-index:3}

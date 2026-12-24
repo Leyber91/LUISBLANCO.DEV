@@ -43,7 +43,9 @@ export function createWard({ stage, canvas, list, tier, onSelect, onTick, onEnd 
     st.w = stage.clientWidth; st.hgt = hgt;
     canvas.width = Math.round(st.w * st.dpr); canvas.height = Math.round(hgt * st.dpr);
     canvas.style.height = hgt + 'px';
-    const gl = narrow ? 66 : 92;
+    // the bed's name column holds its longest note on one line: at 66 px "91y copd bb" took three lines in a 28 px lane and
+    // ran into the next bed's (390 px, 2026-12-24)
+    const gl = narrow ? 84 : 92;
     const gr = st.mode === 'triage' ? (narrow ? 54 : 66) : 26;
     st.geo = { top, bottom, laneH, gl, gr, narrow, x0: gl + 8, x1: st.w - gr };
     st.lanes = st.beds.map((b, i) => ({ y: top + i * laneH, h: laneH }));

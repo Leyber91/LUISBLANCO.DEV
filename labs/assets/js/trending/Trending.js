@@ -499,7 +499,7 @@ export class Trending {
     out.textContent = '';
     out.append(el('span', `tag ${e.origin === 'model' ? 'model' : 'engine'}`, res.route), el('span', 'tag', `cause · ${e.cause}`));
     out.append(V.whyNode(e.why, e.flags));
-    if (e.flags?.length) out.append(el('p', 'flagnote', `${e.flags.length} figure(s) match nothing in the fetched data.`));
+    const fn = V.flagNote(e.flags); if (fn) out.append(fn);
     if (e.note) out.append(el('p', 'flagnote', e.note));
     btn.disabled = false;
   }

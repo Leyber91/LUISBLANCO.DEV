@@ -76,7 +76,9 @@
     .bp{display:none}
     .cols{display:block}
     .seed{margin-bottom:16px} .seed h1{font-size:20px} .seed .sub{max-width:none}
-    .mid{align-self:auto;display:block;margin:0 0 14px;padding:11px 13px;border:1px solid var(--hair);background:var(--panel)}
+    .mid{align-self:auto;position:relative;display:flex;height:340px;margin:0 0 14px;padding:11px 13px;border:1px solid var(--hair);background:var(--panel)}
+    .mid #net{position:absolute;inset:0;width:100%;height:100%;opacity:1}
+    .mid .mtop,.mid .mbot{position:relative}
     .mtop{margin-bottom:6px}
     .rail{gap:12px} .rout{max-height:none}
     .foot{display:block;margin-top:16px} .foot .tag{max-width:none;margin-bottom:6px;display:flex}
@@ -257,8 +259,15 @@
     pr.forEach(function(n,k){ var ang=-Math.PI*0.5 + (k-(pr.length-1)/2)*0.62; n.hx=CX+Math.cos(ang)*Rg; n.hy=CY+Math.sin(ang)*Rg*0.9; });
     agg.hx=CX; agg.hy=CY+Rg*0.18;
   }
+  // On a phone the network is drawn in its own box between the controls and the panels: as a fixed layer behind the
+  // whole page its nodes and names lay on the question and the preset buttons (390 px, 2026-12-24).
+  var phoneNet=window.matchMedia('(max-width:760px)'), midBox=document.querySelector('.mid');
   function layout(){
-    W=net.width=Math.floor(innerWidth*dpr); H=net.height=Math.floor(innerHeight*dpr);
+    var inBox=phoneNet.matches;
+    if(inBox && net.parentNode!==midBox) midBox.insertBefore(net, midBox.firstChild);
+    if(!inBox && net.parentNode===midBox) document.body.insertBefore(net, document.querySelector('.bp'));
+    var cw=inBox?midBox.clientWidth:innerWidth, ch=inBox?midBox.clientHeight:innerHeight;
+    W=net.width=Math.floor(cw*dpr); H=net.height=Math.floor(ch*dpr);
     CX=W*0.5; CY=H*0.5; Rg=Math.min(W,H)*0.26;
     homePos();
     NODES.forEach(function(n){ if(!n.x){ n.x=n.hx; n.y=n.hy; } n.tx=n.hx; n.ty=n.hy; });

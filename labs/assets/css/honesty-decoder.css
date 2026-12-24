@@ -309,7 +309,8 @@ a:hover { text-decoration-color: var(--text); }
   .bar .label { display: none; }
   .head { grid-template-columns: 1fr; margin: 6px 0 10px; }
   .head h1 { font-size: var(--fs-2); }
-  .head .lede { display: none; }
+  /* the lede stays: without it a phone's first screen named the lab and never said what it checks or how (2026-12-24) */
+  .head .lede { font-size: var(--fs-1); line-height: 1.5; }
   .formula { display: none; }
   .deck { display: flex; flex-direction: column; gap: 12px; }
   .receipt { order: 1; padding: 12px 12px; }
