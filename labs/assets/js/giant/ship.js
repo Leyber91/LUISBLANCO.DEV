@@ -29,7 +29,7 @@ export function board(st, { home }) {
     start() { html.classList.add('inside'); v.on = !still; shown(); addEventListener('keydown', key); },
     hold(p) { held = [p.x, p.y, v.yaw, v.pitch]; },
     turn(p, s) { if (!p.held || !held) return; const k = Math.min(s.w, s.h); look(held[2] - (p.x - held[0]) * s.w / k * 0.8, held[3] - (p.y - held[1]) * s.h / k * 0.8); },
-    draw(dt, to) { v.draw(dt, to); if (sound && on) sound.set(v.ship, Math.min(1, v.t / 6 + (v.on ? 0 : 1))); if ((tick += dt) > 0.2) { tick = 0; box.words(); } },
+    draw(dt, to) { v.draw(dt, to); if (sound && on) { sound.set(v.ship, Math.min(1, v.t / 6 + (v.on ? 0 : 1))); if (!still) sound.at(v.t); } if ((tick += dt) > 0.2) { tick = 0; box.words(); } },
     stop() { removeEventListener('keydown', key); html.classList.remove('inside'); if (sound) sound.stop(); if (box) box.remove(); v.free(); document.getElementById('into').focus({ preventScroll: true }); },
   };
 }

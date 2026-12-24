@@ -54,6 +54,8 @@ export function way(t) {                                 // a smooth curve throu
 export const STROKES = Object.freeze([[42, 9, -42, 15, 15], [47.5, -8, -46, 13, 14], [53.5, 6, -46, 17, 16], [59, -14, -47, 24, 15], [64.5, 11, -49, 27, 14], [69.4, -9, -50, 26, 14]]);
 /** The light of a stroke at a time: where it is, and how bright. It rises in a twentieth of a second and dies in one, and no two overlap. */
 export function flash(t) { for (const [at, x, y, z, k] of STROKES) { const u = t - at; if (u >= 0 && u < 1.2) { const [X, Z] = way(at); return [X + x, y, Z + z, k * Math.min(1, u / 0.05) * Math.exp(-u * 4.2)]; } } return [0, 0, 0, 0]; }
+/** When each stroke is heard: its distance over the speed of sound where the ship is, in the page's faster time. [second, km away] */
+export function thunder(f = fall()) { return STROKES.map(([t, x, y, z]) => { const s = f.at(t), km = Math.hypot(x, y + s.depth / 1000, z); return [t + km * 1000 / s.c / f.faster, km]; }); }
 const two = x => Number(x.toPrecision(2)).toLocaleString('en-US');
 /** The instruments: three readings, in units a visitor can feel. */
 export const readings = s => [`${s.p.toFixed(1)} times the air you breathe`, `${Math.round(s.T - 273.15)} \u00b0C outside`, `sound moves at ${two(s.c)} m/s`];

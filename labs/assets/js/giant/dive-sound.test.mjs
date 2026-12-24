@@ -1,7 +1,7 @@
 // node labs/assets/js/giant/dive-sound.test.mjs : what is heard is what the air says
 import assert from 'node:assert/strict';
 import { voices, build, strain, RAILS, CEILING, FLOOR } from './dive-sound.js';
-import { shipAt, fall, TOP, END, SECONDS } from './dive.js';
+import { shipAt, fall, thunder, TOP, END, SECONDS } from './dive.js';
 let ok = 0; const test = (name, f) => { f(); ok++; console.log('ok', name); }, near = (a, b, e) => assert(Math.abs(a - b) <= e, `${a} is not ${b}`);
 test('the loud rail and the hollow are the notes of the ship', () => { for (let p = TOP; p <= END; p += 0.5) { const s = shipAt(p), v = voices(s); assert.equal(v.rails[1].f, s.rail); assert.equal(v.hollow.f, s.hollow); near(v.rails[0].f, 2 * s.rail, 1e-9); near(v.rails[2].f, s.rail / 2, 1e-9); } });
 test('before the air there is only the ship', () => { const v = voices(shipAt(TOP), 0); assert(v.hum.level > 0); for (const x of [v.rumble, v.rumble.body, v.hollow, ...v.rails]) assert.equal(x.level, 0); });
@@ -17,6 +17,6 @@ test('the graph starts silent, never passes its ceiling, and asks for the voices
   const asked = [], param = (v = 0) => ({ value: v, setTargetAtTime(x) { this.value = x; asked.push(x); }, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} }), gains = [], bands = [];
   const node = x => ({ connect() {}, disconnect() {}, start() {}, stop() {}, ...x }), ctx = { sampleRate: 100, currentTime: 0, createBuffer: (c, n) => { const d = Array.from({ length: c }, () => new Float32Array(n)); return { getChannelData: i => d[i], d }; }, createBufferSource: () => node({}), createGain: () => { const g = node({ gain: param() }); gains.push(g); return g; }, createBiquadFilter: () => { const f = node({ frequency: param(), Q: param() }); bands.push(f); return f; }, createOscillator: () => node({ frequency: param() }) };
   const g = build(ctx, {}); assert.equal(gains[0].gain.value, FLOOR); g.level(9); assert.equal(gains[0].gain.value, CEILING); g.level(-1); assert.equal(gains[0].gain.value, FLOOR);
-  const s = shipAt(2), v = voices(s); g.set(s, 1); assert(bands.some(b => b.frequency.value === v.hollow.f)); for (const r of v.rails) assert(bands.some(b => b.frequency.value === r.f)); assert.equal(bands.length, 3 + RAILS.length); assert(asked.every(Number.isFinite)); g.stop();
+  const s = shipAt(2), v = voices(s); g.set(s, 1); assert(bands.some(b => b.frequency.value === v.hollow.f)); for (const r of v.rails) assert(bands.some(b => b.frequency.value === r.f)); assert.equal(bands.length, 3 + RAILS.length); const n = bands.length, [when] = thunder()[0]; g.at(when - 9); g.at(when + 0.1); assert.equal(bands.length, n, 'a jump plays no clap'); g.at(when - 0.1); assert.equal(bands.length, n); g.at(when + 0.1); assert.equal(bands.length, n + 4); g.at(when + 0.2); assert.equal(bands.length, n + 4, 'once'); assert(asked.every(Number.isFinite)); g.stop();
 });
 console.log(`${ok} pass`);

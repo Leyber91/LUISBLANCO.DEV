@@ -1,7 +1,7 @@
 // node labs/assets/js/giant/dive.test.mjs : the fall into Jupiter against what the Galileo probe measured
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { airAt, shipAt, fall, readings, barAt, bands, where, way, flash, STROKES, TOP, END, PUSH, SECONDS, DECKS } from './dive.js';
+import { airAt, shipAt, fall, readings, barAt, bands, where, way, flash, thunder, STROKES, TOP, END, PUSH, SECONDS, DECKS } from './dive.js';
 let ok = 0; const test = (name, f) => { f(); ok++; console.log('ok', name); }, near = (a, b, share, what = '') => assert(Math.abs(a / b - 1) <= share, `${what} ${a} is not ${b} within ${share * 100}%`);
 test('at 22 bar it is as hot and as deep as the probe found: 429 K, 133 km, within 5%', () => { const a = airAt(22); near(a.T, 429, 0.05, 'T'); near(a.depth / 1000, 133, 0.05, 'depth'); });
 test('the air at 1 bar is where depth starts, and it is colder and higher above', () => { assert.equal(airAt(1).depth, 0); assert(airAt(0.5).depth < 0 && airAt(0.5).T < 166); });
@@ -32,5 +32,6 @@ test('lightning strikes in the water cloud and under it, softly: never two at on
   STROKES.forEach(([t, , y], i) => { assert(y > lo && y < hi, 'inside the cloud'); assert(f.at(t).p > bands[2][0]); assert(!i || t - STROKES[i - 1][0] > 3); assert.equal(flash(t - 0.001)[3], 0); assert(flash(t + 0.05)[3] > 9); assert(flash(t + 1.19)[3] < 0.2); assert.equal(flash(t + 1.21)[3], 0); });
   let rises = 0, last = 0; for (let t = 0; t <= SECONDS; t += 0.01) { const k = flash(t)[3]; if (k > 1 && last <= 1) rises++; last = k; } assert.equal(rises, STROKES.length);
 });
+test('thunder follows its lightning by its distance over the speed of sound, and most of it is heard before the fall ends', () => { const f = fall(), h = thunder(f); h.forEach(([t, km], i) => { const s = f.at(STROKES[i][0]); near((t - STROKES[i][0]) * f.faster * s.c, km * 1000, 1e-9); assert(km > 14 && km < 40, `${km}`); assert(t - STROKES[i][0] > 1.5 && t - STROKES[i][0] < 6); }); assert(h.filter(x => x[0] < SECONDS).length >= 5); console.log('   thunder after', h.map(([t, km], i) => `${(t - STROKES[i][0]).toFixed(1)} s (${km.toFixed(0)} km)`).join(', ')); });
 test('the page quotes the numbers the code gives', () => { const src = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), a = airAt(22); assert(src.includes(`it gives ${Math.round(a.T)} K and ${Math.round(a.depth / 1000)} km`), `${a.T} ${a.depth}`); assert.equal(Math.round(fall().faster), 6); });
 const f = fall(); console.log('   real minutes', (f.whole / 60).toFixed(1), 'times faster', f.faster.toFixed(1), '\n  ', [0, 10, 20, 35, 50, 70].map(t => { const s = f.at(t); return `${t}s ${s.p.toFixed(2)}bar ${s.T.toFixed(0)}K ${s.rail.toFixed(0)}/${s.hollow.toFixed(0)}Hz`; }).join('\n   ')); console.log(`${ok} pass`);
