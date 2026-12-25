@@ -454,7 +454,7 @@ export function buildUI(app) {
         lab({ sx: sh.right, sy: sh.cy + (sh.top - sh.cy) * 0.3 }, inner ? 'inner shadow' : 'shadow',
           wM ? `${s3(wM)} M wide${inner ? ': the disk hides the rest' : ''}` : `horizon is ${s3(2 * m.rh)} M across`, narrow() ? 30 : 70, narrow() ? -70 : -30, true);
       }
-      if (an.limb && s.emit === 'thick') lab(an.limb, 'approaching side', `g up to ${s3(an.limb.g)}, I × ${s3(Math.pow(an.limb.g, 4))}`, -60, 46);
+      if (an.limb && s.emit === 'thick') lab(an.limb, 'approaching side', `${s3(Math.pow(an.limb.g, 4))}× brighter, g ${s3(an.limb.g)}`, -60, 46);
       if (an.ring && s.emit === 'thick' && !narrow()) lab(an.ring, 'n = 1 image', 'light that circled once', 60, -34);
       if (an.isco && s.emit === 'thick' && s.view !== 'telescope' && !narrow()) lab(an.isco, 'ISCO edge', `r = ${s3(m.ri)} M`, -70, -40);
     }
