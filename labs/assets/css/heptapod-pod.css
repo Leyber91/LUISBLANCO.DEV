@@ -135,7 +135,10 @@ input.nb-guess:focus { color: var(--text-bright); }
   .pp-lamp { grid-template-columns: auto minmax(0, 1fr); }
   .pp-lamp .act { grid-column: 1 / -1; }
   .pp-rows { grid-template-columns: minmax(0, 1fr); }
-  .bar .back.quiet { display: none; }
+  /* the bench and Low Water stay one press away on a phone, by their short names */
+  .bar .wide { display: none; }
+  .bar-r { gap: var(--s-2); }
+  .bar .back.quiet { padding-inline: 8px; }
   .nb-entry { grid-template-columns: 56px 68px minmax(0, 1fr); gap: var(--s-2); }
   .nb-crop { width: 56px; height: 56px; }
 }
