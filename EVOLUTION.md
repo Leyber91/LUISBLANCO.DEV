@@ -70,6 +70,12 @@ merged. A run that changed nothing still writes its entry, with the reason.
   refused request to a local model server at localhost:11434, and the Roaster its request to text.pollinations.ai
   refused on CORS from a local server, as on main). tools/drives/pages.mjs was not run: NOT_CHECKED. Forbidden-name
   check: runs in the gates workflow on the pull request.
+- Gates on pull request #129: privacy passed (selftest and forbidden-name scan), site passed (site checks, ladders,
+  lab tests, atlas, stories, evolution, drive and invariants, mutation test, model route tests, anti-tells, labs
+  build), GitGuardian passed, on the commit that first wrote this entry, with main unchanged since the branch was
+  made. The run applies tools/ship_pr.mjs's rules by hand over the GitHub API, as on 2026-12-24: both required checks
+  and every other check must pass on the head commit, and the branch contains main.
+- Merged: yes, squash, after the gates passed on the commit that recorded these results.
 
 ## 2026-12-24, one improvement for each lab (roadmap item 1)
 
