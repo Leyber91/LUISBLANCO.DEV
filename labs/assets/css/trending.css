@@ -410,6 +410,16 @@ table.t td.n { text-align: right; }
   .row .sp { grid-column: 4; }
   h1 { font-size: 21px; }
   .label .on { display: none; }
+  /* the bar stays on screen while the page scrolls; at 390 px it took three lines and 125 px of a phone's height */
+  .brand { display: none; }
+}
+@media (max-width: 560px) {
+  /* one line: the back link and the route pill; the h1 below names the page. The route's closed panel counts in the
+     pill's width and pushed it to a second line, so the bar does not wrap here */
+  .bar { flex-wrap: nowrap; }
+  .bar .label { display: none; }
+  .bar .left { flex: none; }
+  .bar .right { min-width: 0; }
 }
 @media (max-width: 420px) {
   .chips { grid-template-columns: 1fr; }
