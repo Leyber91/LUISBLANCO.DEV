@@ -236,6 +236,12 @@ button {
   .dx-title { width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   #dx-controls { top: auto; bottom: var(--s-4); right: var(--s-4); left: var(--s-4); width: auto; }
   .dx-panel { max-height: 60vh; }
+  /* the controls bar holds the bottom edge, so the ledger and the live caption move to the empty top, beside and
+     under the back link; the hint names a mouse and a scroll wheel, which a phone has not */
+  #dx-ledger { bottom: auto; top: calc(var(--s-4) + 44px); }
+  .dx-caption { bottom: auto; top: calc(var(--s-4) + 8px); left: auto; right: var(--s-4); transform: none;
+    max-width: calc(100vw - 2 * var(--s-4) - 100px); white-space: normal; text-align: right; }
+  .dx-hint { display: none; }
 }
 
 /* still mode (?still — screenshots) + reduced motion */
