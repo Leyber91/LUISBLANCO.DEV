@@ -347,6 +347,13 @@ select {
   .bench { grid-template-columns: minmax(0, 1fr); }
   .inputs { position: static; }
 }
+@media (max-width: 560px) {
+  /* at 390 px the lede set at 20 px took eight lines and the brief began at 702 px, under the fold on most phones;
+     at the body size the topic box is on the first screen */
+  .shell { padding-top: var(--s-6); }
+  .intro { margin-bottom: var(--s-5); }
+  .lede { font-size: 1rem; line-height: 1.55; }
+}
 @media (max-width: 400px) {
   .src { white-space: normal; }
 }
