@@ -115,6 +115,11 @@ select { background: var(--void); color: var(--text-bright); border: 1px solid v
 .def { cursor: help; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line-bright); background: transparent; color: var(--text-dim);
   font-size: var(--fs1); line-height: 1; padding: 0; }
 .def:hover, .def[aria-expanded="true"] { border-color: var(--accretion); color: var(--accretion-soft); }
+/* on a touch screen the 18 px ring keeps its size and takes a press 8 px around it, 34 px in all */
+@media (pointer: coarse) {
+  .def { position: relative; }
+  .def::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+}
 .defbox { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; font-size: var(--fs1); color: var(--text); line-height: 1.5; }
 .defbox b { color: var(--text-bright); font-weight: 500; }
 .ratebar { position: relative; height: 30px; margin: 12px 0 6px; }

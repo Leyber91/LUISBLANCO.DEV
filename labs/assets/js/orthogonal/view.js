@@ -289,7 +289,9 @@ export function writeDrill(root, world, d) {
   let note, beside;
   if (!d.result) {
     note = make('p', 'rd-note', 'Press first the step that needs none of the others, then each one after the steps it needs. Under each step is what it needs.');
-    beside = make('p', 'rd-beside', `${d.picks.length} of ${d.size} pressed. With keys: the arrows move, Enter picks, Backspace undoes, Escape leaves.`);
+    // the keys are named only where a keyboard is likely: a touch screen alone (no fine pointer) is told just the count
+    const keys = typeof matchMedia !== 'function' || matchMedia('(any-pointer: fine)').matches;
+    beside = make('p', 'rd-beside', `${d.picks.length} of ${d.size} pressed.${keys ? ' With keys: the arrows move, Enter picks, Backspace undoes, Escape leaves.' : ''}`);
   } else if (d.result.right) {
     note = make('p', 'rd-note', 'Right: each step comes after every step it needs. The lineage is back with its links, and your order is numbered on it.');
     beside = make('p', 'rd-beside', "Checked against the links of this world's data, the lines of the lineage.");

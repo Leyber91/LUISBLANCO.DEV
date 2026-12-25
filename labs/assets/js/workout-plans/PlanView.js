@@ -114,7 +114,10 @@ export class PlanView {
       const cls = 'dc' + (s ? ' on' : ' rest') + (d === sel ? ' sel' : '') + (e ? ' ' + e.kind : '') + (lived.changed.has(d) ? ' changed' : '') + (hardest && hardest.d === d ? ' top' : '');
       const b = el('button', { type: 'button', class: cls, 'aria-pressed': String(d === sel),
         'aria-label': `${DAY_LONG[dow]}, week ${w + 1}: ${s ? `${s.name}, ${s.minutes} minutes, ${sets} hard sets, ${lived.lived[d]} AU` : 'rest'}${e ? ', logged ' + e.kind : ''}` });
-      b.append(el('span', { class: 'dc-d' }, DAY_NAMES[dow] + (hardest && hardest.d === d ? ' · hardest' : '')));
+      const dayName = el('span', { class: 'dc-d' }, DAY_NAMES[dow]);
+      // on a narrow week the word does not fit its cell and the top rule says it alone (workout-plans.css, 560 px)
+      if (hardest && hardest.d === d) dayName.append(el('span', { class: 'dc-hard' }, ' · hardest'));
+      b.append(dayName);
       if (s) {
         b.append(el('span', { class: 'dc-n' }, s.name.replace(' aerobic', '').replace('Full body', 'Full')));
         b.append(el('span', { class: 'dc-m' }, `${s.minutes} min${sets ? ` · ${sets} sets` : ''}`));

@@ -415,6 +415,12 @@ body.booting .hero-text, body.booting .boundary, body.booting .toc { opacity: 0;
 }
 
 /* ---------- widths ---------- */
+/* the slice table is 979 px at its narrowest; beside the training panel it was cut at O/E below about 1,450 px, so
+   there the training panel stands above it */
+@media (max-width: 1460px) {
+  .f-grid { grid-template-columns: 1fr; }
+  .f-grid .trace { max-width: 360px; }   /* its words are drawn in the plot's own units, so it keeps its column's size */
+}
 @media (max-width: 1320px) {
   .p-grid { grid-template-columns: minmax(250px, 300px) 1fr; }
   .p-wf { grid-column: 1 / -1; }

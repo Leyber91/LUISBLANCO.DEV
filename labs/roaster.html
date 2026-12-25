@@ -200,10 +200,14 @@
   SYS.forEach(function(d,i){
     var b=document.createElement('button'); b.className='t'; b.type='button';
     b.innerHTML='<span class="nm">'+d.sys+'</span><span class="pc">'+d.r+'%</span>';
-    b.addEventListener('click', function(){ pickSystem(i, !still); });
+    b.addEventListener('click', function(){ pickSystem(i, !still); showPanel(); });
     elTerms.appendChild(b);
   });
 
+  // below 860px the roast panel sits under the rail and the claim box: a press scrolls it into view, or the roast
+  // would type itself off screen
+  var elPanel=document.querySelector('.panel'), narrowQ=matchMedia('(max-width:860px)');
+  function showPanel(){ if(narrowQ.matches) elPanel.scrollIntoView({ behavior: instant ? 'auto' : 'smooth', block: 'start' }); }
   var typer=null;
   function setGrade(r){ elFill.style.setProperty('--r', r+'%'); elPct.textContent=r+'%'; }
   function render(text, instantNow){
@@ -232,7 +236,7 @@
     Array.prototype.forEach.call(elTerms.children,function(c){ c.classList.remove('sel'); });
     elSys.textContent='YOUR CLAIM'; elClaimT.textContent=c;
     elKeep.textContent='—'; elDel.textContent='—'; elPct.textContent='··'; elFill.style.setProperty('--r','0%');
-    setSrc('gen','generating · live'); render('', true); live(c, -1);
+    setSrc('gen','generating · live'); render('', true); showPanel(); live(c, -1);
   }
   elGo.addEventListener('click', roastOwn);
   elClaim.addEventListener('keydown', function(e){ if((e.metaKey||e.ctrlKey)&&e.key==='Enter') roastOwn(); });

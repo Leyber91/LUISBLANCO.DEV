@@ -98,7 +98,8 @@ export function drawHistogram(canvas, A, B, hover = -1) {
   const HB = B && B.iti.length > 1 ? histogram(B.iti, bins, lo, hi) : null;
   const fA = HA.counts.map((c) => c / A.iti.length);
   const fB = HB ? HB.counts.map((c) => c / B.iti.length) : null;
-  const top = Math.max(...fA, ...(fB || [0])) * 1.12 || 1;
+  // the axis is a share of the waits, so its top, the largest bin and some headroom, never passes 100%
+  const top = Math.min(1, Math.max(...fA, ...(fB || [0])) * 1.12) || 1;
   const X = (v) => PAD.l + ((Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo))) * (w - PAD.l - PAD.r);
   const Y = (f) => PAD.t + (1 - f / top) * (h - PAD.t - PAD.b);
   for (const d of decades(lo, hi)) {

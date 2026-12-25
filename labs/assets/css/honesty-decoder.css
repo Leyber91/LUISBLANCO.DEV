@@ -394,4 +394,6 @@ a:hover { text-decoration-color: var(--text); }
   .hl-cols .hl-say, .hl-cols .hl-note { display: none; }
   .hl-cell { height: 32px; }
   .hl-col { font-size: 10px; letter-spacing: -0.02em; }
+  /* on a phone the ten rows run four screens, so the models' names stay at the top while they scroll by */
+  .hl-cols { position: sticky; top: 0; z-index: 2; background: var(--void); border-bottom: 1px solid var(--hd-hair); }
 }

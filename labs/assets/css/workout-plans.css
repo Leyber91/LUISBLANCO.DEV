@@ -468,6 +468,8 @@ body.still.boot .bm-m path { fill-opacity: unset; }
   .tourbar { flex-wrap: wrap; row-gap: 4px; }
   .tourbar .tb-t { flex-basis: 100%; order: 3; }
   .tourbar #tour-stop { margin-left: auto; }
+  /* "· hardest" ran 13 px out of its 40 px day cell into the next one at 390 px; the cell's top rule marks it */
+  .dc-hard { display: none; }
   .days7 { gap: 3px; }
   .dc { padding: 6px 4px; min-height: 84px; }
   .dc-n { font-size: 9.5px; }
