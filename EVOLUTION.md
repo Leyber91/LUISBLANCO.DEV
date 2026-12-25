@@ -3,6 +3,74 @@
 One entry per daily run, newest first: the date, the roadmap item, what changed, the gates' results, and whether it
 merged. A run that changed nothing still writes its entry, with the reason.
 
+## 2026-12-25, one improvement for each lab (roadmap item 1)
+
+- The 2026-12-24 entry names no lab left unreached, so the run began at the first lab the hub lists. Each lab was
+  opened over a local http server in headless Chromium at 1280 px and 390 px and used; one commit per lab. Every lab
+  with a page was reached.
+- Black Hole (labs/bh_animation_page.html): the approaching side's label read "g up to 1.52, I × 5.38"; it now reads
+  "5.38× brighter, g 1.52", the words the page's own answer on beaming uses. Looked at again: the label that seemed
+  cut at the left edge at 390 px starts at 19 px; its first letter is the redshift g.
+- Dimensions (labs/md_animation_page.html): below 600 px the closed controls bar covered the shadow ledger (its
+  heading cut at the second line), the live caption and the hint. The ledger now sits under the back link and the
+  caption beside it; the hint, which names a mouse and a scroll wheel, is hidden there.
+- Exomania (labs/exomania-worlds.html): no change. Rebuilt by pull requests 125 and 128 the day before; at both
+  widths the console is clean and nothing is cut or overlapping. Seen and left for Luis: at 1280 px "Survey" and
+  "Clocks" stand close in the rooms bar, and "Another" is drawn over the planet with no plate behind it.
+- Heptapod (labs/heptapod.html): below 561 px the bar hid its links to the bench and to Low Water, so Low Water could
+  not be reached from the pod. They show there by their short names, "the bench" and "Low Water"; the bar keeps its
+  53 px height from 320 px up.
+- Alternate Reality (labs/orthogonal.html): the practice line named the arrows, Enter, Backspace and Escape on every
+  device. With no fine pointer (a phone or tablet alone) it now gives the count only, "0 of 4 pressed.". Still open:
+  during the practice at 390 px the four steps stand in the right half of the plate beside an empty Earth column.
+- The Figure (labs/figure.html): at 390 px "/ hades · moa line" ran into "THE LAB — L212" and the back button broke
+  over two lines (left open on 2026-12-24). Below 761 px the brand is hidden, the back button keeps one line and the
+  bar keeps 14 px from the heading.
+- Primordial Seed (labs/seed.html): the rebuild of pull request 123 dropped the main element of 2026-12-08; a main
+  element again holds the scene, the panels and the views bar, and their boxes at 1280 and 390 px are unchanged.
+  Nothing a visitor sees was found to change: its words fade after 4.2 s by design and the console is clean.
+- Token EKG (labs/token-ekg.html): the distribution's share axis took the largest bin times 1.12, so the recorded 8B
+  run labelled its top "101%". The top is now that value or 100%, whichever is less.
+- DATASPACE (labs/dataspace.html): the eight "?" buttons beside the figures are 18 by 18 px. On a coarse pointer each
+  takes a press 8 px around its ring, 34 px in all, and looks as before; as a Pixel 5 a tap 6 px outside the ring
+  opens it. Seen and not changed: at 1280 px the names of lost facts on the orbit overlap ("Ouroboros" under "AEA").
+- AI in Healthcare, Glass Ward (labs/ai-health.html): in section 04 the table of slices (979 px at its narrowest) sat
+  beside the training panel in an 814 px box at 1280 px, so O/E and reliability were cut off behind a sideways
+  scroll. Up to 1,460 px the training panel now stands above the table, which has 1,150 px at 1280 px; the loss
+  trace keeps a 360 px column, since its words scale with it. From 981 to about 1,020 px the table still scrolls.
+- Claude Prep (labs/claude-prep/): not changed, its source is not in this repository. What it needs: a main landmark,
+  a meta description, and the request for seal.json, which returns 404 (as in the entries since 2026-12-22).
+- Honesty Decoder (labs/honesty-decoder.html): below 861 px the sealed test's ten sentences take about four screens
+  and the row naming the seven models scrolled away after the first. That row now stays at the top of the screen
+  while the sentences pass under it, and leaves with the grid.
+- The Roaster (labs/roaster.html): below 861 px a press on a system typed its roast below the claim box, off screen,
+  so the page seemed not to answer. A press on a system or on "roast it" now scrolls the roast panel into view (at
+  once under reduced motion); wide screens do not move.
+- Personalized Plans (labs/workout-plans.html): at 390 px "MON · HARDEST" ran 13 px out of its 40 px day cell over
+  the next day's session. Below 561 px the words "· hardest" are hidden and the cell's top rule, which the legend
+  explains, marks the day. Still open: the 56 day buttons under the load chart are 4 px wide at 390 px.
+- AI Meme Lab (labs/memes.html): at 390 px the lede was set at 20 px over eight lines and the brief began at 750 px.
+  Below 561 px the lede takes the body size and the intro less padding; the topic box sits at 642 to 688 px, on the
+  first screen. Still open: the hidden upload field has no name.
+- Trending Topics (labs/trending.html): the sticky bar took three lines and 125 px of a phone's height. Below 861 px
+  the brand is hidden; below 561 px the label is too (the h1 names the page) and the bar does not wrap, 52 px tall
+  from 320 px up; the route panel still opens from its pill.
+- Item 2: as on 2026-11-28, no tracked file outside _archive/ references labs/weather/; Luis may strike or close it.
+- Checks: privacy_gate.py --selftest 18 of 18; node tools/site_check.mjs 34 pages, 0 findings; levels selftest 12 of
+  12 and check 32 labs, 0 errors; lab tests selftest 68 of 68, with --changed-since origin/main 36 files, 0 failed,
+  79 out of the change's reach, and the whole suites of the labs whose changes it did not reach (ai-health 1 file,
+  dataspace 1, workout-plans 1, heptapod 11, seed 1) 0 failed; Dimensions, the Roaster, the Figure and the Meme Lab
+  have no tests; atlas selftest 114 of 114, stories 87 of 87, evolution 109 of 109, and their checks pass
+  (NOT_CHECKED for the ladders and the private plans, as they print); anti-tells selftest 27 of 27, the whole check
+  "no new tells", and every changed file scanned (the counts it lists on the Figure, the Roaster, Glass Ward, the Meme
+  Lab and Personalized Plans are their recorded ones); node --check on each changed script, and on the Roaster's
+  inline script taken out of the page. No tool changed, so no mutants list applies. Render: every changed page at
+  1280 px and 390 px in headless Chromium over a local http server, each change measured on the page as its line
+  says; the document is as wide as the screen at both widths, and no new console error (token-ekg and memes log the
+  refused request to a local model server at localhost:11434, and the Roaster its request to text.pollinations.ai
+  refused on CORS from a local server, as on main). tools/drives/pages.mjs was not run: NOT_CHECKED. Forbidden-name
+  check: runs in the gates workflow on the pull request.
+
 ## 2026-12-24, one improvement for each lab (roadmap item 1)
 
 - First run under item 1's new text (pull request 121). The 2026-12-23 entry names no lab left unreached, so the run
