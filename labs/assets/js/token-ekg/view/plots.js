@@ -244,8 +244,17 @@ export function drawPeriodogram(canvas, A, trace) {
   ctx.beginPath(); ctx.moveTo(fx, PAD.t); ctx.lineTo(fx, h - PAD.b); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = P.dim;
   const fap = 1 - (1 - Math.exp(-ls.power[k])) ** ts.length; // Scargle 1982, M taken as N
-  const lab = `peak ${ls.freq[k].toFixed(2)} Hz, false-alarm p ${fap < 0.001 ? '< 0.001' : fap.toFixed(3)}`;
-  ctx.fillText(lab, Math.min(fx + 4, w - ctx.measureText(lab).width - 2), PAD.t + 10);
+  // the label stands beside the peak's dashed line and never across it: on the right if it fits, else on the left, else
+  // in two lines on the wider side. Pushed back from the right edge it was drawn over the line (2026-12-26)
+  const parts = [`peak ${ls.freq[k].toFixed(2)} Hz`, `false-alarm p ${fap < 0.001 ? '< 0.001' : fap.toFixed(3)}`];
+  const lab = parts.join(', '), lw = ctx.measureText(lab).width;
+  if (fx + 4 + lw <= w - 2) ctx.fillText(lab, fx + 4, PAD.t + 10);
+  else if (fx - 4 - lw >= PAD.l) ctx.fillText(lab, fx - 4 - lw, PAD.t + 10);
+  else {
+    const pw = Math.max(...parts.map((t) => ctx.measureText(t).width));
+    const x = w - 2 - fx >= fx - PAD.l ? Math.min(fx + 4, w - 2 - pw) : Math.max(PAD.l, fx - 4 - pw);
+    parts.forEach((t, i) => ctx.fillText(t, x, PAD.t + 10 + i * 12));
+  }
   canvas.dataset.peak = ls.freq[k].toFixed(2);
   canvas.dataset.power = ls.power[k].toFixed(1);
   canvas.dataset.fap = String(fap);
