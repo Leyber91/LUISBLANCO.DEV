@@ -394,12 +394,15 @@ function wardTick(sum) {
   $('#w-ya').textContent = sum.mode === 'triage' ? `${sum.systems.you.flagged}/${WARD.outreachCapacity}` : '–';
   S.wardSum = sum;
   const help = $('#w-help');
+  // the keys are named only where a keyboard is likely: a phone or tablet with no fine pointer read
+  // "Arrow keys move between beds and hours" and "(key n)" with no key to press (2026-12-26)
+  const keys = !window.matchMedia || matchMedia('(any-pointer: fine)').matches;
   if (sum.mode === 'triage') {
     help.textContent = sum.done ? 'Shift over. The scorecard compares your calls with both systems.'
-      : `You have ${WARD.outreachCapacity - sum.systems.you.flagged} outreach calls left. Read the lanes, call a bed, then advance the clock (key n). Deteriorations appear when they happen.`;
+      : `You have ${WARD.outreachCapacity - sum.systems.you.flagged} outreach calls left. Read the lanes, call a bed, then advance the clock${keys ? ' (key n)' : ''}. Deteriorations appear when they happen.`;
   } else {
     help.textContent = sum.done ? 'Shift over. A new shift starts in a few seconds; select a bed to read it first.'
-      : 'The shift plays on its own. Select a bed, or a point on its lane, to read that patient below. Arrow keys move between beds and hours.';
+      : 'The shift plays on its own. Select a bed, or a point on its lane, to read that patient below.' + (keys ? ' Arrow keys move between beds and hours.' : '');
   }
   const sc = $('#w-score');
   if (!sum.done && sc.dataset.final !== String(S.wardSeed) + sum.mode) {
