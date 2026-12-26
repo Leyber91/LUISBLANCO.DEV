@@ -95,7 +95,9 @@ function paint(v, g, eye, t, wave, steps) {
 function draw(t, dt, st) {
   if (!P) { P = {}; for (const [k, f] of [['scene', FX.SCENE], ['life', FX.LIFE], ['hold', FX.HOLD], ['cells', FX.CELLS], ['melt', FX.MELT], ['down', FX.DOWN], ['up', FX.UP], ['show', FX.SHOW]]) P[k] = pass(st.gl, f); }
   for (const k in P) if (!P[k].ready()) return;
-  document.documentElement.classList.add('alive');
+  // the words' 4.2 s before they rest count from the first frame shown, not from the load: on a slow graphics card the
+  // world took 3 s to appear, and the words left about 1 s after it (2026-12-26)
+  if (!document.documentElement.classList.contains('alive')) { document.documentElement.classList.add('alive'); wakeUi(); }
   const pace = still ? 0 : 1, soft = 1 - Math.exp(-dt * (st.p.held ? 5 : 1.6));
   const lim = 0.7 * dt * give(me.near), slow = v => Math.max(-lim, Math.min(lim, v));      // however fast the hand, the walls turn at their own pace
   let dx = slow((bend.vx - bend.x) * soft), dy = slow((bend.vy - bend.y) * soft);
