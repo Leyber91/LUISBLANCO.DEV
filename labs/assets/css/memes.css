@@ -178,8 +178,11 @@ select {
   flex: 1; background: var(--surface-3); color: var(--text); border: none;
   border-right: 1px solid var(--line); padding: var(--s-3) var(--s-2);
   font-family: var(--font-mono); font-size: var(--t-micro); cursor: pointer;
-  transition: all var(--t-fast) var(--ease); white-space: nowrap;
+  transition: all var(--t-fast) var(--ease); white-space: normal; line-height: 1.35;
 }
+/* the three sources wrap in their own boxes: kept on one line they needed more than the brief's 294 px at 1280 px, and
+   the last one was cut at "Pollinations ne" (2026-12-26) */
+.src .net { white-space: nowrap; }
 .src:last-child { border-right: none; }
 .src:hover { color: var(--text-bright); }
 .src[aria-pressed="true"] { background: var(--surface); color: var(--accretion); box-shadow: inset 0 -2px 0 var(--accretion); }
