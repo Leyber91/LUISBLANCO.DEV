@@ -12,6 +12,15 @@
 
 import { RENDER } from './constants.js';
 
+/* The camera's fov is vertical, so on a screen taller than wide (a phone held upright) the figure kept its height
+   and ran off both sides. Below an aspect of 1 the vertical fov widens until the horizontal one equals RENDER's, so
+   the figure takes the same share of a phone's width as it does of a desktop's height. */
+export function fovFor(aspect) {
+  const f = RENDER.camera.fov;
+  if (!(aspect > 0) || aspect >= 1) return f;
+  return 2 * Math.atan(Math.tan(f * Math.PI / 360) / aspect) * 180 / Math.PI;
+}
+
 export class Renderer {
   /** @param {HTMLCanvasElement} canvas */
   constructor(canvas) {
@@ -35,7 +44,7 @@ export class Renderer {
     this.scene.background = new THREE.Color(RENDER.background);
 
     const cam = RENDER.camera;
-    this.camera = new THREE.PerspectiveCamera(cam.fov, w / h, cam.near, cam.far);
+    this.camera = new THREE.PerspectiveCamera(fovFor(w / h), w / h, cam.near, cam.far);
     this.camera.position.set(cam.pos[0], cam.pos[1], cam.pos[2]);
 
     const c = RENDER.controls;
@@ -147,6 +156,7 @@ export class Renderer {
   resize() {
     const w = window.innerWidth, h = window.innerHeight;
     this.camera.aspect = w / h;
+    this.camera.fov = fovFor(w / h);
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
     if (this.composer) this.composer.setSize(w, h);
