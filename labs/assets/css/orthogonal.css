@@ -36,7 +36,10 @@ body::before { background: radial-gradient(60% 55% at 50% 45%, rgba(159, 179, 21
   background-image: linear-gradient(rgba(159, 179, 214, .03) 1px, transparent 1px), linear-gradient(90deg, rgba(159, 179, 214, .03) 1px, transparent 1px);
   background-size: 32px 32px; background-position: -1px -1px;
   display: grid; column-gap: 0; row-gap: 0;
-  grid-template-columns: minmax(380px, 1fr) calc((var(--cols-h) - var(--strip)) * var(--art-aspect)) minmax(260px, 330px);
+  /* the render's column keeps the 302 px it has at 1440 x 900 on a shorter screen: sized by the height alone it was 227 px
+     at 1280 x 800, and the caption's last two lines ran 54 px under the exercise's bar (2026-12-26); below 1024 px
+     it gives way, so the other two columns (380 and 260 px at least) and the sheet's 82 px of margin still fit, with 2 to spare */
+  grid-template-columns: minmax(380px, 1fr) max(min(302px, 100vw - 724px), calc((var(--cols-h) - var(--strip)) * var(--art-aspect))) minmax(260px, 330px);
   grid-template-rows: auto var(--cols-h) auto auto;
   grid-template-areas:
     "head head head"
