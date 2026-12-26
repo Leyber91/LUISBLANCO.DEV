@@ -423,6 +423,7 @@ export class Horizon {
         g.fillText(`public window opens in ${v.waiting} s`, cx, cy + rr + 18); g.textAlign = 'left';
       }
       if (v.stage < 3) return;
+      const placed = [];   // the name labels drawn so far in this view, so that no two overlap
       for (const m of v.motes) {
         const p = this.moteXY(v, m, k, now);
         if (p.x < R.x || p.x > R.x + R.w) continue;
@@ -430,12 +431,19 @@ export class Horizon {
         if (m.unit) {
           g.strokeStyle = hot ? P.goldSoft : P.bright; g.lineWidth = 1;
           g.beginPath(); g.arc(p.x, p.y, 4.5, 0, Math.PI * 2); g.stroke();
-          g.fillStyle = P.scrim;
           const tw = g.measureText(m.text).width;
           const left = p.x > R.x + R.w / 2;
           const tx = left ? p.x - 11 - tw : p.x + 11;
-          g.fillRect(tx - 4, p.y - 9, tw + 8, 15);
-          g.fillStyle = P.bright; g.fillText(m.text, tx, p.y + 2);
+          // a name whose box would cover one already drawn moves up or down a line, with a hairline back to its ring;
+          // with no free line it keeps its ring alone, and the hover still names it (names overlapped at 1280 px,
+          // "Ouroboros" under "AEA", 2026-12-26)
+          const dy = [0, -16, 16, -32, 32].find((o) => !placed.some((b) => tx - 4 < b.x + b.w && tx + tw + 4 > b.x && p.y - 9 + o < b.y + b.h && p.y + 6 + o > b.y));
+          if (dy === undefined) continue;
+          placed.push({ x: tx - 4, y: p.y - 9 + dy, w: tw + 8, h: 15 });
+          if (dy) { g.strokeStyle = P.horizonDim; g.beginPath(); g.moveTo(p.x + (left ? -5 : 5), p.y); g.lineTo(left ? tx + tw + 4 : tx - 4, p.y + dy - 2); g.stroke(); }
+          g.fillStyle = P.scrim;
+          g.fillRect(tx - 4, p.y - 9 + dy, tw + 8, 15);
+          g.fillStyle = P.bright; g.fillText(m.text, tx, p.y + 2 + dy);
         } else {
           g.fillStyle = hot ? P.goldSoft : P.bright;
           g.beginPath(); g.arc(p.x, p.y, hot ? 3 : 1.8, 0, Math.PI * 2); g.fill();

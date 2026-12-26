@@ -148,7 +148,10 @@ h1 .lo { color: var(--horizon); }
 .f legend { padding: 0; margin-bottom: 5px; font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--text-dim); }
 .f legend .hint { letter-spacing: .04em; text-transform: none; color: var(--text-dim); margin-left: 6px; }
 .seg { display: flex; flex-wrap: wrap; gap: 5px; }
-.seg.days .chip { flex: 1 1 0; min-width: 32px; padding: 6px 0; text-align: center; }
+/* the seven days keep one row: with a 32 px floor they needed 254 px, the constraints column gives 238 at 1280 px, and
+   Su wrapped alone onto a row of its own as wide as the column (2026-12-26) */
+.seg.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.seg.days .chip { min-width: 0; padding: 6px 0; text-align: center; }
 .seg.mini .chip { min-height: 24px; padding: 3px 8px; font-size: 10px; letter-spacing: .04em; text-transform: none; }
 .ctl-sum { margin: 4px 0 0; font-size: 11px; color: var(--horizon); border-top: 1px dashed var(--hair); padding-top: 9px; }
 .care { margin: 0; font-size: 10.5px; line-height: 1.55; color: var(--text-dim); }

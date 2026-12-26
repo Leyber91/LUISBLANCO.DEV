@@ -44,5 +44,8 @@
 #depth { position: absolute; inset: 0; width: 44px; height: 100%; margin: 0; appearance: none; background: none; writing-mode: vertical-lr; direction: ltr; cursor: grab; touch-action: none; }
 #depth::-webkit-slider-thumb { appearance: none; width: 30px; height: 3px; border: 0; background: var(--accretion-soft); box-shadow: 0 0 0 20px transparent; } #depth::-moz-range-thumb { width: 30px; height: 3px; border: 0; border-radius: 0; background: var(--accretion-soft); } #depth::-moz-range-track { background: none; }
 .no-gl #who, .no-gl #kinds, .no-gl #foot, .no-gl #mine { display: none; }
+/* the 44 px floor of a mark counts its padding here: on the content alone it made Air's box 64 px, and the room names stood
+   20, 30 and 33 px apart (2026-12-26) */
+#rooms .st-mark { box-sizing: border-box; }
 #rooms { position: fixed; top: max(8px, env(safe-area-inset-top)); right: calc(max(10px, env(safe-area-inset-right)) + 78px); z-index: 6; display: flex; }
 @media (max-width: 700px) { #rooms { top: calc(max(8px, env(safe-area-inset-top)) + 40px); right: auto; left: max(10px, env(safe-area-inset-left)); } }

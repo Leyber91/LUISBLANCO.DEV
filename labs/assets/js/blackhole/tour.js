@@ -141,7 +141,7 @@ export class Tour {
     const dots = TOUR.map((_, k) => `<i class="${k === this.i ? 'on' : ''}"></i>`).join('');
     const built = setHTML(this.caption, `<div class="cap"><div class="cap-k">Tour ${this.i + 1} / ${TOUR.length}</div><div class="cap-t">${esc(stop.title)}</div>
       <div class="cap-b">${esc(this.fill(stop.text))}</div>
-      <div class="cap-nav"><button class="bh-btn" type="button" data-n="prev">Back</button><button class="bh-btn go" type="button" data-n="next">${this.i === TOUR.length - 1 ? 'Finish' : 'Next'}</button><button class="bh-btn" type="button" data-n="exit">Exit</button><span class="dots">${dots}</span></div></div>`);
+      <div class="cap-nav"><button class="bh-btn" type="button" data-n="prev"${this.i === 0 ? ' disabled' : ''}>Back</button><button class="bh-btn go" type="button" data-n="next">${this.i === TOUR.length - 1 ? 'Finish' : 'Next'}</button><button class="bh-btn" type="button" data-n="exit">Exit</button><span class="dots">${dots}</span></div></div>`);
     if (built) this.caption.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
       const n = b.dataset.n;
       if (n === 'next') this.next(); else if (n === 'prev') this.prev(); else this.stop();

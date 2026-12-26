@@ -269,7 +269,9 @@ export class FieldView {
       }
       // labels for the best few per panel
       if (labelBudget[P.kind] > 0 && (fired || state.selected === it.key)) {
-        const text = it.title.length > 24 ? it.title.slice(0, 23).trimEnd() : it.title;
+        // a long title is cut after its last whole word within 23 characters and marked with an ellipsis: cut at 23
+        // characters with no mark it read as a typo ("Show HN: A 15 MB self-h", 2026-12-26)
+        const text = it.title.length > 24 ? it.title.slice(0, 24).replace(/\s+\S*$/, '').trimEnd().replace(/[\s:;,.\-]+$/, '') + '\u2026' : it.title;
         const lw = text.length * 6.6;
         let bx = P.x + P.r + 6;
         if (bx + lw > w - 2) bx = P.x - P.r - 6 - lw;
