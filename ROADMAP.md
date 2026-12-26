@@ -31,6 +31,10 @@ site already knows), then builds it on the next run. It never adds more than one
 
 (The routine moves items here with the date and the commit.)
 
+- 2026-12-26: Item 1, one improvement for each lab: 15 of the 16 labs with a page changed, one commit each (Black
+  Hole, Dimensions, Exomania, Heptapod, Alternate Reality, The Figure, Primordial Seed, Token EKG, DATASPACE, Glass
+  Ward, Honesty Decoder, The Roaster, Personalized Plans, AI Meme Lab, Trending Topics); Claude Prep's needs are in
+  the log. Item 1 stays in "Next". Pull request "evolve 2026-12-26: one improvement for each lab".
 - 2026-12-25: Item 1, one improvement for each lab: 14 of the 16 labs with a page changed, one commit each (Black
   Hole, Dimensions, Heptapod, Alternate Reality, The Figure, Primordial Seed, Token EKG, DATASPACE, Glass Ward,
   Honesty Decoder, The Roaster, Personalized Plans, AI Meme Lab, Trending Topics); Exomania was looked at and left;
