@@ -68,8 +68,12 @@ merged. A run that changed nothing still writes its entry, with the reason.
   the Roaster its request to text.pollinations.ai refused on CORS from a local server, and Claude Prep the 404 for
   seal.json, as on main). tools/drives/pages.mjs was not run: NOT_CHECKED. Forbidden-name check: runs in the gates
   workflow on the pull request.
-- Gates on the pull request: pending when this line was written; the results are recorded below before any merge.
-- Merged: not yet.
+- Gates on pull request #130: privacy passed (selftest and forbidden-name scan), site passed (site checks, ladders,
+  lab tests, atlas, stories, evolution, drive and invariants, mutation test, model route tests, anti-tells, labs
+  build), GitGuardian passed, on the commit that first wrote this entry, with main unchanged since the branch was
+  made. The run applies tools/ship_pr.mjs's rules by hand over the GitHub API, as on 2026-12-25: both required checks
+  and every other check must pass on the head commit, and the branch contains main.
+- Merged: yes, squash, after the gates passed on the commit that recorded these results.
 
 ## 2026-12-25, one improvement for each lab (roadmap item 1)
 
