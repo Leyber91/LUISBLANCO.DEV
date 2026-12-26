@@ -44,6 +44,8 @@
 .keys { flex: none; border-top: 1px solid var(--line); padding: 2px var(--s-4) var(--s-2); }
 .keys summary { cursor: pointer; display: inline-block; padding: 8px 0; }
 .keys .hint { margin-top: 2px; }
+/* a phone or tablet with no fine pointer has no keyboard to read about: the keyboard help is hidden there */
+@media not (any-pointer: fine) { .keys { display: none; } }
 
 .pod-panel { flex: none; border-bottom: 1px solid var(--line); padding: var(--s-4); min-height: 172px; }
 .sec .sub { max-width: 88ch; }
