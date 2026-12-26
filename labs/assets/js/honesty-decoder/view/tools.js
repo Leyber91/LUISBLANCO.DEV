@@ -381,6 +381,7 @@ export function walk(app) {
     root.querySelector('#wk-h').textContent = h;
     root.querySelector('#wk-p').textContent = p;
     root.querySelector('#wk-next').textContent = i === steps.length - 1 ? 'done' : 'next';
+    root.querySelector('#wk-back').disabled = i === 0;   // at step 1 there is nothing to go back to (2026-12-26)
     root.querySelector('#wk-next').focus();
   }
   function go(d) { i += d; if (i < 0) i = 0; if (i >= steps.length) { close(); return; } show(); }
