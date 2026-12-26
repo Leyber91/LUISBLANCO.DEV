@@ -32,7 +32,7 @@
   .q{width:100%;font:inherit;font-size:12px;letter-spacing:.02em;color:var(--ink);background:transparent;border:0;resize:none;line-height:1.45;outline:none;overflow:hidden}
   .q::placeholder{color:var(--dim)}
   .deck{display:flex;flex-wrap:wrap;gap:6px}
-  .dk{pointer-events:auto;cursor:pointer;background:transparent;border:1px solid var(--hair);color:#8B96A0;font:inherit;font-size:10px;letter-spacing:.04em;padding:5px 8px}
+  .dk{pointer-events:auto;cursor:pointer;background:transparent;border:1px solid var(--hair);color:#8B96A0;font:inherit;font-size:10px;letter-spacing:.04em;padding:5px 8px;text-align:left;line-height:1.45}
   .dk:hover{border-color:var(--blue);color:var(--ink)}
   .dk.trap{border-color:rgba(232,102,91,.4);color:#C7A6A2} .dk.trap:hover{border-color:var(--rose);color:var(--ink)}
   .ctl{display:flex;gap:10px}
@@ -503,7 +503,7 @@
   // deck chips — trap questions carry a known ground truth and are marked
   var deck=el('deck');
   DECK.forEach(function(d){ var b=document.createElement('button'); b.className='dk'+(d.trap?' trap':''); b.type='button';
-    b.textContent=d.q.length>30?d.q.slice(0,28)+'…':d.q; if(d.trap) b.title='trap question — known ground truth';
+    b.textContent=d.q;   // whole: cut at 28 characters, the two trap questions could not be read before a press (2026-12-26) if(d.trap) b.title='trap question — known ground truth';
     b.addEventListener('click',function(){ el('q_text').value=d.q; autosize(); });
     deck.appendChild(b); });
   function autosize(){ var t=el('q_text'); t.style.height='auto'; t.style.height=Math.min(80,t.scrollHeight)+'px'; }
