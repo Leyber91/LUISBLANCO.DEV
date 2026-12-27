@@ -1,7 +1,6 @@
 # Worlds: the next jobs, ready to build
 
-First, small: put the timing repair of tools/drives/exomania-worlds-links.mjs, two lines, into a pull request of its own. Name the drive
-that failed before and passes after.
+Timing repair done, #133. The survey drive waits for the finder to appear before choosing the result.
 
 ## Job 2. At once, and smooth on a phone
 

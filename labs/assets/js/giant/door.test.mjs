@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { giantOf } from './giant.js';
 import { rockOf } from './rock.js';
-import { FIRST, what, drawn, meter, rooms } from './words.js';
+import { FIRST, START, what, drawn, meter, rooms } from './words.js';
 const at = p => new URL(p, import.meta.url), read = p => readFileSync(at(p), 'utf8').replace(/\r\n/g, '\n');
 globalThis.fetch = async () => new Response(readFileSync(at('../../data/exomania/pscomppars-snapshot.json')));
 const { loadSnapshot, provisionalMeasured } = await import('../exoplanet/catalog.js');
@@ -21,4 +21,15 @@ test('the saved picture lies where the live planet is drawn', () => {
   assert.deepEqual(put[0], [wide[0] * 50, wide[1] * 50, 140]); assert.deepEqual(put[1].slice(0, 2), [wide[2] * 50, wide[3] * 50]); assert(Math.abs(put[1][2] - 140 * home[1] / home[0]) < 0.1);
 });
 test('the saved picture is there and light enough to come first', () => { const f = at('../../img/exomania/first.webp'); assert(existsSync(f), 'not made yet'); assert(statSync(f).size < 260e3, `${statSync(f).size} bytes`); });
-console.log(`${ok} of 5 pass`);
+test('the first planet can be drawn before the catalogue arrives', () => {
+  for (const [k, v] of Object.entries(START)) assert.deepEqual(v, row[k], k);
+  assert.deepEqual(rockOf(START), rockOf(row));
+});
+test('one preload supplies the saved image, including the lighter copy', () => {
+  const small = at('../../img/exomania/first-850.webp');
+  assert(statSync(small).size < statSync(at('../../img/exomania/first.webp')).size / 2);
+  assert.match(html, /href = .*first-850\.webp.*first\.webp/);
+  assert.match(html, /img\.src = .*\.href/);
+  assert.doesNotMatch(html, /<img[^>]+src=/);
+});
+console.log(`${ok} of 7 pass`);

@@ -3,6 +3,12 @@
 import { skyLine, hurry, night } from './giant.js';
 
 export const FIRST = 'TOI-700 d', STEP = 0.6;            // the world a first visit opens on; seconds of screen for one step of the weather
+// Only the fields the opening view needs. door.test.mjs checks them and the resulting world against the snapshot.
+export const START = Object.freeze({
+  name: FIRST, pl_name: FIRST, pl_rade: 1.145, pl_masse: null, pl_eqt: 268.8, pl_orbper: 37.423, pl_orbsmax: 0.1642,
+  st_teff: 3459, st_rad: 0.4104, st_mass: 0.417, ecc: 0.042, measuredR: true,
+  R: 1.145, Rerr: (0.032 + 0.026) / 2, a: 0.1642, P: 37.423, Ms: 0.417, M: 1.58, Mprov: 'M-R relationship', logL: -1.633, Rs: 0.4104, Teff: 3459, S: 0.85,
+});
 const fmt = x => Math.round(x).toLocaleString('en-US');
 
 export function what(w) {
