@@ -263,7 +263,11 @@ function reveal(now) { if (!waits()) return; if (now || still) { saved.hidden = 
 function drag(p) { const k = Math.min(st.w, st.h); cam.yaw = from[2] + (p.x - from[0]) * st.w / k * 2.6 / Math.max(1, cam.r); cam.pitch = clamp(from[3] + (p.y - from[1]) * st.h / k * 1.8 / Math.max(1, cam.r), -HIGH, HIGH); cam.vy = clamp(p.dx * st.w / k * 40, -1.2, 1.2); }
 const st = stage({ canvas, gl: true, resize: sizes, frame: draw, start: 0, scales: [1] , maxDpr: 1.5 });
 if (st) {
-  st.on('down', p => { if (ship && ship.flying) { from = null; ship.hold(p); return; } early = null; from = [p.x, p.y, cam.yaw, cam.pitch]; cam.vy = 0; });
+  st.on('down', p => {
+    if (ship && ship.flying) { from = null; ship.hold(p); return; }
+    from = [p.x, p.y, cam.yaw, cam.pitch]; cam.vy = 0;
+    early = w ? null : { x: p.x, y: p.y, dx: 0 };
+  });
   st.on('move', p => {
     if (ship && ship.flying) { ship.turn(p, st); return; }
     if (!p.held || !from) return;
