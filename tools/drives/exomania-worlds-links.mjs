@@ -41,6 +41,8 @@ export default async function links(p, { base }) {
       await go(param + '=' + encodeURIComponent(name));
       await visit(name, 'sent link');
       await go(param + '=WASP-12%20b');
+      // During the fade the next row of controls covers the first result on a phone.
+      if (survey && !await p.until("getComputedStyle(document.querySelector('#find')).opacity === '1'")) throw Error('The finder did not appear');
       await click(survey ? '#q' : '#pick');
       for (const ch of name) await p.key(ch, { text: ch });
       if (survey && name === names[0]) await click('#q-results li[data-i]');
