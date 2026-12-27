@@ -3,9 +3,10 @@
 // into wind, ground, colour, air and exposure.
 import { stage, pass, target, cube, chrome, line, reduced } from '../kit/stage.js';
 import { JUPITER, WIDTH, COMMON, giantOf, night, bead } from './giant.js';
-import { FIRST, STEP, what, drawn, meter, rooms } from './words.js';
+import { FIRST, START, STEP, what, drawn, meter, rooms } from './words.js';
 import { rockOf, rockBead, seaLevel, OURS } from './rock.js';
 import { NEAR, FAR, HIGH, unpacked, linkTo, starFrom } from './view.js';
+import { GLOBE, easing } from './size.js';
 import * as FX from './shaders.js';
 
 const $ = id => document.getElementById(id), still = reduced(), q = new URLSearchParams(location.search), say = line('giant-line');
@@ -16,10 +17,22 @@ const cam = { yaw: 1, pitch: 0, r: 1, y: 1, p: 0, k: 1, vy: 0 };
 const asked = (q.get('p') || FIRST).toLowerCase(); let aim = unpacked(q.get('at')), snap = null;       // the world and the view a link asked for, the view used once; what to do with the next frame drawn
 const aimed = name => !!aim && name.toLowerCase() === asked;
 
-function sizes(st) {
+// The canvas and film stay at full resolution. Only the light and its glow use fewer pixels.
+let ease = easing({ probe: true }), rung = 0, forced = null, last = 0, from = null, early = null;
+function sizes(st, scale = T.scale || 1) {
   const g = st.gl; if (T.hdr) { T.hdr.free(); T.mips.forEach(m => m.free()); }
-  T = { hdr: target(g, st.px, st.py), mips: [] };
-  for (let a = st.px >> 1, b = st.py >> 1, i = 0; i < 7 && Math.min(a, b) > 5; i++, a >>= 1, b >>= 1) T.mips.push(target(g, a, b), target(g, a, b));
+  const width = Math.max(2, Math.round(st.px * scale)), height = Math.max(2, Math.round(st.py * scale));
+  T = { scale, hdr: target(g, width, height), mips: [] };
+  for (let a = width >> 1, b = height >> 1, i = 0; i < 7 && Math.min(a, b) > 5; i++, a >>= 1, b >>= 1) T.mips.push(target(g, a, b), target(g, a, b));
+}
+function resolution(st) {
+  const now = performance.now(), blocked = !w || next || todo.length || warm < WARM || open < 1 || waits() || ship || snap || st.p.held;
+  const ms = last ? now - last : 0;
+  last = blocked ? 0 : now;
+  if (forced === null) rung = ease(ms, blocked || !ms);
+  // A dive has its own budget. A shared picture gets a full-resolution frame.
+  const scale = ship || snap ? 1 : GLOBE[forced ?? rung];
+  if (!st.p.held && scale !== T.scale) sizes(st, scale);
 }
 function table(gl) {                                     // the bands and the winds, two rows
   if (!band) { band = { tex: gl.createTexture() }; gl.bindTexture(gl.TEXTURE_2D, band.tex); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); }
@@ -72,6 +85,7 @@ function plan(gl) {
 }
 function make() { for (let b = 1; b > 0 && todo.length;) { const [cost, run] = todo.shift(); run(); b -= cost; } return !todo.length; }
 function begin(st) {
+  ease = easing({ probe: true }); rung = 0; last = 0;
   w = next; next = null; const gl = st.gl; table(gl);
   if (!dye.length) { const N = Math.max(st.px, st.py) > 1100 ? 1024 : 512; dye = [0, 1].map(() => cube(gl, N, { mip: true })); flow = [0, 1].map(() => cube(gl, N / 4)); }
   age = 0; warm = 0; jobs = 0; f = 0; open = 0; expo = 1; spin = w.storms.length ? w.storms[0].lon - w.view.yaw * 0.62 : w.from[0];
@@ -79,6 +93,8 @@ function begin(st) {
   else todo = [];
   if (cloudy()) { flows(flow[0]); for (let i = 0; i < 6; i++) carry(i, 1); swapDye(); } else warm = WARM;
   place(true); if (aimed(w.name)) { Object.assign(cam, { yaw: aim.yaw, y: aim.yaw, pitch: aim.pitch, p: aim.pitch, r: aim.r, k: aim.r }); spin = aim.spin; aim = null; }
+  // Rebase a drag begun while the opening view was still loading on the requested camera.
+  if (early) { from[2] = cam.yaw; from[3] = cam.pitch; drag(early); early = null; }
   words();
 }
 const cloudy = () => w.kind !== 'rock' || w.deck || w.cloud > 0 || w.veil > 0;
@@ -144,6 +160,7 @@ function draw(t, dt, st) {
   for (const k in P) if (!P[k].ready()) return;
   if (next && compiled(st.gl, next) && (!w || (open -= dt * 3) <= 0)) begin(st);
   if (!w) return;
+  resolution(st);
   if (flown(dt)) return;
   const done = make(); turn(st, dt);
   if (done && warm >= WARM && !next && !(ship && ship.done && ship.done())) { open = waits() ? 1 : Math.min(1, open + dt / (still ? 0.01 : 1.1)); if (waits() && shown++ > 1) reveal(); }
@@ -156,10 +173,10 @@ function draw(t, dt, st) {
   document.documentElement.classList.toggle('near', cam.r > 1.36);
   if (!done) { P.film({ A: T.hdr, B: T.mips[1], R: [st.px, st.py], Expo: 1, Open: 0, Raw: 0, T: n++ % 64 }); return; }
   const rock = w.kind === 'rock', body = rock ? G['rock' + w.ground] : P.space, own = w.deck ? { A: w.colA, B: w.colB, C: w.colC, Cover: w.cloud, Fine: fine, Clock: age + f } : rock ? { Mat: mat, Nrm: slope, A: w.colA, B: w.colB, C: w.colC, Steep: w.steep, Ice: w.ice, Cover: w.cloud, Life: w.life, Locked: w.locked ? 1 : 0, Low: low, Fine: fine, Clock: age + f, Veil: w.veil } : { Sil: w.clouds.silicate, Mns: w.clouds.sulphide };
-  body({ ...own, R: [st.px, st.py], Off: raw || bake < 1 ? [0, 0] : v.off, Eye: v.at, M: v.M, Turn: globe(), L, Light: raw ? [1, 1, 1] : w.light, Star: w.star, StormC: w.colC, Air: w.air, Glow: raw ? [0, 0, 0] : w.glow,
+  body({ ...own, R: [T.hdr.w, T.hdr.h], Off: raw || bake < 1 ? [0, 0] : v.off, Eye: v.at, M: v.M, Turn: globe(), L, Light: raw ? [1, 1, 1] : w.light, Star: w.star, StormC: w.colC, Air: w.air, Glow: raw ? [0, 0, 0] : w.glow,
     F: F * bake, Flat: w.flat, K: f, H: w.H, Tau: w.tau, Sun: Math.max(w.starAngle, 0.004), Hot: w.hottest, Cold: w.coldest, Shift: w.shift, Seen: v.seen, Haze: w.haze, Raw: raw, Relief: 0.55, Swing: w.own ? 0.045 : 0.085, Dim: 0.5 / full, N: rock && !w.deck ? mat.n : dye[0].n, Band: band, Flow: flow[0], Dye: dye[0] }, T.hdr);
   print(full, Math.max(0, open) ** 1.5);
-  if (open >= 1 && !waits()) { if (snap) { const f = snap; snap = null; f(); } if (!settled) { settled = true; setTimeout(recall, 400); } }
+  if (open >= 1 && !waits()) { if (snap && T.scale === 1) { const f = snap; snap = null; f(); } if (!settled) { settled = true; setTimeout(recall, 400); } }
 }
 // ---- the page ---------------------------------------------------------------------------------------------------------
 const SHOWN = { rocks: [FIRST, 'K2-141 b', 'LHS 1140 b', 'TOI-2095 c', 'LHS 3844 b', 'HD 219134 c', 'Kepler-186 f', 'K2-316 c', 'TRAPPIST-1 e', 'HD 260655 c'], giants: ['Jupiter', 'WASP-121 b', 'GJ 1214 b', 'HD 189733 b', 'K2-18 b', 'bet Pic b', 'Kepler-51 d', 'HAT-P-11 b', 'HD 80606 b'] };
@@ -187,6 +204,7 @@ async function rows() {
 }
 async function named(name) {
   if (name === 'Jupiter') return JUPITER;
+  if (!list && name.toLowerCase() === FIRST.toLowerCase()) return START;
   const cat = await catalogue();
   list = cat.list;
   const matches = x => x.name.toLowerCase() === name.toLowerCase();
@@ -242,11 +260,19 @@ function afar(g, v) {
 }
 const saved = $('still'), waits = () => !!saved && !saved.hidden;
 function reveal(now) { if (!waits()) return; if (now || still) { saved.hidden = true; return; } saved.classList.add('gone'); setTimeout(() => { saved.hidden = true; }, 1000); }
+function drag(p) { const k = Math.min(st.w, st.h); cam.yaw = from[2] + (p.x - from[0]) * st.w / k * 2.6 / Math.max(1, cam.r); cam.pitch = clamp(from[3] + (p.y - from[1]) * st.h / k * 1.8 / Math.max(1, cam.r), -HIGH, HIGH); cam.vy = clamp(p.dx * st.w / k * 40, -1.2, 1.2); }
 const st = stage({ canvas, gl: true, resize: sizes, frame: draw, start: 0, scales: [1] , maxDpr: 1.5 });
 if (st) {
-  let from = null;
-  st.on('down', p => { if (ship && ship.flying) { from = null; ship.hold(p); return; } from = [p.x, p.y, cam.yaw, cam.pitch]; cam.vy = 0; });
-  st.on('move', p => { if (ship && ship.flying) { ship.turn(p, st); return; } if (!p.held || !from) return; const k = Math.min(st.w, st.h); cam.yaw = from[2] + (p.x - from[0]) * st.w / k * 2.6 / Math.max(1, cam.r); cam.pitch = clamp(from[3] + (p.y - from[1]) * st.h / k * 1.8 / Math.max(1, cam.r), -HIGH, HIGH); cam.vy = clamp(p.dx * st.w / k * 40, -1.2, 1.2); });
+  st.on('down', p => {
+    if (ship && ship.flying) { from = null; ship.hold(p); return; }
+    from = [p.x, p.y, cam.yaw, cam.pitch]; cam.vy = 0;
+    early = w ? null : { x: p.x, y: p.y, dx: 0 };
+  });
+  st.on('move', p => {
+    if (ship && ship.flying) { ship.turn(p, st); return; }
+    if (!p.held || !from) return;
+    if (w) drag(p); else early = { x: p.x, y: p.y, dx: 0 };
+  });
   canvas.addEventListener('wheel', e => { e.preventDefault(); cam.r = clamp(cam.r * Math.exp(-e.deltaY * 0.0012), NEAR, FAR); }, { passive: false });
   canvas.addEventListener('keydown', e => { const d = { ArrowLeft: [-0.16, 0], ArrowRight: [0.16, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] }[e.key]; if (d) { cam.yaw += d[0]; cam.pitch = clamp(cam.pitch + d[1], -HIGH, HIGH); e.preventDefault(); } else if (e.key === '+' || e.key === '=') cam.r = Math.min(FAR, cam.r * 1.15); else if (e.key === '-') cam.r = Math.max(NEAR, cam.r / 1.15); });
   const c = chrome(st, { name: 'Exomania, the worlds', about: 'Rocky and giant worlds, drawn from the numbers in the NASA Exoplanet Archive. The size, the temperature and the light of the star are the catalogue\'s. Nobody has seen the ground or the clouds of any world outside the Solar System.', sources: [
@@ -269,7 +295,7 @@ if (st) {
     { tag: 'ILLUSTRATIVE', text: 'Exposure is set for each world, as a camera would set it. The line at the foot says by how much, and switches it off.' },
     { tag: 'ILLUSTRATIVE', text: 'The air above the clouds is drawn thicker than it is, and the stars of the sky are invented.' }] });
  c.soundButton.remove();                                // nothing here makes a sound
-  strip(); rows().then(strip, () => {});
+  strip(); rows().then(() => { strip(); if (w) mine(); }, () => {});
   $('other').onclick = async () => { const own = kind === 'now' ? crossing : kind === 'log' ? SHOWN.log : null; if (own) { const rest = own.filter(x => x !== w.name); if (rest.length) show(rest[Math.floor(Math.random() * rest.length)]); return; }
     const all = (await rows()).filter(p => p.pl_rade && p.pl_eqt); for (let i = 0; i < 400; i++) { const p = all[Math.floor(Math.random() * all.length)], g = worldOf(p); if (g && kindOf(g) === kind) return show(p.name); } };
   $('meter').onclick = () => { same = !same; meterWords(); };
@@ -279,5 +305,8 @@ if (st) {
   document.addEventListener('visibilitychange', () => { if (document.hidden || !settled) return; recall(); if (kind === 'now') crossers(); });
   show(q.get('p') || FIRST);
 }
-window.lab = { st, cam, show, wait, enter, get ship() { return ship; }, ours(name) { next = rockOf(OURS[name]); }, get ready() { return !!w && !next && !todo.length && warm >= WARM && open >= 1; }, get w() { return w; }, raw(v) { raw = v ? 1 : 0; }, bake(v) { bake = v; Object.assign(cam, { r: 1.2, k: 1.2, y: cam.yaw, p: cam.pitch, vy: 0 }); spin = w.from ? w.from[0] : spin; }, same(v) { same = v; meterWords(); },
+window.lab = { st, cam, show, wait, enter,
+  get detail() { return { scale: T.scale, age, jobs: todo.length, width: T.hdr?.w, height: T.hdr?.h }; },
+  size(i) { if (i === null || Number.isInteger(i) && GLOBE[i]) forced = i; },
+  get ship() { return ship; }, ours(name) { next = rockOf(OURS[name]); }, get ready() { return !!w && !next && !todo.length && warm >= WARM && open >= 1; }, get w() { return w; }, raw(v) { raw = v ? 1 : 0; }, bake(v) { bake = v; Object.assign(cam, { r: 1.2, k: 1.2, y: cam.yaw, p: cam.pitch, vy: 0 }); spin = w.from ? w.from[0] : spin; }, same(v) { same = v; meterWords(); },
   look(yaw, pitch, r) { cam.yaw = cam.y = yaw * Math.PI / 180; cam.pitch = cam.p = pitch; cam.vy = 0; if (r) cam.r = cam.k = r; } };
