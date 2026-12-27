@@ -24,6 +24,7 @@ permissions:
 
 jobs:
   update_data:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -46,10 +47,19 @@ jobs:
           python3 .github/prebake_exoplanets.py /tmp/exoplanet_raw.json labs/exoplanet_data.json
           python3 -c "import json, os; d = json.load(open('labs/exoplanet_data.json')); assert isinstance(d, list) and len(d) > 1000, 'prebake produced too few worlds'; print('baked worlds:', len(d), '| KB:', os.path.getsize('labs/exoplanet_data.json') // 1024)"
 
-      - name: Commit only if the catalogue changed
+      # The review is opened separately so a human can merge and the normal PR checks run.
+      - name: Stage a changed catalogue for review
         run: |
-          git config user.name  "Leyber91"
-          git config user.email "leyber.91.2@gmail.com"
-          git add labs/exoplanet_data.json
-          git diff --staged --quiet || git commit -m "data: refresh exoplanet catalogue (NASA Exoplanet Archive)"
-          git push
+          file=labs/exoplanet_data.json
+          if git diff --quiet -- "$file"; then
+            echo "The catalogue is unchanged." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          branch="data/exoplanets-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$file"
+          git commit -m "Refresh the planet catalogue from the NASA Exoplanet Archive" -- "$file"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "[Review the catalogue]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"
