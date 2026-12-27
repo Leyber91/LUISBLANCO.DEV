@@ -92,13 +92,36 @@ export function cloudBases(Teq, g, { metals = 0, albedo = 0, deep = 10 } = {}) {
 /** Heavy elements in a giant's air, as powers of ten over the Sun's. Jupiter's is 0.5 (three times the Sun's); lighter giants hold more, along the slope
     Thorngren and others 2016 found for whole planets. That the air follows the whole planet is an assumption of ours. */
 export const metalsOf = massJ => Math.max(0, Math.min(1.5, 0.5 - 0.45 * Math.log10(massJ)));
+
+// Scattering per km at the density of Jupiter's 1 bar level, shared with the dive.
+// A hydrostatic column has mass p/g per unit area. Express it in km of that gas
+// (0.167 kg/m³ at 166 K, assuming 2.3 g/mol). This length is not a cloud height.
+export const HYDROGEN = [0.0017, 0.0039, 0.0095];
+export const gasPath = (bar, g) => bar * 1e5 / (g * 0.167) / 1000;
+
 /** How much of a cool giant each cloud can cover, 0 to 1. 1 where even a black world is cold enough for it, 0 where a world sending back 0.6 of its
     light is still too warm. Between, cloud lasts only where it is already bright, so it is drawn broken: the rule of the acid decks, asked of ammonia, its sulphide and water. */
-export function coolClouds(Teq, g, metals = 0) {
+export const coolClouds = (Teq, g, metals) => coolSky(Teq, g, metals).cover;
+export function coolSky(Teq, g, metals = 0) {
+  const layers = [];
   const out = { ammonia: 0, ammoniumSulphide: 0, water: 0 }, most = 0.6, n = 12, deep = Math.min(90, Math.max(1, g / 5));   // seen through the same weight of gas on every world: 5 bar on Jupiter, deeper where the pull is stronger
   for (let i = 0; i <= n; i++) {
     const has = cloudBases(Teq, g, { metals, albedo: most * i / n, deep });
-    for (const k in out) if (!out[k] && (k in has)) out[k] = 1 - i / (n + 1);
+    let cloud = null;
+    for (const k in out) if (k in has) {
+      if (!out[k]) out[k] = 1 - i / (n + 1);
+      if (!cloud || has[k] < has[cloud]) cloud = k;
+    }
+    // Keep the actual trials, from bright zone to dark belt. With no deck we
+    // show the first bar of gas, a reference pressure, not a measured boundary.
+    layers.unshift({ cloud, bar: cloud ? has[cloud] : 1 });
   }
-  return out;
+  // The renderer already draws a shell above the bands. Give it at most
+  // the top twentieth of a bar and count only the remaining gas in the bands.
+  const shell = Math.min(0.1, ...layers.map(l => l.bar)) / 2;
+  for (const layer of layers) {
+    const km = gasPath(layer.bar - shell, g);
+    layer.through = HYDROGEN.map(k => Math.exp(-2 * k * km));
+  }
+  return { cover: out, layers, tau: HYDROGEN[1] * gasPath(shell, g) };
 }

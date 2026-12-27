@@ -11,7 +11,7 @@ Steps, in order:
 | | Step | Raises | Done when | Now |
 |---|---|---|---|---|
 | 1 | Finish the pictures: corrected lava, hot giants and cool giants | law, photo | Every kind of planet has been seen on screen and its rule passes its test | Begun: lava and hot giants are online, the cool giants are job 3 |
-| 2 | Make the new worlds the front page | window, closer, return | A first visit in a new browser shows a planet within a second | Done, but the first second on a phone is not measured: job 2 |
+| 2 | Make the new worlds the front page | window, closer, return | A first visit in a new browser shows a planet within a second | Done, #135. Timed in a mobile browser simulation. Physical phone still to check. |
 | 3 | The ship: a dive into Jupiter with recorded and computed sound | inside | Five stills from inside the cloud hold a stranger's eye, then the dive runs | Done, online |
 | 4 | The logbook and the share picture | share, return | A sent link opens the same planet from the same angle | Done, online |
 

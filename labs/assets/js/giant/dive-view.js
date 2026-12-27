@@ -1,6 +1,7 @@
 // The fall into Jupiter, drawn. Three decks of cloud with clear gas between them, marched from the ship's window. The
 // height of each deck and the thickness of the gas come from dive.js; the shapes of the clouds are invented.
 import { pass, target, volume } from '../kit/stage.js';
+import { HYDROGEN } from './law.js';
 import { airAt, fall, way, flash, easing, FINE, DECKS, SECONDS } from './dive.js';
 
 const up = p => -airAt(p).depth / 1000, TILE = 1536, COVER = 1024;      // km above 1 bar; km before the pattern of the decks repeats; texels across it
@@ -35,7 +36,7 @@ void main(){vec2 u=gl_FragCoord.xy/N;O=vec4(one(u,vec4(5,9,3,8),vec2(11,20),.13,
 /** What the window sees. rgb: light. a: how far away most of it came from, in km. */
 export const LOOKING = HEAD + `uniform sampler3D V;uniform sampler2D Sheet;uniform vec2 R;uniform vec3 At,Sun;uniform mat3 M;uniform float Fov,T,Tile,Texels;uniform int Steps;
 uniform vec4 Deck[3],Flash;uniform vec3 Keep[3];uniform vec3 Low[3];
-const vec3 GAS=vec3(.0017,.0039,.0095);const float RP=71492.,PI=3.14159265;      // hydrogen's own scattering per km at 1 bar
+const vec3 GAS=vec3(${HYDROGEN.join(',')});const float RP=71492.,PI=3.14159265;      // hydrogen's own scattering per km at 1 bar
 vec3 cover(vec2 x,float st){return textureLod(Sheet,x/Tile,log2(max(st*Texels/Tile,1.))).rgb;}
 float dens(int i,vec3 p,float c,float st,bool fine){vec4 d=Deck[i];float b=d.x+(d.y-d.x)*Low[i].z*(1.-smoothstep(.30,.80,c)),h=(p.y-b)/(d.y-b);if(h<=0.||h>=1.)return 0.;      // flat undersides read as a lid, so thick cloud hangs lower
   float tall=mix(Low[i].x,1.,smoothstep(.42,.85,c));if(h>tall)return 0.;

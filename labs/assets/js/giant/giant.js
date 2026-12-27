@@ -2,9 +2,9 @@
 // the exposure. No page and no graphics card here, so node can test it. The catalogue's own rules stay in
 // ../exoplanet/data.js; this file only adds what the new pictures need.
 import { mulberry32, fnv1a, streamSeed } from '../kit/rng.js';
-import { toParams, physics, starColor } from '../exoplanet/data.js';
+import { toParams, physics, starColor, fluidPalette } from '../exoplanet/data.js';
 import { ownHeat } from '../exoplanet/starlight.js';
-import { nightOf, giantClouds, sendsBack, coolClouds, metalsOf, BRIGHT } from './law.js';
+import { nightOf, giantClouds, sendsBack, coolSky, metalsOf, BRIGHT } from './law.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, D = Math.PI / 180;
 const ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -53,8 +53,11 @@ export function bandTable(w) {
     const s = clamp((i + 0.5) / WIDTH * 2 - 1, -0.99999, 0.99999), l = Math.asin(s) / D, x = (s + 1) / 2, polar = ease(46, 76, Math.abs(l));
     const lines = (0.5 * coarse(x) + 0.34 * fine(x) + 0.24 * thin(x)) * w.lines, b = clamp(belts(l) + lines * 0.5, 0, 1);
     const k = w.contrast, m = 0.5 + (b - 0.5) * k;
+    // Interpolate between neighbouring cloud trials instead of smearing the two extremes across every band.
+    const u = w.sky ? b * (w.sky.length - 1) : m, lo = Math.floor(u);
+    const a = w.sky ? w.sky[lo] : w.colA, z = w.sky ? w.sky[Math.ceil(u)] : w.colB;
     for (let c = 0; c < 3; c++) {
-      let v = mix(w.colA[c], w.colB[c], m) * (1 + 0.10 * lines + 0.07 * tone(x) * k);
+      let v = mix(a[c], z[c], w.sky ? u - lo : m) * (1 + 0.10 * lines + 0.07 * tone(x) * k);
       v = mix(v, v * w.pole[c], polar);
       out[i * 4 + c] = clamp(v, 0, 0.98);
     }
@@ -99,14 +102,17 @@ export function meter(w) {
   return { exposure: e, stops: Math.log2(e / COMMON) };
 }
 
-// The three clouds a cool giant can show, top one first, as [zone, belt], over the clear air. The white of water and the blue of clear air over methane follow
-// Sudarsky and others 2000; the browns are Jupiter's, whose stain is still unnamed. The colours are drawn; how much of each is computed.
-const CLEAR = [[0.09, 0.17, 0.40], [0.05, 0.10, 0.26]], CLOUD = { water: [[0.93, 0.95, 0.97], [0.70, 0.76, 0.84]], ammoniumSulphide: [[0.90, 0.82, 0.68], [0.56, 0.41, 0.28]], ammonia: [[0.95, 0.88, 0.75], [0.60, 0.40, 0.26]] };
-/** The colours of a cool giant's zones and belts. Air rises in the zones, so cloud fills them first and the belts last. */
-export function coolLook(cover) {
-  const out = CLEAR.map(c => c.slice());
-  for (const k of ['water', 'ammoniumSulphide', 'ammonia']) [clamp(2 * cover[k], 0, 1), clamp(2 * cover[k] - 1, 0, 1)].forEach((a, i) => { out[i] = out[i].map((x, c) => mix(x, CLOUD[k][i][c], a)); });
-  return { colA: out[0], colB: out[1] };
+// Sudarsky, Burrows and Pinto (2000): bright water, blue clear air. The pigments
+// are illustrative. The light travels down to the cloud and back. We paint 30 to 50 percent of
+// the scattered light back into the sky, ignoring absorption and multiple scattering.
+const CLOUD = { water: [[0.93, 0.95, 0.97], [0.70, 0.76, 0.84]], ammoniumSulphide: [[0.90, 0.82, 0.68], [0.56, 0.41, 0.28]] };
+export function coolLook(layers, Teq) {
+  const { a, b, c } = fluidPalette(Teq);                 // the survey's Saturn and Jupiter colours for ammonia ice
+  const sky = layers.map(({ cloud, through }, i) => {
+    const belt = i / (layers.length - 1), deck = cloud === 'ammonia' ? [a, b] : CLOUD[cloud];
+    return through.map((t, k) => (deck ? mix(deck[0][k], deck[1][k], belt) * t : 0) + (1 - t) * (0.5 - 0.2 * belt));
+  });
+  return { sky, colA: sky[0], colB: sky.at(-1), colC: layers[0].cloud === 'ammonia' ? c : sky[0] };
 }
 
 /** What a cool giant's clouds are, in a sentence. */
@@ -139,9 +145,9 @@ export function giantOf(p) {
     glow: q.glow, hottest: q.tsub, coldest: hot && locked ? nightOf(ph.Teq) : q.tnight, shift: hot ? 12 * D : 0, clouds: hot && locked && !own ? giantClouds(ph.Teq) : { silicate: 0, sulphide: 0 },
   };
   if (ph.domClass >= 3 && !icy && !hot && !own && !real) {             // a cool giant: its clouds are the ones its air can hold
-    w.cover = coolClouds(ph.Teq, 9.81 * ph.gRel, metalsOf(ph.M / 317.8)); Object.assign(w, coolLook(w.cover));
-    const most = Math.max(...Object.values(w.cover)), c = Math.max(w.cover.ammonia, w.cover.ammoniumSulphide);
-    w.colC = w.colA.map((x, i) => mix(x, CLOUD.water[0][i], 0.5)); w.contrast = clamp(mix(0.42, mix(0.62, 1, c), most) + 0.5 * most * (1 - most) * 4 * 0.6, 0, 1);
+    Object.assign(w, coolSky(ph.Teq, 9.81 * ph.gRel, metalsOf(ph.M / 317.8)));
+    Object.assign(w, coolLook(w.layers, ph.Teq));
+    w.contrast = 1;
   }
   if (hot && !own && (ph.R > 7 || p.pl_name in BRIGHT)) {              // a hot Jupiter: as bright as measured, or as the measured ones are
     const want = 1.5 * sendsBack(p.pl_name, mulberry32(streamSeed(seed, 'light'))()), k = want / luma(w.colA.map((x, i) => (x + w.colB[i]) / 2)), pale = clamp((want - 0.2) / 0.4, 0, 1);
