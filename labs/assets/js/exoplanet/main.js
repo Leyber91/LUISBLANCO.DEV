@@ -14,7 +14,7 @@
 import { Exoplanet } from './exoplanet.js';
 import { toParams, classify, lockRadiusAU, LOOKS } from './data.js';
 import { airParts, airShort, SCENARIOS, SCENARIO_LABEL } from './air.js';
-import { loadSnapshot, joinRoster, provisionalMeasured, countLine } from './catalog.js';
+import { loadCatalogue, countLine } from './catalog.js';
 import { LANDMARKS, PLOTS, SIZE_CLASSES, METHOD_GROUPS, TOURS, DATA, PHYS } from './config.js';
 import {
   sizeClass, sizeClassOf, hzPosition, validateAgainstArchive, valleyHistogram, transitValidation, teqValidation, withholdingTest,
@@ -34,6 +34,7 @@ import { COLD_K, HOT_K, hasKind, isLocked, isCold, isHot, rank, orderFor, sortWo
 import { chainHTML, compareHTML, methodHTML } from './panels.js';
 import { createLog } from './log.js';
 import { viaOf } from './record.js';
+import { worldsLink } from './worlds.js';
 import { fmt, fmtInt, esc, reducedMotion } from './views/common.js';
 import { mountRoutePanel } from '../ai/route-panel.js';
 import { keycap, keyHint, switchCtl, setSwitch, bindSwitch, isOn, scale, bindScale, setScale } from '../kit/controls.js';
@@ -279,6 +280,7 @@ function select(p, { from = 'ui', keepTour = false, self = false } = {}) {
   if (!keepTour && st.tour) endTour();
   const prev = st.sel;
   st.sel = p;
+  $('to-worlds').href = worldsLink(p.name);
   if (prev && prev !== p) { st.air = null; st.lifeReading = 'a'; }   // a chosen scenario and reading belong to the world they were chosen on
   st.system = byOrbit(st.list.filter((q) => q.host === p.host));
   const apply = () => {
@@ -296,7 +298,7 @@ function select(p, { from = 'ui', keepTour = false, self = false } = {}) {
   system.update();
   transit.update();
   syncCamButtons();
-  writeURL();
+  writeURL({ immediate: true });   // Back must work even before the camera settles
   selRev++;
   const via = viaOf(from, { self, results: !!(st.tour && st.tour.key === 'custom' && st.tour.auto === false) });
   if (log && prev !== p && via) log.visit(p, via);
@@ -393,9 +395,9 @@ function setFilter(patch, { asked = false, keep = false } = {}) {
 }
 
 let urlT = 0;
-function writeURL() {
+function writeURL({ immediate = false } = {}) {
   clearTimeout(urlT);
-  urlT = setTimeout(() => {
+  const replace = () => {
     const st = store.state; if (!st.sel) return;
     const u = new URLSearchParams();
     u.set('p', st.sel.name);
@@ -413,7 +415,8 @@ function writeURL() {
     if (params.get('os-fixture')) u.set('os-fixture', params.get('os-fixture'));
     if (window.__EXO_STILL__) u.set('still', '');
     history.replaceState(null, '', '?' + u.toString().replace(/=(&|$)/, '$1'));
-  }, 120);
+  };
+  if (immediate) replace(); else urlT = setTimeout(replace, 120);
 }
 
 /* ---------------- filters, ranges, replay, changelog ---------------- */
@@ -980,7 +983,7 @@ async function boot() {
   veil('Contacting the NASA Exoplanet Archive snapshot', 0.02);
   let snap;
   try {
-    snap = await loadSnapshot((got, total) => veil(`Receiving ${(got / 1048576).toFixed(2)} MB of the catalogue`, total ? got / total : Math.min(0.9, got / 1300000)));
+    snap = await loadCatalogue((got, total) => veil(`Receiving ${(got / 1048576).toFixed(2)} MB of the catalogue`, total ? got / total : Math.min(0.9, got / 1300000)));
   } catch (e) {
     console.error('[exomania] snapshot failed', e);
     veil('The catalogue did not load. Check the connection and reload.', 0);
@@ -989,7 +992,8 @@ async function boot() {
   }
   const st = store.state;
   st.list = snap.list;
-  provisionalMeasured(st.list);
+  // A sent link or Back can name a weekly addition, including a stop chosen by a tour.
+  if (params.has('tour') || (params.has('p') && !st.list.some(p => p.name === params.get('p')))) await snap.roster;
   st.byName = new Map(st.list.map((p) => [p.name, p]));
   veil(`Charted ${fmtInt(st.list.length)} worlds`, 1);
 
@@ -1042,8 +1046,9 @@ async function boot() {
   // the five thumbnails of sheet C, the page's heaviest drawing, once the page is idle and no shader is being built
   thumbsWhenQuiet('catalogue');
 
-  try {
-    const { added, rosterCount } = await joinRoster(st.list);
+  const roster = await snap.roster;
+  if (roster) {
+    const { added, rosterCount } = roster;
     for (const p of added) st.byName.set(p.name, p);
     plot.resetStats(); plot.redraw();
     thumbsWhenQuiet('roster');   // the roster added planets and said which radii are measured: the thumbnails are drawn again, once
@@ -1053,8 +1058,6 @@ async function boot() {
     tours.setCounts(Object.fromEntries(TOURS.map((t) => [t.key, tourStops(t.key, st.list).length])));
     drawHist($('bands-cv'), st.list);
     if (st.sel) target.update(st.sel);
-  } catch (e) {
-    console.warn('[exomania] weekly roster unavailable; radius provenance is provisional', e.message);
   }
   void changelog(st.list);
   renderFilters();

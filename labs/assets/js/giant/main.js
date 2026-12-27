@@ -179,10 +179,22 @@ function strip() {                                       // the worlds themselve
   }
 }
 let list = null, reading = null;
-const rows = () => (reading ||= import('../exoplanet/catalog.js').then(c => c.loadSnapshot().then(r => { c.provisionalMeasured(r.list); return (list = r.list); })));
+const catalogue = () => (reading ||= import('../exoplanet/catalog.js').then(c => c.loadCatalogue()));
+async function rows() {
+  const cat = await catalogue();
+  await cat.roster;
+  return (list = cat.list);
+}
+async function named(name) {
+  if (name === 'Jupiter') return JUPITER;
+  const cat = await catalogue();
+  list = cat.list;
+  const matches = x => x.name.toLowerCase() === name.toLowerCase();
+  return list.find(matches) || (await rows()).find(matches);
+}
 async function show(name) {
   try {
-    const p = name === 'Jupiter' ? JUPITER : (await rows()).find(x => x.name.toLowerCase() === name.toLowerCase()), g = p && worldOf(p);
+    const p = await named(name), g = p && worldOf(p);
     if (!g) { say(p ? `This view cannot draw ${p.name}.` : `The catalogue has no world called ${name}.`); if (!w) show('Jupiter'); return; }
     next = g; g.row = p; say(''); if (!(kind === 'now' ? crossing : SHOWN[kind]).includes(p.name)) pick(kindOf(g)); if (waits() && (p.name !== FIRST || aimed(p.name) || !$('far').hidden)) afar(g, aimed(p.name) ? aim : first(g));
     const to = rooms(p.name); for (const k in to) if (p !== JUPITER) document.querySelector(`[data-room="${k}"]`).href = to[k];
@@ -238,7 +250,7 @@ if (st) {
   canvas.addEventListener('wheel', e => { e.preventDefault(); cam.r = clamp(cam.r * Math.exp(-e.deltaY * 0.0012), NEAR, FAR); }, { passive: false });
   canvas.addEventListener('keydown', e => { const d = { ArrowLeft: [-0.16, 0], ArrowRight: [0.16, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] }[e.key]; if (d) { cam.yaw += d[0]; cam.pitch = clamp(cam.pitch + d[1], -HIGH, HIGH); e.preventDefault(); } else if (e.key === '+' || e.key === '=') cam.r = Math.min(FAR, cam.r * 1.15); else if (e.key === '-') cam.r = Math.max(NEAR, cam.r / 1.15); });
   const c = chrome(st, { name: 'Exomania, the worlds', about: 'Rocky and giant worlds, drawn from the numbers in the NASA Exoplanet Archive. The size, the temperature and the light of the star are the catalogue\'s. Nobody has seen the ground or the clouds of any world outside the Solar System.', sources: [
-    { tag: 'REAL', text: 'Radius, temperature, orbit and star: NASA Exoplanet Archive, composite parameters, the snapshot of the survey page.', href: 'https://exoplanetarchive.ipac.caltech.edu' },
+    { tag: 'REAL', text: 'Radius, temperature, orbit and star: NASA Exoplanet Archive, the survey\'s snapshot and weekly roster.', href: 'https://exoplanetarchive.ipac.caltech.edu' },
     { tag: 'REAL', text: 'The number of jets follows from size, spin and wind speed (Showman, Cho and Menou 2010, eq. 39).', href: 'https://arxiv.org/abs/0911.3170' },
     { tag: 'REAL', text: 'The glow of a hot world is black-body light at three wavelengths, 610, 550 and 465 nm, at the temperatures of its day and its night.' },
     { tag: 'ILLUSTRATIVE', text: 'Where each band, eddy and storm lies, the wind speed, and the length of the day of a world not locked to its star. They grow from the name, so each world keeps its face. Jupiter\'s bands and winds are rounded by hand from the known pattern.' },
