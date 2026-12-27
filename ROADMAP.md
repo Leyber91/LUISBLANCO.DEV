@@ -1,5 +1,8 @@
 # ROADMAP
 
+**Since 26 December 2026 the daily routine described here is switched off.** What is built next, and by whom, is in
+`.agents/plan/README.md`. The text below is kept as a record.
+
 Luis owns this file. The daily routine builds the first open item under "Next" and appends its record to
 EVOLUTION.md. Item 1 is standing: Luis asked on 2026-12-23 for one improvement on each lab, every run. Luis
 reorders, adds or strikes items at any time; a struck item is never built.

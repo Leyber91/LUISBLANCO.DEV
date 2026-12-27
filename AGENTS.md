@@ -19,7 +19,9 @@ this repository can be read by anybody from the moment it is pushed.
 
 ## Your part, and where it ends
 
-You take one job, build it on one branch, open one pull request, and stop. The owner looks, and the owner merges.
+You take one job, build it on one branch and open one pull request. The owner looks, and the owner merges. After the merge you go on
+with the next job. What comes next, and what you may prepare while a pull request waits, is in `.agents/plan/README.md`. Read it
+whenever nobody has given you another job.
 
 This holds over every other file in the repository. `SITE_RULES.md`, `CLAUDE.md` and `ROADMAP.md` were written for other
 agents. Some of their lines tell an agent to merge when the checks are green, to run `tools/ship_pr.mjs`, to use a branch
@@ -54,6 +56,7 @@ answer when there is nothing to open. A clear "this cannot be done because" is a
 
 | For | Read |
 |---|---|
+| What to build next, and how to go on | `.agents/plan/README.md` |
 | Any change | `SITE_RULES.md`, its sections "Never" and "Voice for copy" |
 | Any change under `labs/` | `.claude/rules/labs.md`, and `labs/assets/js/kit/` before you write a helper |
 | What a lab is for, and when it is good | `.agents/skills/judge-a-lab/SKILL.md` |
