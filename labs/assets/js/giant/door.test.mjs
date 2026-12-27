@@ -1,5 +1,7 @@
 // node labs/assets/js/giant/door.test.mjs : what a first visit sees before anything has loaded is what the live page then says
 import assert from 'node:assert/strict';
+import { runInNewContext } from 'node:vm';
+import { DATA } from '../exoplanet/config.js';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { giantOf } from './giant.js';
 import { rockOf } from './rock.js';
@@ -28,8 +30,27 @@ test('the first planet can be drawn before the catalogue arrives', () => {
 test('one preload supplies the saved image, including the lighter copy', () => {
   const small = at('../../img/exomania/first-850.webp');
   assert(statSync(small).size < statSync(at('../../img/exomania/first.webp')).size / 2);
-  assert.match(html, /href = .*first-850\.webp.*first\.webp/);
-  assert.match(html, /img\.src = .*\.href/);
+  // Run the two inline scripts, including a shared camera and a link to a different world.
+  const open = (innerWidth, innerHeight, search = '') => {
+    const loads = [], img = {}, document = {
+      head: { append(link) { loads.push(link); } }, createElement: () => ({}), querySelector: () => img,
+      getElementById: id => loads.find(link => link.id === id) || (id === 'opening' ? null : {}),
+    };
+    for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+      runInNewContext(code, { document, innerWidth, innerHeight, location: { search }, URLSearchParams });
+    }
+    assert.equal(loads.length, 1);
+    const [link] = loads;
+    if (link.as === 'image') assert.equal(img.src, link.href);
+    else assert(img.hidden && !img.src);
+    return link.href;
+  };
+  assert.equal(open(390, 844), 'assets/img/exomania/first-850.webp');
+  assert.equal(open(1280, 800), open(390, 844));
+  assert.equal(open(1920, 1080), 'assets/img/exomania/first.webp');
+  assert.equal(open(390, 844, '?p=TOI-700%20d'), open(390, 844));
+  assert.equal(open(390, 844, '?p=HD%20189733%20b'), DATA.snapshot);
+  assert.equal(open(390, 844, '?at=angle'), DATA.snapshot);
   assert.doesNotMatch(html, /<img[^>]+src=/);
 });
 console.log(`${ok} of 7 pass`);
