@@ -36,6 +36,7 @@
 
 import { LabsOS } from '../../os/index.js';
 import { load as loadRecord, update as updateRecord, setOverdue, visit } from '../record.js';
+import { worldsLink } from '../worlds.js';
 import { el } from '../../kit/dom.js';
 import { int, fixed, measured, day, fromIso, isoDay, clock } from '../../kit/format.js';
 import { setSwitch, switchCtl } from '../../kit/controls.js';
@@ -148,6 +149,9 @@ function openStar(star, { user = false } = {}) {
   S.star = star; S.shown = null; S.bandHover = null; S.ocHover = null;
   $('pick').value = '';
   describeStar();
+  const url = new URL(location.href);
+  url.searchParams.set('planet', star.p.name);
+  history.replaceState(history.state, '', url);
   if (user) { S.touched = true; save({ url: `exomania.html?planet=${encodeURIComponent(star.p.name)}`, label: star.p.name }, star.p.name); track('exomania.planet', { planet: star.p.name }); }
   render();
 }
@@ -155,6 +159,7 @@ function openStar(star, { user = false } = {}) {
 function describeStar() {
   const p = S.star.p;
   put('c-name', p.name);
+  $('to-worlds').href = worldsLink(p.name);
   const bits = [];
   if (Number.isFinite(p.vmag)) bits.push(`V ${p.vmag.toFixed(1)}`);
   if (p.clock) bits.push(`orbit ${span(p.clock.P * 86400)}`);

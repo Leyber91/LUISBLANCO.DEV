@@ -140,6 +140,17 @@ export async function loadSnapshot(onProgress) {
   return { list, meta: json.meta };
 }
 
+/* Both rooms can open a snapshot planet while the weekly additions are on their way. */
+export async function loadCatalogue(onProgress) {
+  const { list, meta } = await loadSnapshot(onProgress);
+  provisionalMeasured(list);
+  const roster = joinRoster(list).catch(() => {
+    console.warn('[exomania] weekly roster unavailable; radius provenance is provisional');
+    return null;
+  });
+  return { list, meta, roster };
+}
+
 /* Join the weekly roster. Returns the planets it added (confirmed after the snapshot). */
 export async function joinRoster(list) {
   const rows = await fetchJSON(DATA.roster);
