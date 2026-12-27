@@ -108,9 +108,17 @@ export function meter(w) {
 const CLOUD = { water: [[0.93, 0.95, 0.97], [0.70, 0.76, 0.84]], ammoniumSulphide: [[0.90, 0.82, 0.68], [0.56, 0.41, 0.28]] };
 export function coolLook(layers, Teq) {
   const { a, b, c } = fluidPalette(Teq);                 // the survey's Saturn and Jupiter colours for ammonia ice
-  const sky = layers.map(({ cloud, through }, i) => {
+  const samples = layers.map(({ cloud, through }, i) => {
     const belt = i / (layers.length - 1), deck = cloud === 'ammonia' ? [a, b] : CLOUD[cloud];
     return through.map((t, k) => (deck ? mix(deck[0][k], deck[1][k], belt) * t : 0) + (1 - t) * (0.5 - 0.2 * belt));
+  });
+  // A broken deck has many gaps within one streak. Average the neighbouring
+  // trials across half the range so a single threshold cannot cut a hard edge.
+  const broken = layers.some(l => l.cloud) && layers.some(l => !l.cloud);
+  const radius = Math.floor(samples.length / 4);
+  const sky = !broken ? samples : samples.map((rgb, i) => {
+    const near = samples.slice(Math.max(0, i - radius), i + radius + 1);
+    return rgb.map((_, k) => near.reduce((sum, x) => sum + x[k], 0) / near.length);
   });
   return { sky, colA: sky[0], colB: sky.at(-1), colC: layers[0].cloud === 'ammonia' ? c : sky[0] };
 }

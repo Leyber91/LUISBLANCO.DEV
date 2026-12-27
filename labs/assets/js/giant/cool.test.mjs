@@ -46,6 +46,10 @@ for (const T of [85, 115]) {
 const warm = law.coolSky(270, 25, 0.5);
 assert.equal(warm.layers[0].cloud, 'water');
 assert.equal(warm.layers.at(-1).cloud, null);
+// A broken deck passes through several mixtures before all the cloud is gone.
+const red = coolLook(warm.layers, 270).sky.map(rgb => rgb[0]);
+assert(red[0] - red.at(-1) > 0.5);
+assert(red.slice(1).every((x, i) => Math.abs(x - red[i]) < 0.25), 'abrupt water edge');
 console.log('Jupiter ammonia above the deeper decks, then water with gaps on a warmer giant');
 
 const counts = [0, 0, 0];
