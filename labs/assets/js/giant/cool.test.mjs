@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadSnapshot, provisionalMeasured } from '../exoplanet/catalog.js';
-import { giantOf, JUPITER, coolLook } from './giant.js';
+import { giantOf, JUPITER, coolLook, skyLine } from './giant.js';
 import { JUPITER_AIR, airAt } from './dive.js';
 import { fluidPalette, physics } from '../exoplanet/data.js';
 import * as law from './law.js';
@@ -60,6 +60,7 @@ for (const p of list) {
   giants++;
   if (!w.cover) { assert(!w.layers); continue; }
   const c = Math.max(...Object.values(w.cover));
+  assert.equal(skyLine(w.cover).includes('clear blue air'), w.layers.every(l => !l.cloud), w.name);
   counts[c > 0.9 ? 0 : c ? 1 : 2]++;
   assert.equal(w.layers.length, 13);
   for (const layer of w.layers) {

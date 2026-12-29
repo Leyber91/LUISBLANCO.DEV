@@ -125,7 +125,9 @@ export function coolLook(layers, Teq) {
 
 /** What a cool giant's clouds are, in a sentence. */
 export function skyLine(cover) {
-  const NAMES = { ammonia: 'ammonia', ammoniumSulphide: 'ammonium sulphide', water: 'water' }, k = ['ammonia', 'ammoniumSulphide', 'water'].find(x => cover[x] > 0.1);
+  const NAMES = { ammonia: 'ammonia', ammoniumSulphide: 'ammonium sulphide', water: 'water' };
+  const decks = Object.keys(NAMES);
+  const k = decks.find(x => cover[x] > 0.1) ?? decks.find(x => cover[x] > 0);
   return !k ? 'Too warm for clouds of ice or water, so you look down into clear blue air.' : cover[k] > 0.9 ? `Cold enough for clouds of ${NAMES[k]}.` : `Clouds of ${NAMES[k]}, broken by the warmth.`;
 }
 
