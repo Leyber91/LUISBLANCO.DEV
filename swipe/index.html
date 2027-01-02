@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Swipe or stay</title>
+<style>
+  :root { --ground: #101214; --ink: #f2efe9; --quiet: #9aa0a3; --go: #f2c14e; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; background: var(--ground); color: var(--ink);
+    font: 400 19px/1.45 ui-sans-serif, system-ui, sans-serif; overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  #slide { width: min(100vw, calc(100dvh * 9 / 16)); height: min(100dvh, calc(100vw * 16 / 9)); transition: transform .2s ease-in; }
+  #slide.up { transform: translateY(-110dvh); }
+  #slide iframe, #slide #film { width: 100%; height: 100%; border: 0; display: block; pointer-events: none; }
+  .sheet { position: fixed; inset: 0; background: var(--ground); display: flex; flex-direction: column; justify-content: flex-end; gap: 18px;
+    padding: 28px 24px calc(36px + env(safe-area-inset-bottom)); }
+  [hidden] { display: none !important; }
+  .sheet > * { width: 100%; max-width: 460px; margin-inline: auto; }
+  h1 { font-size: 40px; line-height: 1.08; letter-spacing: -.02em; font-weight: 650; text-wrap: balance; }
+  p { color: var(--quiet); }
+  button { font: inherit; font-weight: 600; min-height: 60px; border: 0; border-radius: 6px; background: #24292c; color: var(--ink); }
+  button.main { background: var(--go); color: #17130a; }
+  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  #code { font: 13px/1.5 ui-monospace, monospace; color: var(--ink); word-break: break-all; user-select: text; -webkit-user-select: text; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="slide"><div id="film"></div></div></div>
+
+<section class="sheet" id="start">
+  <h1>Swipe the way you do in bed.</h1>
+  <p>24 short openings, about three minutes. Swipe up as soon as you would. If you would stay, do nothing. Sound on, please.</p>
+  <p>The films play from YouTube. This page itself keeps nothing and sends nothing.</p>
+  <button class="main" id="go">Start</button>
+</section>
+
+<section class="sheet" id="ask" hidden>
+  <h1>You stayed. Would you send this to somebody?</h1>
+  <button class="main" id="yes">Yes, I know to whom</button>
+  <button id="no">No</button>
+</section>
+
+<section class="sheet" id="end" hidden>
+  <h1>That was it. Thank you.</h1>
+  <p>This line holds only your swipes: no name, nothing about your phone. Send it back to the person who gave you this page.</p>
+  <div id="code"></div>
+  <button class="main" id="copy">Copy the line</button>
+  <button id="send" hidden>Share it</button>
+</section>
+
+<script>
+"use strict";
+const IDS = ["D2DBQju4uuQ", "9vKUbeU0kxE", "5bi4orvde80", "mCvBsG_Oa18", "D8Cq6mFNfBs", "dZ2FXz27vVk", "NWYln3d6yMU", "Hq1m_wlmTvE", "uKDJlinZTOE", "_nKEOAgrEuY", "v728NwuI3E8", "FOq4Fi7t8fg", "UvV7EQ9zE74", "RLzgImxE6oM", "iDVksV14zZ8", "NCsZsGbSVcw", "Fs6FFZwOcZE", "aEKSI10btGU", "IlxwywWUNdU", "Is3NZab201Y", "k2gg7yeMxRk", "A6D40dM1Tdw", "4OBEfbK6xHc", "kbsYLb0kpYI"];
+const SECONDS = 4, WAIT_MS = 12000;
+const $ = id => document.getElementById(id);
+const order = IDS.map((_, i) => i);
+for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+
+const answers = [];           // one a film, in the order seen: [film, mark]
+let player = null, at = -1, began = 0, open = false, clock = 0, patience = 0;
+
+const tag = document.createElement("script");
+tag.src = "https://www.youtube.com/iframe_api";
+document.head.append(tag);
+window.onYouTubeIframeAPIReady = () => {
+  player = new YT.Player("film", {
+    host: "https://www.youtube-nocookie.com", width: "100%", height: "100%",
+    playerVars: { controls: 0, playsinline: 1, rel: 0, disablekb: 1, fs: 0, iv_load_policy: 3, cc_load_policy: 0, origin: location.origin },
+    events: { onReady: () => { window.ready = true; }, onStateChange: changed, onError: () => mark("x") },
+  });
+};
+
+function next() {
+  at += 1;
+  clearTimeout(clock); clearTimeout(patience);
+  if (at >= order.length) return finish();
+  open = true; began = 0;
+  const slide = $("slide");
+  slide.style.transition = "none"; slide.classList.remove("up"); void slide.offsetWidth; slide.style.transition = "";
+  player.unMute(); player.setVolume(100);
+  player.loadVideoById({ videoId: IDS[order[at]], startSeconds: 0 });
+  patience = setTimeout(() => { if (!began) mark("x"); }, WAIT_MS);      // a film that never starts is no answer
+}
+
+function changed(e) {
+  if (e.data !== YT.PlayerState.PLAYING || !open || began) return;
+  began = performance.now();
+  clock = setTimeout(stayed, SECONDS * 1000);
+}
+
+// mark: a number = swiped after so many tenths of a second, "s" = stayed, "S" = stayed and would send, "x" = did not play
+function mark(m) {
+  if (!open) return;
+  open = false;
+  clearTimeout(clock); clearTimeout(patience);
+  answers.push([order[at], m]);
+  if (player.pauseVideo) player.pauseVideo();
+  if (typeof m === "number") { $("slide").classList.add("up"); setTimeout(next, 230); } else next();
+}
+
+function stayed() {
+  if (!open) return;
+  player.pauseVideo();
+  $("ask").hidden = false;
+}
+$("yes").onclick = () => { $("ask").hidden = true; mark("S"); };
+$("no").onclick = () => { $("ask").hidden = true; mark("s"); };
+
+function swipe() { if (open && began && $("ask").hidden) mark(Math.round((performance.now() - began) / 100)); }
+let from = null;
+addEventListener("pointerdown", e => { from = e.clientY; });
+addEventListener("pointerup", e => { if (from !== null && from - e.clientY > 40) swipe(); from = null; });
+addEventListener("pointercancel", () => { from = null; });
+addEventListener("keydown", e => { if (e.key === "ArrowUp") swipe(); });
+addEventListener("wheel", e => { if (e.deltaY > 20) swipe(); }, { passive: true });
+
+$("go").onclick = () => {
+  if (!player || !player.loadVideoById) { $("go").textContent = "One moment, then tap again"; return; }
+  $("start").hidden = true;
+  next();
+};
+
+function finish() {
+  const run = Math.random().toString(36).slice(2, 8);
+  const sound = player.isMuted() ? "m" : "u";
+  $("code").textContent = `SWIPE1 ${run} ${sound} ` + answers.map(([f, m]) => `${f}:${m}`).join(" ");
+  $("end").hidden = false;
+}
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("code").textContent); $("copy").textContent = "Copied. Paste it in a message"; }
+  catch { $("copy").textContent = "Hold the line above to copy it"; }
+};
+$("send").hidden = !navigator.share;
+$("send").onclick = () => navigator.share({ text: $("code").textContent }).catch(() => {});
+</script>
+</body>
+</html>
